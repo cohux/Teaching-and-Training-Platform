@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>考试成绩单 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .result-hero {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: #fff; padding: 28px 32px; border-radius: var(--radius-lg);
+    margin-bottom: 20px;
+    display: grid; grid-template-columns: auto 1fr auto; gap: 24px; align-items: center;
+  }
+  .result-hero .avg {
+    background: rgba(255,255,255,0.2); backdrop-filter: blur(8px);
+    width: 130px; height: 130px; border-radius: 50%;
+    display: grid; place-items: center; text-align: center;
+    border: 3px solid rgba(255,255,255,0.3);
+  }
+  .result-hero .avg .v { font-size: 44px; font-weight: 700; line-height: 1; }
+  .result-hero .avg .l { font-size: 12px; opacity: 0.9; margin-top: 3px; }
+  .result-hero h1 { margin: 0 0 4px; font-size: 22px; }
+  .result-hero .sub { opacity: 0.9; font-size: 13.5px; margin-bottom: 14px; }
+  .result-hero .meta-chips { display: flex; gap: 16px; font-size: 13px; }
+
+  .result-hero .quick-stats {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 28px;
+    text-align: center;
+  }
+  .result-hero .quick-stats .v { font-size: 22px; font-weight: 600; }
+  .result-hero .quick-stats .l { font-size: 11.5px; opacity: 0.85; margin-top: 2px; }
+
+  .chart-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 1000px) { .chart-grid { grid-template-columns: 1fr; } }
+
+  .chart-card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .chart-card h3 { margin: 0 0 14px; font-size: 15px; }
+
+  /* 分数段分布 */
+  .hist { display: flex; align-items: flex-end; gap: 6px; height: 180px; padding: 12px 0; }
+  .hist .bar {
+    flex: 1; border-radius: 4px 4px 0 0;
+    position: relative;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .hist .bar .val {
+    position: absolute; top: -20px; left: 0; right: 0;
+    text-align: center; font-size: 11px; font-weight: 500;
+    color: var(--text-2);
+  }
+  .hist .bar.b1 { background: linear-gradient(180deg, #FEE2E2, #EF4444); }
+  .hist .bar.b2 { background: linear-gradient(180deg, #FEF3C7, #F59E0B); }
+  .hist .bar.b3 { background: linear-gradient(180deg, #DBEAFE, #3B82F6); }
+  .hist .bar.b4 { background: linear-gradient(180deg, #D1FAE5, #10B981); }
+  .hist .bar.b5 { background: linear-gradient(180deg, #C7D2FE, #4F46E5); }
+  .hist-labels {
+    display: flex; gap: 6px; font-size: 11px; color: var(--text-3);
+    text-align: center;
+  }
+  .hist-labels span { flex: 1; }
+
+  /* 题目正确率排行 */
+  .q-rank { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+  .q-rank-item {
+    display: grid; grid-template-columns: 30px 1fr auto; gap: 10px;
+    padding: 8px 10px; border-radius: 6px; background: var(--bg);
+    align-items: center;
+  }
+  .q-rank-item .n { color: var(--text-3); font-family: monospace; }
+  .q-rank-item .pbar {
+    height: 4px; background: #fff; border-radius: 2px; overflow: hidden;
+    margin-top: 4px;
+  }
+  .q-rank-item .pbar > div {
+    height: 100%; border-radius: 2px;
+  }
+  .q-rank-item.high .pbar > div { background: var(--success); }
+  .q-rank-item.mid .pbar > div { background: var(--warning); }
+  .q-rank-item.low .pbar > div { background: var(--danger); }
+  .q-rank-item .pct { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .q-rank-item.high .pct { color: var(--success); }
+  .q-rank-item.mid .pct { color: var(--warning); }
+  .q-rank-item.low .pct { color: var(--danger); }
+
+  /* 学生成绩表 */
+  .tools {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; margin-bottom: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+  }
+
+  .rank-badge {
+    display: inline-grid; place-items: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    font-size: 11px; font-weight: 700;
+    background: var(--bg); color: var(--text-3);
+  }
+  .rank-badge.gold { background: linear-gradient(135deg, #FBBF24, #D97706); color: #fff; }
+  .rank-badge.silver { background: linear-gradient(135deg, #CBD5E1, #94A3B8); color: #fff; }
+  .rank-badge.bronze { background: linear-gradient(135deg, #FDBA74, #C2410C); color: #fff; }
+
+  .score-tag {
+    display: inline-block; padding: 3px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 500;
+  }
+  .score-tag.a { background: #D1FAE5; color: #065F46; }
+  .score-tag.b { background: #DBEAFE; color: #1E40AF; }
+  .score-tag.c { background: #FEF3C7; color: #92400E; }
+  .score-tag.d { background: #FEE2E2; color: #991B1B; }
+
+  .mini-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366F1, #A855F7);
+    color: #fff; display: grid; place-items: center;
+    font-size: 11px; font-weight: 500;
+  }
+
+  .student-row { display: flex; align-items: center; gap: 10px; }
+  .student-row .info h5 { margin: 0; font-size: 13.5px; }
+  .student-row .info .m { color: var(--text-3); font-size: 11.5px; }
+
+  .mini-score-bar {
+    height: 4px; width: 90px; background: var(--bg); border-radius: 2px; overflow: hidden;
+    display: inline-block; vertical-align: middle; margin-right: 6px;
+  }
+  .mini-score-bar > div {
+    height: 100%; background: linear-gradient(90deg, #EF4444, #F59E0B, #10B981);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">E</div><div class="name">EDU Platform<small>管理后台</small></div></div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html" class="active">🎯 考试管理</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+    </ul>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./exam-list.html" style="color: var(--text-3);">考试管理</a>
+        <span style="color: var(--text-3);"> / </span>
+        Python 数据分析 · 期中考试 · 成绩单
+      </div>
+      <div class="actions">
+        <button class="btn">📊 题目分析</button>
+        <button class="btn">📤 导出 Excel</button>
+        <button class="btn primary">📢 发布成绩</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Hero -->
+      <div class="result-hero">
+        <div class="avg">
+          <div>
+            <div class="v">83.4</div>
+            <div class="l">班级平均分</div>
+          </div>
+        </div>
+        <div>
+          <h1>Python 数据分析 · 期中考试</h1>
+          <div class="sub">李老师 · 120 人应考 · 2024 级 1 班、2 班 · 今天 14:00 - 15:30</div>
+          <div class="meta-chips">
+            <span>✅ 及格率 <strong style="color: #A7F3D0;">92.5%</strong></span>
+            <span>🎯 满分人数 <strong style="color: #FEF3C7;">6 人</strong></span>
+            <span>📝 客观题自动批阅 · 主观题 <strong style="color: #FEF3C7;">12 份待批</strong></span>
+          </div>
+        </div>
+        <div class="quick-stats">
+          <div><div class="v">120</div><div class="l">应考</div></div>
+          <div><div class="v">118</div><div class="l">参考</div></div>
+          <div><div class="v">98</div><div class="l">最高分</div></div>
+          <div><div class="v">42</div><div class="l">最低分</div></div>
+        </div>
+      </div>
+
+      <!-- 图表 -->
+      <div class="chart-grid">
+        <div class="chart-card">
+          <h3>📊 分数段分布</h3>
+          <div class="hist">
+            <div class="bar b1" style="height: 8%;"><div class="val">3</div></div>
+            <div class="bar b1" style="height: 14%;"><div class="val">6</div></div>
+            <div class="bar b2" style="height: 22%;"><div class="val">12</div></div>
+            <div class="bar b2" style="height: 36%;"><div class="val">18</div></div>
+            <div class="bar b3" style="height: 52%;"><div class="val">24</div></div>
+            <div class="bar b3" style="height: 68%;"><div class="val">28</div></div>
+            <div class="bar b4" style="height: 82%;"><div class="val">22</div></div>
+            <div class="bar b5" style="height: 48%;"><div class="val">13</div></div>
+            <div class="bar b5" style="height: 20%;"><div class="val">8</div></div>
+            <div class="bar b5" style="height: 10%;"><div class="val">6</div></div>
+          </div>
+          <div class="hist-labels">
+            <span>0-10</span><span>10-20</span><span>20-40</span>
+            <span>40-50</span><span>50-60</span><span>60-70</span>
+            <span>70-80</span><span>80-90</span><span>90-95</span><span>95-100</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-top: 14px; font-size: 12.5px; color: var(--text-3); padding-top: 12px; border-top: 1px solid var(--border);">
+            <div>📈 平均 <strong style="color: var(--primary);">83.4</strong></div>
+            <div>🎯 中位数 <strong style="color: var(--primary);">86</strong></div>
+            <div>🔺 标准差 <strong style="color: var(--primary);">12.8</strong></div>
+            <div>✅ 及格率 <strong style="color: var(--success);">92.5%</strong></div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3>📝 题目正确率 Top & Bottom</h3>
+          <div style="font-size: 12px; color: var(--text-3); margin-bottom: 10px;">答得最好的 3 题 / 答得最差的 3 题</div>
+          <div class="q-rank">
+            <div class="q-rank-item high">
+              <span class="n">Q1</span>
+              <div>
+                <div>pandas 读取 CSV</div>
+                <div class="pbar"><div style="width: 98%;"></div></div>
+              </div>
+              <span class="pct">98%</span>
+            </div>
+            <div class="q-rank-item high">
+              <span class="n">Q3</span>
+              <div>
+                <div>DataFrame 按条件筛选</div>
+                <div class="pbar"><div style="width: 96%;"></div></div>
+              </div>
+              <span class="pct">96%</span>
+            </div>
+            <div class="q-rank-item high">
+              <span class="n">Q4</span>
+              <div>
+                <div>缺失值处理方法</div>
+                <div class="pbar"><div style="width: 92%;"></div></div>
+              </div>
+              <span class="pct">92%</span>
+            </div>
+            <div class="q-rank-item low">
+              <span class="n">Q20</span>
+              <div>
+                <div>编程 · 向量化与 iterrows 对比</div>
+                <div class="pbar"><div style="width: 32%;"></div></div>
+              </div>
+              <span class="pct">32%</span>
+            </div>
+            <div class="q-rank-item low">
+              <span class="n">Q19</span>
+              <div>
+                <div>简答 · merge 与 concat 区别</div>
+                <div class="pbar"><div style="width: 38%;"></div></div>
+              </div>
+              <span class="pct">38%</span>
+            </div>
+            <div class="q-rank-item mid">
+              <span class="n">Q15</span>
+              <div>
+                <div>多选 · 时间序列处理</div>
+                <div class="pbar"><div style="width: 48%;"></div></div>
+              </div>
+              <span class="pct">48%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 学生表格工具条 -->
+      <div class="tools">
+        <div class="flex-gap">
+          <input class="input" placeholder="🔍 搜索学生姓名 / 学号..." style="width: 280px;">
+          <select class="select" style="width: 140px;">
+            <option>全部班级</option>
+            <option>2024 级 1 班</option>
+            <option>2024 级 2 班</option>
+          </select>
+          <select class="select" style="width: 140px;">
+            <option>全部状态</option>
+            <option>待批阅</option>
+            <option>已完成</option>
+          </select>
+          <select class="select" style="width: 130px;">
+            <option>分数降序</option>
+            <option>分数升序</option>
+            <option>用时排序</option>
+          </select>
+        </div>
+        <div class="muted text-sm">已选 <strong>0</strong> 人 · 批量操作</div>
+      </div>
+
+      <!-- 学生表 -->
+      <div class="card" style="padding: 0;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 40px;"><input type="checkbox"></th>
+              <th style="width: 60px;">排名</th>
+              <th>学生</th>
+              <th>班级</th>
+              <th style="width: 200px;">总分</th>
+              <th>客观题</th>
+              <th>主观题</th>
+              <th>用时</th>
+              <th>状态</th>
+              <th style="width: 160px;">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><span class="rank-badge gold">1</span></td>
+              <td>
+                <div class="student-row">
+                  <div class="mini-avatar">赵</div>
+                  <div class="info">
+                    <h5>赵小丽</h5>
+                    <div class="m">2024007</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 1 班</td>
+              <td>
+                <div class="mini-score-bar"><div style="width: 98%;"></div></div>
+                <strong>98</strong> <span class="muted">/ 100</span>
+                <span class="score-tag a" style="margin-left: 8px;">A+</span>
+              </td>
+              <td>58 / 60</td>
+              <td>40 / 40</td>
+              <td>45:12</td>
+              <td><span class="tag success">已完成</span></td>
+              <td>
+                <button class="btn sm">查看答卷</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><span class="rank-badge silver">2</span></td>
+              <td>
+                <div class="student-row">
+                  <div class="mini-avatar" style="background: linear-gradient(135deg, #10B981, #06B6D4);">李</div>
+                  <div class="info">
+                    <h5>李小华</h5>
+                    <div class="m">2024015</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 1 班</td>
+              <td>
+                <div class="mini-score-bar"><div style="width: 94%;"></div></div>
+                <strong>94</strong> <span class="muted">/ 100</span>
+                <span class="score-tag a" style="margin-left: 8px;">A</span>
+              </td>
+              <td>56 / 60</td>
+              <td>38 / 40</td>
+              <td>52:08</td>
+              <td><span class="tag success">已完成</span></td>
+              <td>
+                <button class="btn sm">查看答卷</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><span class="rank-badge bronze">3</span></td>
+              <td>
+                <div class="student-row">
+                  <div class="mini-avatar" style="background: linear-gradient(135deg, #F59E0B, #EF4444);">陈</div>
+                  <div class="info">
+                    <h5>陈小明</h5>
+                    <div class="m">2024001</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 1 班</td>
+              <td>
+                <div class="mini-score-bar"><div style="width: 92%;"></div></div>
+                <strong>92</strong> <span class="muted">/ 100</span>
+                <span class="score-tag a" style="margin-left: 8px;">A</span>
+              </td>
+              <td>54 / 60</td>
+              <td>38 / 40</td>
+              <td>48:22</td>
+              <td><span class="tag success">已完成</span></td>
+              <td>
+                <button class="btn sm">查看答卷</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><span class="rank-badge">12</span></td>
+              <td>
+                <div class="student-row">
+                  <div class="mini-avatar" style="background: linear-gradient(135deg, #EC4899, #8B5CF6);">孙</div>
+                  <div class="info">
+                    <h5>孙小月</h5>
+                    <div class="m">2024042</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 3 班</td>
+              <td>
+                <div class="mini-score-bar"><div style="width: 86%;"></div></div>
+                <strong>86</strong> <span class="muted">/ 100</span>
+                <span class="score-tag b" style="margin-left: 8px;">B+</span>
+              </td>
+              <td>50 / 60</td>
+              <td>36 / 40</td>
+              <td>58:44</td>
+              <td><span class="tag success">已完成</span></td>
+              <td>
+                <button class="btn sm">查看答卷</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr style="background: #FFFBEB;">
+              <td><input type="checkbox"></td>
+              <td><span class="rank-badge">24</span></td>
+              <td>
+                <div class="student-row">
+                  <div class="mini-avatar" style="background: linear-gradient(135deg, #06B6D4, #3B82F6);">刘</div>
+                  <div class="info">
+                    <h5>刘小龙</h5>
+                    <div class="m">2024034</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 2 班</td>
+              <td>
+                <div class="mini-score-bar"><div style="width: 78%;"></div></div>
+                <strong>78</strong> <span class="muted">/ 100 (暂)</span>
+                <span class="score-tag c" style="margin-left: 8px;">B</span>
+              </td>
+              <td>48 / 60</td>
+              <td>30 / 40 <span class="muted text-sm">(待批)</span></td>
+              <td>1:22:05</td>
+              <td><span class="tag warning">待批阅</span></td>
+              <td>
+                <button class="btn sm primary">批阅主观题</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td><span class="rank-badge">45</span></td>
+              <td>
+                <div class="student-row">
+                  <div class="mini-avatar" style="background: linear-gradient(135deg, #F59E0B, #EF4444);">王</div>
+                  <div class="info">
+                    <h5>王小强</h5>
+                    <div class="m">2024023</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 2 班</td>
+              <td>
+                <div class="mini-score-bar"><div style="width: 68%;"></div></div>
+                <strong>68</strong> <span class="muted">/ 100</span>
+                <span class="score-tag c" style="margin-left: 8px;">C</span>
+              </td>
+              <td>40 / 60</td>
+              <td>28 / 40</td>
+              <td>1:18:32</td>
+              <td><span class="tag success">已完成</span></td>
+              <td>
+                <button class="btn sm">查看答卷</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr style="background: #FEF2F2;">
+              <td><input type="checkbox"></td>
+              <td><span class="rank-badge">78</span></td>
+              <td>
+                <div class="student-row">
+                  <div class="mini-avatar" style="filter: grayscale(0.3);">周</div>
+                  <div class="info">
+                    <h5>周小凡 <span class="tag danger" style="font-size: 10px;">异常</span></h5>
+                    <div class="m">2024019 · 切屏 3 次</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 2 班</td>
+              <td>
+                <div class="mini-score-bar"><div style="width: 42%;"></div></div>
+                <strong>42</strong> <span class="muted">/ 100</span>
+                <span class="score-tag d" style="margin-left: 8px;">D</span>
+              </td>
+              <td>28 / 60</td>
+              <td>14 / 40</td>
+              <td>1:29:58</td>
+              <td><span class="tag danger">异常</span></td>
+              <td>
+                <button class="btn sm">查看答卷</button>
+                <button class="btn sm" style="color: var(--danger);">标记作废</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>—</td>
+              <td>
+                <div class="student-row">
+                  <div class="mini-avatar" style="background: #CBD5E1;">秦</div>
+                  <div class="info">
+                    <h5>秦小雨</h5>
+                    <div class="m">2024124 · 缺考</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 1 班</td>
+              <td><span class="muted">—</span></td>
+              <td><span class="muted">—</span></td>
+              <td><span class="muted">—</span></td>
+              <td><span class="muted">—</span></td>
+              <td><span class="tag">缺考</span></td>
+              <td>
+                <button class="btn sm">申请补考</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+        <div class="muted text-sm">共 120 人 · 已完成 106 · 待批 12 · 缺考 2</div>
+        <div style="display: flex; gap: 4px;">
+          <button class="btn sm">‹</button>
+          <button class="btn sm primary">1</button>
+          <button class="btn sm">2</button>
+          <button class="btn sm">3</button>
+          <button class="btn sm">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

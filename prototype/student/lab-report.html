@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实验报告 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .report-layout { display: grid; grid-template-columns: 240px 1fr 280px; gap: 16px; }
+  @media (max-width: 1200px) { .report-layout { grid-template-columns: 1fr; } }
+
+  .report-nav {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; position: sticky; top: 80px; align-self: start;
+  }
+  .report-nav h5 {
+    font-size: 11px; color: var(--text-3); text-transform: uppercase;
+    letter-spacing: 0.08em; margin: 0 0 8px 4px;
+  }
+  .nav-step {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 10px; border-radius: 6px; cursor: pointer;
+    font-size: 13px; color: var(--text-2);
+  }
+  .nav-step:hover { background: var(--bg); }
+  .nav-step.active { background: var(--primary-light); color: var(--primary); font-weight: 500; }
+  .nav-step .badge {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    display: grid; place-items: center; font-size: 10px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .nav-step.done .badge { background: var(--success); border-color: var(--success); color: #fff; }
+  .nav-step.done .badge::before { content: "✓"; }
+  .nav-step.active .badge { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .nav-step.error .badge { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .nav-step.error .badge::before { content: "!"; }
+
+  .nav-progress {
+    margin-top: 12px; padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .nav-progress .bar { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+  .nav-progress .bar > div { height: 100%; background: var(--primary); }
+
+  .report-editor {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px 40px; min-height: 600px;
+  }
+  .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px;
+  }
+  .section-header h2 {
+    margin: 0; font-size: 18px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-header h2 .num {
+    background: var(--primary); color: #fff;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 13px; font-weight: 600;
+  }
+  .section-tip {
+    background: var(--primary-light); border-radius: 8px;
+    padding: 10px 14px; font-size: 13px; color: var(--text-2);
+    margin-bottom: 14px; line-height: 1.7;
+  }
+  .section-tip strong { color: var(--primary); }
+
+  .editor-toolbar {
+    display: flex; gap: 4px; padding: 6px 8px;
+    background: var(--bg); border: 1px solid var(--border-strong);
+    border-bottom: 0; border-radius: 6px 6px 0 0;
+    flex-wrap: wrap;
+  }
+  .editor-toolbar button {
+    border: 0; background: transparent; padding: 6px 8px;
+    cursor: pointer; border-radius: 4px; font-size: 13px; color: var(--text-2);
+  }
+  .editor-toolbar button:hover { background: #fff; color: var(--text-1); }
+  .editor-toolbar .divider { width: 1px; background: var(--border); margin: 4px 2px; }
+
+  .rich-editor {
+    border: 1px solid var(--border-strong); border-top: 0;
+    border-radius: 0 0 6px 6px; padding: 16px 20px;
+    min-height: 220px; font-size: 14px; line-height: 1.85;
+  }
+  .rich-editor pre {
+    background: var(--bg); padding: 12px 16px; border-radius: 6px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 13px;
+    overflow-x: auto; border-left: 3px solid var(--primary);
+  }
+  .rich-editor img {
+    max-width: 100%; border-radius: 8px; margin: 10px 0;
+    box-shadow: var(--shadow);
+  }
+  .screenshot-inline {
+    display: block; background: #0B1020; color: #CBD5E1;
+    padding: 14px 18px; border-radius: 8px; font-family: monospace;
+    font-size: 12.5px; line-height: 1.65; margin: 10px 0; position: relative;
+  }
+  .screenshot-inline .tag-label {
+    position: absolute; top: 8px; right: 8px;
+    background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px;
+    font-size: 11px; color: #94A3B8;
+  }
+
+  .env-info {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    background: var(--bg); border-radius: 8px; padding: 14px; margin-bottom: 10px;
+  }
+  .env-info .item { display: flex; gap: 8px; font-size: 13px; }
+  .env-info .item .k { color: var(--text-3); min-width: 80px; }
+
+  .step-list { display: flex; flex-direction: column; gap: 10px; }
+  .step-box {
+    border: 1px solid var(--border); border-radius: 8px; padding: 14px;
+    background: var(--bg);
+  }
+  .step-box h4 { margin: 0 0 8px; font-size: 14px; }
+  .step-box p { margin: 0 0 6px; color: var(--text-2); font-size: 13.5px; line-height: 1.7; }
+
+  .snapshot-picker {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px;
+  }
+  .snapshot-picker h4 { margin: 0 0 10px; font-size: 13px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; }
+  .snapshot-list { display: flex; flex-direction: column; gap: 8px; max-height: 460px; overflow-y: auto; }
+  .snap-item {
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; cursor: pointer; transition: all 0.15s;
+  }
+  .snap-item:hover { border-color: var(--primary); }
+  .snap-thumb {
+    background: #0B1020; color: #CBD5E1; border-radius: 4px;
+    padding: 8px 10px; font-family: monospace; font-size: 11px;
+    height: 60px; overflow: hidden; margin-bottom: 8px;
+  }
+  .snap-item .time { font-size: 11.5px; color: var(--text-3); }
+  .snap-item .desc { font-size: 12.5px; margin-top: 2px; }
+
+  .autosave {
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-3); font-size: 12px;
+  }
+  .autosave::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+    animation: pulse-sm 2s ease-in-out infinite;
+  }
+  @keyframes pulse-sm { 50% { opacity: 0.4; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>学生端</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html" class="active">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <div class="menu-group">其他</div>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./lab.html" style="color: var(--text-3);">实训中心</a>
+        <span style="color: var(--text-3);"> / </span>
+        实验报告 · Dockerfile 构建
+      </div>
+      <div class="actions">
+        <span class="autosave">已自动保存于 14:32</span>
+        <button class="btn sm">📥 下载模板</button>
+        <button class="btn sm">💾 保存草稿</button>
+        <button class="btn primary sm">提交报告</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="report-layout">
+        <!-- 左侧导航 -->
+        <aside class="report-nav">
+          <h5>报告章节</h5>
+          <div class="nav-step done"><div class="badge"></div>实验目的</div>
+          <div class="nav-step done"><div class="badge"></div>实验环境</div>
+          <div class="nav-step active"><div class="badge">3</div>实验步骤</div>
+          <div class="nav-step done"><div class="badge"></div>实验结果</div>
+          <div class="nav-step error"><div class="badge"></div>问题与分析</div>
+          <div class="nav-step"><div class="badge">6</div>总结</div>
+
+          <div class="nav-progress">
+            <div class="flex-between text-sm" style="margin-bottom: 4px;">
+              <span class="muted">完成进度</span>
+              <strong>4/6</strong>
+            </div>
+            <div class="bar"><div style="width: 67%;"></div></div>
+            <div class="muted text-sm">提交前需完成全部 6 个板块</div>
+          </div>
+
+          <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <button class="btn sm" style="width: 100%;" onclick="location.href='./lab.html'">← 返回实训</button>
+          </div>
+        </aside>
+
+        <!-- 中间编辑区 -->
+        <main class="report-editor">
+          <div class="section-header">
+            <h2><span class="num">3</span>实验步骤</h2>
+            <span class="tag primary">必填</span>
+          </div>
+          <div class="section-tip">
+            💡 请按时间顺序详细描述你的实训操作步骤。<strong>推荐从实训回放中插入终端截图</strong>作为操作证据。
+          </div>
+
+          <div class="editor-toolbar">
+            <button title="加粗"><strong>B</strong></button>
+            <button title="斜体"><em>I</em></button>
+            <button title="代码"><code>&lt;/&gt;</code></button>
+            <div class="divider"></div>
+            <button title="有序列表">1.</button>
+            <button title="无序列表">•</button>
+            <button title="引用">❝</button>
+            <div class="divider"></div>
+            <button title="插入图片">🖼️</button>
+            <button title="插入代码块">📜</button>
+            <button title="从回放插入截图" style="color: var(--primary); font-weight: 500;">📸 终端截图</button>
+            <button title="插入表格">▦</button>
+          </div>
+          <div class="rich-editor" contenteditable="true">
+            <h3>步骤 1：克隆示例项目并查看目录结构</h3>
+            <p>首先克隆课程提供的示例 Flask 应用到实训环境中：</p>
+            <div class="screenshot-inline">
+              <span class="tag-label">📸 终端截图 · 14:25:10</span>
+$ git clone https://git.edu.local/demo/flask-app.git
+$ cd flask-app
+$ ls
+Dockerfile  app.py  requirements.txt  README.md
+            </div>
+
+            <h3>步骤 2：编写并优化 Dockerfile</h3>
+            <p>基于课程讲解的最佳实践，我将<strong>依赖安装</strong>放在代码拷贝之前，以充分利用 Docker 层缓存：</p>
+            <pre>FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+EXPOSE 5000
+CMD ["python", "app.py"]</pre>
+
+            <h3>步骤 3：构建镜像并验证</h3>
+            <p>执行 <code>docker build</code> 命令，观察每层的构建耗时：</p>
+            <div class="screenshot-inline">
+              <span class="tag-label">📸 终端截图 · 14:25:25</span>
+$ docker build -t my-flask-app:v1 .
+[+] Building 38.4s (10/10) FINISHED
+ => [1/5] FROM python:3.11-slim       12.8s
+ => [2/5] WORKDIR /app                 0.3s
+ => [3/5] COPY requirements.txt .      0.1s
+ => [4/5] RUN pip install ...         21.2s
+ => [5/5] COPY . .                     0.1s
+ => exporting to image                 0.8s
+ => naming to my-flask-app:v1          0.0s
+            </div>
+            <p>构建成功后，验证镜像和运行容器：</p>
+            <div class="screenshot-inline">
+              <span class="tag-label">📸 终端截图 · 14:26:18</span>
+$ docker images | grep my-flask-app
+my-flask-app   v1    7d2c41a8b32f   6 seconds ago   142MB
+
+$ docker run -p 5000:5000 my-flask-app:v1
+ * Running on http://0.0.0.0:5000
+            </div>
+            <p style="color: var(--text-3); font-size: 12px;">（点击编辑区内容可继续填写）</p>
+          </div>
+
+          <div class="flex-between" style="margin-top: 20px;">
+            <button class="btn">← 上一节：实验环境</button>
+            <button class="btn primary">下一节：实验结果 →</button>
+          </div>
+        </main>
+
+        <!-- 右侧：实训回放截图 -->
+        <aside class="snapshot-picker">
+          <h4>实训回放 · 可插入</h4>
+          <div class="muted text-sm" style="margin-bottom: 10px;">从实训操作记录中选取截图一键插入</div>
+
+          <div class="snapshot-list">
+            <div class="snap-item">
+              <div class="snap-thumb">$ ls<br>Dockerfile app.py<br>requirements.txt</div>
+              <div class="desc">目录列表</div>
+              <div class="time">14:25:10</div>
+            </div>
+            <div class="snap-item">
+              <div class="snap-thumb">$ cat Dockerfile<br>FROM python:3.11-slim<br>WORKDIR /app<br>COPY requirements.txt .</div>
+              <div class="desc">查看 Dockerfile</div>
+              <div class="time">14:25:18</div>
+            </div>
+            <div class="snap-item" style="border-color: var(--primary);">
+              <div class="snap-thumb">$ docker build -t ...<br>[+] Building 38.4s<br>=&gt; [1/5] FROM python<br>=&gt; exporting to image</div>
+              <div class="desc">构建镜像 ✓ 已使用</div>
+              <div class="time">14:25:25</div>
+            </div>
+            <div class="snap-item" style="border-color: var(--primary);">
+              <div class="snap-thumb">$ docker images<br>my-flask-app v1<br>7d2c41a8 142MB</div>
+              <div class="desc">查看镜像 ✓ 已使用</div>
+              <div class="time">14:26:02</div>
+            </div>
+            <div class="snap-item" style="border-color: var(--primary);">
+              <div class="snap-thumb">$ docker run -p 5000<br>Running on 0.0.0.0:5000<br>200 GET /</div>
+              <div class="desc">运行容器 ✓ 已使用</div>
+              <div class="time">14:26:18</div>
+            </div>
+            <div class="snap-item">
+              <div class="snap-thumb">$ curl localhost:5000<br>Hello, Docker!</div>
+              <div class="desc">访问服务</div>
+              <div class="time">14:26:45</div>
+            </div>
+            <div class="snap-item">
+              <div class="snap-thumb">$ docker ps<br>CONTAINER ID STATUS<br>9f3a... Up 2 min</div>
+              <div class="desc">查看运行容器</div>
+              <div class="time">14:28:12</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-3);">
+            💡 提示：也支持上传本地图片作为报告素材
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

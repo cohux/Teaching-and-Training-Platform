@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>试卷编辑 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .paper-layout { display: grid; grid-template-columns: 340px 1fr 280px; gap: 14px; }
+  @media (max-width: 1200px) { .paper-layout { grid-template-columns: 1fr; } }
+
+  .bank-panel {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; position: sticky; top: 80px; align-self: start;
+    max-height: calc(100vh - 100px); display: flex; flex-direction: column;
+  }
+  .bank-head { padding: 12px 14px; border-bottom: 1px solid var(--border); background: var(--bg); }
+  .bank-filters { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .bank-filters select { font-size: 12px; padding: 5px 8px; }
+
+  .bank-list { flex: 1; overflow-y: auto; }
+  .bank-q {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    cursor: pointer; font-size: 12.5px;
+  }
+  .bank-q:hover { background: var(--bg); }
+  .bank-q.added { opacity: 0.55; background: #ECFDF5; }
+  .bank-q .tags { display: flex; gap: 4px; margin-bottom: 4px; }
+  .bank-q .stem {
+    color: var(--text-1); line-height: 1.5; margin-bottom: 6px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .bank-q .foot {
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--text-3); font-size: 11px;
+  }
+
+  .q-ico {
+    display: inline-flex; padding: 1px 6px; border-radius: 4px;
+    font-size: 10px; font-weight: 500;
+  }
+  .qt-single { background: #EEF2FF; color: #4F46E5; }
+  .qt-multi { background: #F0FDF4; color: #059669; }
+  .qt-tf { background: #FEF3C7; color: #D97706; }
+  .qt-essay { background: #FCE7F3; color: #DB2777; }
+  .diff-e { background: #F0FDF4; color: #059669; font-size: 10px; padding: 1px 6px; border-radius: 8px; }
+  .diff-m { background: #FEF3C7; color: #D97706; font-size: 10px; padding: 1px 6px; border-radius: 8px; }
+  .diff-h { background: #FEE2E2; color: #DC2626; font-size: 10px; padding: 1px 6px; border-radius: 8px; }
+
+  /* 中间：试卷 */
+  .paper-main {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px 40px;
+  }
+  .paper-meta {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    padding-bottom: 16px; border-bottom: 2px solid var(--border); margin-bottom: 20px;
+  }
+  .paper-meta h1 {
+    font-size: 22px; margin: 0 0 6px;
+    grid-column: span 2;
+  }
+  .paper-meta .info {
+    font-size: 12.5px; color: var(--text-3);
+    grid-column: span 2;
+  }
+
+  .section-title {
+    background: var(--primary-light); color: var(--primary);
+    padding: 10px 14px; border-radius: 6px; margin: 18px 0 12px;
+    font-size: 14px; font-weight: 500;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .q-block {
+    padding: 14px; border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 10px; background: #fff;
+    transition: all 0.15s;
+  }
+  .q-block:hover { border-color: var(--primary); }
+  .q-block .q-top {
+    display: flex; justify-content: space-between; align-items: start;
+    margin-bottom: 10px; gap: 10px;
+  }
+  .q-block .q-top .num {
+    font-weight: 600; color: var(--primary); flex-shrink: 0;
+  }
+  .q-block .q-top .tags { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .q-block .q-stem { font-size: 13.5px; line-height: 1.7; margin-bottom: 10px; }
+  .q-block .q-opts { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--text-2); }
+  .q-block .q-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border);
+    font-size: 12px;
+  }
+  .q-block .score-input {
+    width: 60px; padding: 3px 6px; border: 1px solid var(--border); border-radius: 4px;
+    font-family: inherit; text-align: center;
+  }
+  .q-actions { display: flex; gap: 4px; }
+
+  .drag-handle {
+    cursor: grab; color: var(--text-3); font-size: 12px;
+    margin-right: 6px;
+  }
+
+  /* 右侧：摘要 */
+  .summary-panel {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; position: sticky; top: 80px; align-self: start;
+  }
+  .summary-panel h3 { margin: 0 0 14px; font-size: 15px; }
+
+  .summary-row {
+    display: flex; justify-content: space-between; padding: 7px 0;
+    font-size: 13px; border-bottom: 1px dashed var(--border);
+  }
+  .summary-row:last-child { border-bottom: 0; }
+  .summary-row .v { font-weight: 600; color: var(--text-1); }
+
+  .diff-bar-block {
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  .diff-bar {
+    display: flex; height: 10px; border-radius: 5px; overflow: hidden; margin: 8px 0 4px;
+  }
+  .diff-bar .s { height: 100%; }
+  .diff-bar .s.e { background: #10B981; }
+  .diff-bar .s.m { background: #F59E0B; }
+  .diff-bar .s.h { background: #EF4444; }
+
+  .validation {
+    background: #ECFDF5; color: #065F46;
+    padding: 8px 12px; border-radius: 6px; margin-top: 14px;
+    font-size: 12.5px; display: flex; gap: 8px; align-items: start;
+  }
+  .validation.error { background: #FEF2F2; color: #991B1B; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html" class="active">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+    </ul>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./paper-list.html" style="color: var(--text-3);">试卷管理</a>
+        <span style="color: var(--text-3);"> / </span>
+        Python 期中试卷 A · 手动组卷
+      </div>
+      <div class="actions">
+        <span class="muted text-sm">● 已自动保存</span>
+        <button class="btn">🎲 切换随机组卷</button>
+        <button class="btn">👁 预览</button>
+        <button class="btn primary">保存试卷</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="paper-layout">
+        <!-- 左：题库 -->
+        <aside class="bank-panel">
+          <div class="bank-head">
+            <input class="input" placeholder="🔍 搜索题库..." style="font-size: 12.5px;">
+            <div class="bank-filters">
+              <select class="select"><option>全部题型</option><option>单选题</option></select>
+              <select class="select"><option>全部难度</option><option>简单</option></select>
+            </div>
+            <div class="bank-filters">
+              <select class="select"><option>Python 数据分析</option></select>
+              <select class="select"><option>全部标签</option><option>pandas</option></select>
+            </div>
+          </div>
+
+          <div class="bank-list">
+            <div class="bank-q added">
+              <div class="tags">
+                <span class="q-ico qt-single">单选</span>
+                <span class="diff-e">简单</span>
+                <span class="muted text-sm">✓ 已加入</span>
+              </div>
+              <div class="stem">以下哪个 pandas 方法用于按条件筛选 DataFrame 的行？</div>
+              <div class="foot">
+                <span>4 分</span>
+                <span>👁 引用 3 次</span>
+              </div>
+            </div>
+
+            <div class="bank-q">
+              <div class="tags">
+                <span class="q-ico qt-single">单选</span>
+                <span class="diff-e">简单</span>
+              </div>
+              <div class="stem">pandas 中用于读取 CSV 文件的函数是？</div>
+              <div class="foot">
+                <span>4 分</span>
+                <button class="btn sm primary">+ 加入</button>
+              </div>
+            </div>
+
+            <div class="bank-q added">
+              <div class="tags">
+                <span class="q-ico qt-multi">多选</span>
+                <span class="diff-m">中等</span>
+                <span class="muted text-sm">✓ 已加入</span>
+              </div>
+              <div class="stem">关于 pandas 的 merge 操作，以下说法正确的有（多选）</div>
+              <div class="foot">
+                <span>6 分</span>
+                <span>👁 引用 4 次</span>
+              </div>
+            </div>
+
+            <div class="bank-q">
+              <div class="tags">
+                <span class="q-ico qt-tf">判断</span>
+                <span class="diff-e">简单</span>
+              </div>
+              <div class="stem">DataFrame 的 drop_duplicates() 会直接修改原 DataFrame。</div>
+              <div class="foot">
+                <span>2 分</span>
+                <button class="btn sm primary">+ 加入</button>
+              </div>
+            </div>
+
+            <div class="bank-q">
+              <div class="tags">
+                <span class="q-ico qt-essay">简答</span>
+                <span class="diff-m">中等</span>
+              </div>
+              <div class="stem">简述 pandas 中 Series 与 DataFrame 的区别与联系。</div>
+              <div class="foot">
+                <span>10 分</span>
+                <button class="btn sm primary">+ 加入</button>
+              </div>
+            </div>
+
+            <div class="bank-q added">
+              <div class="tags">
+                <span class="q-ico qt-single">单选</span>
+                <span class="diff-h">困难</span>
+                <span class="muted text-sm">✓ 已加入</span>
+              </div>
+              <div class="stem">对一个 100 万行的 DataFrame 执行 iterrows 和向量化操作，性能差距通常是？</div>
+              <div class="foot">
+                <span>4 分</span>
+                <span>👁 引用 1 次</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 中：试卷 -->
+        <section class="paper-main">
+          <div class="paper-meta">
+            <h1>Python 期中试卷 A</h1>
+            <div class="info">
+              Python 数据分析实战 · 李老师 · 总分 100 分 · 建议时长 90 分钟 · 20 题
+            </div>
+            <div class="form-item">
+              <label>试卷说明（考生须知）</label>
+              <textarea class="textarea" style="min-height: 60px;">本次考试为闭卷考试，答题期间请勿切换浏览器窗口。考试包含选择题、判断题、简答题和编程题四种题型，请认真阅读每道题。</textarea>
+            </div>
+          </div>
+
+          <!-- 题组 1：单选 -->
+          <div class="section-title">
+            <span>一、单选题 · 10 题 · 40 分</span>
+            <button class="btn sm">+ 从题库添加</button>
+          </div>
+
+          <div class="q-block">
+            <div class="q-top">
+              <span class="num">1.</span>
+              <div class="tags">
+                <span class="q-ico qt-single">单选</span>
+                <span class="diff-e">简单</span>
+              </div>
+            </div>
+            <div class="q-stem">
+              <span class="drag-handle">⋮⋮</span>
+              以下哪个 pandas 方法用于按条件筛选 DataFrame 的行？
+            </div>
+            <div class="q-opts">
+              <div>A. <code>df.filter()</code></div>
+              <div style="color: var(--success); font-weight: 500;">✓ B. <code>df.loc[df['col'] > 10]</code></div>
+              <div>C. <code>df.select()</code></div>
+              <div>D. <code>df.where()</code></div>
+            </div>
+            <div class="q-foot">
+              <div class="flex-gap">
+                <span class="muted text-sm">分值：</span>
+                <input class="score-input" value="4">
+                <span class="muted text-sm">分</span>
+              </div>
+              <div class="q-actions">
+                <button class="btn sm">↑</button>
+                <button class="btn sm">↓</button>
+                <button class="btn sm">✎ 编辑</button>
+                <button class="btn sm" style="color: var(--danger);">✗ 移除</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="q-block">
+            <div class="q-top">
+              <span class="num">2.</span>
+              <div class="tags">
+                <span class="q-ico qt-single">单选</span>
+                <span class="diff-h">困难</span>
+              </div>
+            </div>
+            <div class="q-stem">
+              <span class="drag-handle">⋮⋮</span>
+              对一个 100 万行的 DataFrame 执行 iterrows 和向量化操作，性能差距通常是？
+            </div>
+            <div class="q-opts">
+              <div>A. 相差不大</div>
+              <div>B. 向量化快 2-3 倍</div>
+              <div style="color: var(--success); font-weight: 500;">✓ C. 向量化快 50-100 倍</div>
+              <div>D. iterrows 更快</div>
+            </div>
+            <div class="q-foot">
+              <div class="flex-gap">
+                <span class="muted text-sm">分值：</span>
+                <input class="score-input" value="4">
+                <span class="muted text-sm">分</span>
+              </div>
+              <div class="q-actions">
+                <button class="btn sm">↑</button>
+                <button class="btn sm">↓</button>
+                <button class="btn sm">✎ 编辑</button>
+                <button class="btn sm" style="color: var(--danger);">✗ 移除</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align: center; padding: 12px; color: var(--text-3); font-size: 13px;">
+            — 其余 8 道单选题 · 省略显示 —
+          </div>
+
+          <!-- 题组 2：多选 -->
+          <div class="section-title">
+            <span>二、多选题 · 3 题 · 15 分</span>
+            <button class="btn sm">+ 从题库添加</button>
+          </div>
+
+          <div class="q-block">
+            <div class="q-top">
+              <span class="num">11.</span>
+              <div class="tags">
+                <span class="q-ico qt-multi">多选</span>
+                <span class="diff-m">中等</span>
+              </div>
+            </div>
+            <div class="q-stem">
+              <span class="drag-handle">⋮⋮</span>
+              关于 pandas 的 merge 操作，以下说法正确的有（多选）
+            </div>
+            <div class="q-opts">
+              <div style="color: var(--success);">✓ A. 类似 SQL 的 JOIN 操作</div>
+              <div style="color: var(--success);">✓ B. 默认为 inner join</div>
+              <div>C. 只能按单一列合并</div>
+              <div style="color: var(--success);">✓ D. 支持 left / right / outer 连接</div>
+            </div>
+            <div class="q-foot">
+              <div class="flex-gap">
+                <span class="muted text-sm">分值：</span>
+                <input class="score-input" value="5">
+                <span class="muted text-sm">分</span>
+              </div>
+              <div class="q-actions">
+                <button class="btn sm">↑</button>
+                <button class="btn sm">↓</button>
+                <button class="btn sm">✎ 编辑</button>
+                <button class="btn sm" style="color: var(--danger);">✗ 移除</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="text-align: center; padding: 12px; color: var(--text-3); font-size: 13px;">
+            — 其余 2 道多选题 · 省略 —
+          </div>
+
+          <!-- 其他题组 -->
+          <div class="section-title">
+            <span>三、填空题 · 5 题 · 15 分</span>
+            <button class="btn sm">+ 从题库添加</button>
+          </div>
+          <div style="text-align: center; padding: 12px; color: var(--text-3); font-size: 13px;">
+            — 5 道填空题 · 省略 —
+          </div>
+
+          <div class="section-title">
+            <span>四、简答题 · 1 题 · 10 分</span>
+            <button class="btn sm">+ 从题库添加</button>
+          </div>
+          <div class="q-block">
+            <div class="q-top">
+              <span class="num">20.</span>
+              <div class="tags">
+                <span class="q-ico qt-essay">简答</span>
+                <span class="diff-m">中等</span>
+              </div>
+            </div>
+            <div class="q-stem">
+              <span class="drag-handle">⋮⋮</span>
+              简述 pandas 中 merge 与 concat 的区别与适用场景。
+            </div>
+            <div class="q-foot">
+              <div class="flex-gap">
+                <span class="muted text-sm">分值：</span>
+                <input class="score-input" value="10">
+                <span class="muted text-sm">分</span>
+              </div>
+              <div class="q-actions">
+                <button class="btn sm">✎ 编辑</button>
+                <button class="btn sm" style="color: var(--danger);">✗ 移除</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 编程题 -->
+          <div class="section-title">
+            <span>五、编程题 · 1 题 · 20 分</span>
+            <button class="btn sm">+ 从题库添加</button>
+          </div>
+          <div style="text-align: center; padding: 12px; color: var(--text-3); font-size: 13px;">
+            — 1 道编程题 · 省略 —
+          </div>
+        </section>
+
+        <!-- 右：摘要 -->
+        <aside class="summary-panel">
+          <h3>📊 试卷摘要</h3>
+
+          <div class="summary-row"><span>题目数</span><span class="v">20</span></div>
+          <div class="summary-row"><span>总分</span><span class="v">100</span></div>
+          <div class="summary-row"><span>建议时长</span><span class="v">90 分钟</span></div>
+          <div class="summary-row"><span>平均每题</span><span class="v">4.5 分</span></div>
+
+          <div class="diff-bar-block">
+            <div class="muted text-sm" style="margin-bottom: 4px;">题型分布</div>
+            <div style="font-size: 12.5px; line-height: 1.9;">
+              <div class="flex-between"><span>🔘 单选题</span><span>10 题 · 40 分</span></div>
+              <div class="flex-between"><span>☑️ 多选题</span><span>3 题 · 15 分</span></div>
+              <div class="flex-between"><span>📝 填空题</span><span>5 题 · 15 分</span></div>
+              <div class="flex-between"><span>💬 简答题</span><span>1 题 · 10 分</span></div>
+              <div class="flex-between"><span>💻 编程题</span><span>1 题 · 20 分</span></div>
+            </div>
+          </div>
+
+          <div class="diff-bar-block">
+            <div class="muted text-sm" style="margin-bottom: 4px;">难度分布</div>
+            <div class="diff-bar">
+              <div class="s e" style="width: 40%;"></div>
+              <div class="s m" style="width: 35%;"></div>
+              <div class="s h" style="width: 25%;"></div>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-3);">
+              <span>🟢 简单 40%</span>
+              <span>🟡 中等 35%</span>
+              <span>🔴 困难 25%</span>
+            </div>
+          </div>
+
+          <div class="validation">
+            <span>✅</span>
+            <div>
+              <strong>试卷校验通过</strong><br>
+              题目总分 100 = 试卷总分 100
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <button class="btn" style="width: 100%;">👁 按学生视角预览</button>
+            <button class="btn primary" style="width: 100%; margin-top: 6px;">✓ 保存并发布</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

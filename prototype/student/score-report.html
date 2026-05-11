@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>考试成绩单 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body { background: #F1F5F9; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+  /* 分数 Hero */
+  .score-hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #8B5CF6 50%, #EC4899 100%);
+    border-radius: var(--radius-lg);
+    padding: 36px 40px; color: #fff;
+    margin-bottom: 18px; position: relative; overflow: hidden;
+    display: grid; grid-template-columns: 200px 1fr auto; gap: 36px; align-items: center;
+  }
+  .score-hero::after {
+    content: ""; position: absolute; right: -80px; top: -80px;
+    width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
+  }
+
+  .big-ring { width: 200px; height: 200px; position: relative; }
+  .big-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .big-ring .num {
+    position: absolute; inset: 0;
+    display: grid; place-items: center; text-align: center;
+  }
+  .big-ring .num .v {
+    font-size: 68px; font-weight: 700; line-height: 1; letter-spacing: -0.03em;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+  }
+  .big-ring .num .l { font-size: 13px; opacity: 0.85; margin-top: 6px; }
+
+  .score-info h1 { margin: 0 0 6px; font-size: 26px; }
+  .score-info .sub { opacity: 0.9; margin-bottom: 18px; font-size: 14px; }
+  .score-info .verdict {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.2); padding: 7px 16px; border-radius: 20px;
+    font-size: 13.5px; backdrop-filter: blur(8px); margin-bottom: 14px;
+  }
+  .score-info .quick-stats {
+    display: flex; gap: 24px; font-size: 13px;
+  }
+  .score-info .quick-stats div { opacity: 0.9; }
+  .score-info .quick-stats strong { font-size: 16px; font-weight: 600; opacity: 1; }
+
+  .hero-actions { display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 1; }
+  .hero-actions button {
+    background: rgba(255,255,255,0.2); color: #fff; border: 0;
+    padding: 10px 20px; border-radius: 8px;
+    font-family: inherit; font-size: 13px;
+    cursor: pointer; backdrop-filter: blur(8px); white-space: nowrap;
+  }
+  .hero-actions button:hover { background: rgba(255,255,255,0.3); }
+  .hero-actions button.primary { background: #fff; color: var(--primary); font-weight: 500; }
+
+  /* 排名与分数段 */
+  .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .chart-row { grid-template-columns: 1fr; } }
+
+  .c-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px;
+  }
+  .c-card h3 { margin: 0 0 12px; font-size: 15px; }
+
+  /* 排名圆环 */
+  .rank-card { display: flex; gap: 20px; align-items: center; }
+  .rank-ring { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+  .rank-ring .pos { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  .rank-ring .pos .n {
+    font-size: 32px; font-weight: 700; color: var(--primary);
+  }
+  .rank-ring .pos .t { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+  .rank-info .stat {
+    padding: 6px 0; border-bottom: 1px dashed var(--border);
+    display: flex; justify-content: space-between;
+  }
+  .rank-info .stat:last-child { border-bottom: 0; }
+  .rank-info .stat .v { font-weight: 600; color: var(--text-1); }
+  .rank-info .tag-win {
+    background: linear-gradient(90deg, #FEF3C7, #FEE2E2);
+    padding: 8px 12px; border-radius: 8px;
+    font-size: 12.5px; color: #92400E; margin-top: 8px;
+  }
+
+  /* 小型柱状图 */
+  .distribution-hist {
+    display: flex; align-items: flex-end; gap: 3px; height: 120px;
+    padding: 8px 0;
+  }
+  .distribution-hist .bar {
+    flex: 1; border-radius: 3px 3px 0 0;
+    background: linear-gradient(180deg, #C7D2FE, #4F46E5);
+    position: relative; min-height: 2px;
+  }
+  .distribution-hist .bar.my {
+    background: linear-gradient(180deg, #FCD34D, #EF4444);
+    box-shadow: 0 0 0 2px rgba(239,68,68,0.2);
+  }
+  .distribution-hist .bar.my::after {
+    content: "你"; position: absolute; top: -20px; left: 50%; transform: translateX(-50%);
+    background: var(--danger); color: #fff;
+    padding: 1px 6px; border-radius: 3px; font-size: 10.5px; font-weight: 600;
+  }
+  .distribution-labels {
+    display: flex; gap: 3px; font-size: 10px; color: var(--text-3);
+    padding-top: 4px;
+  }
+  .distribution-labels span { flex: 1; text-align: center; }
+
+  /* 题目明细 */
+  .q-item {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 22px; margin-bottom: 10px;
+  }
+  .q-item.correct { border-left: 3px solid var(--success); }
+  .q-item.wrong { border-left: 3px solid var(--danger); }
+  .q-item.partial { border-left: 3px solid var(--warning); }
+
+  .q-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .q-head .num { font-weight: 600; color: var(--primary); font-size: 14px; }
+  .q-head .verdict { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .q-head .v-ok { color: var(--success); font-weight: 500; }
+  .q-head .v-no { color: var(--danger); font-weight: 500; }
+  .q-head .v-partial { color: var(--warning); font-weight: 500; }
+  .q-head .score-pill {
+    padding: 2px 10px; border-radius: 10px;
+    font-size: 12px; font-weight: 600;
+  }
+  .q-head .score-pill.ok { background: #D1FAE5; color: #065F46; }
+  .q-head .score-pill.no { background: #FEE2E2; color: #991B1B; }
+  .q-head .score-pill.partial { background: #FEF3C7; color: #92400E; }
+
+  .q-stem { font-size: 14px; line-height: 1.75; margin-bottom: 12px; }
+  .q-stem code { background: var(--bg); padding: 2px 6px; border-radius: 3px; font-size: 12.5px; color: #DB2777; }
+
+  .opt {
+    padding: 9px 13px; border-radius: 8px; margin-bottom: 6px;
+    font-size: 13.5px; display: flex; gap: 10px; align-items: start;
+    border: 1px solid var(--border);
+  }
+  .opt .letter {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--bg); color: var(--text-2);
+    display: grid; place-items: center; font-size: 11px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .opt.chose-right { background: #F0FDF4; border-color: var(--success); }
+  .opt.chose-right .letter { background: var(--success); color: #fff; }
+  .opt.chose-wrong { background: #FEF2F2; border-color: var(--danger); }
+  .opt.chose-wrong .letter { background: var(--danger); color: #fff; }
+  .opt.correct-miss { background: #F0FDF4; border-color: var(--success); border-style: dashed; }
+  .opt.correct-miss .letter { background: var(--success); color: #fff; }
+  .opt .hint { margin-left: auto; font-size: 11.5px; color: var(--text-3); }
+
+  .explanation {
+    background: var(--primary-light); border-left: 3px solid var(--primary);
+    padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 12px;
+    font-size: 13.5px; color: var(--text-2); line-height: 1.85;
+  }
+  .explanation strong { color: var(--primary); }
+
+  .review-links { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .review-links a {
+    font-size: 12px; padding: 5px 10px;
+    background: #fff; border: 1px solid var(--border); border-radius: 14px;
+    color: var(--primary); display: inline-flex; align-items: center; gap: 5px;
+  }
+  .review-links a:hover { border-color: var(--primary); background: var(--primary-light); }
+
+  /* 简答/编程 */
+  .essay-block {
+    background: var(--bg); padding: 12px 14px; border-radius: 6px;
+    font-size: 13px; line-height: 1.75;
+    border-left: 2px solid var(--border-strong);
+  }
+  .essay-block .lbl { font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+
+  .teacher-mark {
+    background: linear-gradient(135deg, #FEF3C7, #FEE2E2);
+    border-left: 3px solid var(--warning);
+    padding: 12px 14px; border-radius: 0 6px 6px 0; margin-top: 10px;
+    font-size: 13px; color: #78350F;
+  }
+  .teacher-mark .lbl { font-weight: 600; color: #92400E; margin-bottom: 4px; font-size: 12.5px; }
+
+  .filter-tabs {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 8px; margin: 20px 0 14px;
+    display: flex; gap: 4px;
+  }
+  .filter-tabs button {
+    background: transparent; border: 0; padding: 8px 16px;
+    border-radius: 6px; cursor: pointer; font-family: inherit;
+    color: var(--text-2); font-size: 13px;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .filter-tabs button:hover { background: var(--bg); }
+  .filter-tabs button.on { background: var(--primary-light); color: var(--primary); font-weight: 500; }
+  .filter-tabs button .cnt {
+    background: var(--bg); color: var(--text-3);
+    padding: 0 7px; border-radius: 10px; font-size: 11px;
+  }
+  .filter-tabs button.on .cnt { background: #fff; color: var(--primary); }
+
+  .timeline-mini {
+    display: flex; align-items: center; gap: 4px; font-size: 11.5px; color: var(--text-3);
+    flex-wrap: wrap;
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div style="margin-bottom: 16px;">
+    <a href="./dashboard.html" style="color: var(--text-3); font-size: 13px;">← 返回我的课程</a>
+  </div>
+
+  <!-- 成绩 Hero -->
+  <div class="score-hero">
+    <div class="big-ring">
+      <svg viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="90" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="12"/>
+        <circle cx="100" cy="100" r="90" fill="none" stroke="#fff" stroke-width="12"
+                stroke-dasharray="565" stroke-dashoffset="79" stroke-linecap="round"
+                style="filter: drop-shadow(0 0 10px rgba(255,255,255,0.5));"/>
+      </svg>
+      <div class="num">
+        <div>
+          <div class="v">86</div>
+          <div class="l">/ 100</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="score-info">
+      <h1>🎉 Python 数据分析 · 期中考试</h1>
+      <p class="sub">李老师 · 共 20 题 · 用时 48:22 / 90:00 · 今天 15:02 提交</p>
+      <div class="verdict">✅ 通过及格线（60）· 成绩已计入课程总成绩</div>
+      <div class="quick-stats">
+        <div>正确 <strong>17</strong> / 20</div>
+        <div>排名 <strong>#12</strong> / 120</div>
+        <div>超越 <strong>90%</strong> 同学</div>
+        <div>班级平均 <strong>83.4</strong></div>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <button>📥 下载成绩单</button>
+      <button>🔗 分享成就</button>
+      <button class="primary">📊 查看学习画像</button>
+    </div>
+  </div>
+
+  <!-- 排名 + 分数分布 -->
+  <div class="chart-row">
+    <div class="c-card">
+      <h3>🏆 我的排名</h3>
+      <div class="rank-card">
+        <div class="rank-ring">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="52" fill="none" stroke="var(--bg)" stroke-width="8"/>
+            <circle cx="60" cy="60" r="52" fill="none" stroke="#4F46E5" stroke-width="8"
+                    stroke-dasharray="327" stroke-dashoffset="33" stroke-linecap="round"
+                    transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="pos">
+            <div>
+              <div class="n">#12</div>
+              <div class="t">共 120 人</div>
+            </div>
+          </div>
+        </div>
+        <div class="rank-info" style="flex: 1;">
+          <div class="stat"><span>班级排名</span><span class="v">#12 / 60</span></div>
+          <div class="stat"><span>年级排名</span><span class="v">#45 / 240</span></div>
+          <div class="stat"><span>超越同学</span><span class="v">90%</span></div>
+          <div class="stat"><span>比平均分高</span><span class="v" style="color: var(--success);">+2.6 分</span></div>
+          <div class="tag-win">🎯 距离前 10 名还差 <strong>2 分</strong> · 继续努力</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="c-card">
+      <h3>📊 分数段分布 · 我的位置</h3>
+      <div style="padding-top: 20px;">
+        <div class="distribution-hist">
+          <div class="bar" style="height: 8%;"></div>
+          <div class="bar" style="height: 14%;"></div>
+          <div class="bar" style="height: 22%;"></div>
+          <div class="bar" style="height: 36%;"></div>
+          <div class="bar" style="height: 52%;"></div>
+          <div class="bar" style="height: 68%;"></div>
+          <div class="bar" style="height: 82%;"></div>
+          <div class="bar my" style="height: 48%;"></div>
+          <div class="bar" style="height: 20%;"></div>
+          <div class="bar" style="height: 10%;"></div>
+        </div>
+        <div class="distribution-labels">
+          <span>0</span><span>10</span><span>20</span><span>40</span>
+          <span>50</span><span>60</span><span>70</span><span>80</span><span>90</span><span>95+</span>
+        </div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);">
+        <span>最低分 <strong style="color: var(--text-1);">42</strong></span>
+        <span>平均 <strong style="color: var(--text-1);">83.4</strong></span>
+        <span>中位 <strong style="color: var(--text-1);">86</strong></span>
+        <span>最高 <strong style="color: var(--text-1);">98</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 题目筛选 -->
+  <div class="filter-tabs">
+    <button class="on">全部题目 <span class="cnt">20</span></button>
+    <button>✓ 答对 <span class="cnt">17</span></button>
+    <button>✗ 答错 <span class="cnt">2</span></button>
+    <button>⚠ 部分得分 <span class="cnt">1</span></button>
+    <button>🏷 已标记 <span class="cnt">3</span></button>
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 10px; padding-right: 8px;">
+      <span class="muted text-sm">按题号排序 ↓</span>
+    </div>
+  </div>
+
+  <!-- 错题优先展示 -->
+  <h3 style="margin: 20px 0 12px; font-size: 16px; color: var(--danger);">❌ 错题回顾（2 道）</h3>
+
+  <div class="q-item wrong">
+    <div class="q-head">
+      <div>
+        <div class="num">第 7 题 · 单选 · 4 分</div>
+        <div class="timeline-mini" style="margin-top: 4px;">
+          <span>⏱ 用时 2:12</span>
+          <span>·</span>
+          <span>🏷 高频考点</span>
+        </div>
+      </div>
+      <div class="verdict">
+        <span class="v-no">✗ 回答错误</span>
+        <span class="score-pill no">0 / 4</span>
+      </div>
+    </div>
+    <div class="q-stem">
+      对一个 100 万行的 DataFrame 执行 <code>iterrows</code> 和向量化操作，性能差距通常是？
+    </div>
+    <div class="opt"><div class="letter">A</div><div>相差不大</div></div>
+    <div class="opt chose-wrong"><div class="letter">B</div><div>向量化快 2-3 倍</div><span class="hint">你的选择</span></div>
+    <div class="opt correct-miss"><div class="letter">C</div><div>向量化快 50-100 倍</div><span class="hint">正确答案</span></div>
+    <div class="opt"><div class="letter">D</div><div>iterrows 更快</div></div>
+
+    <div class="explanation">
+      <strong>💡 解析：</strong>pandas 的向量化操作是用 C 语言底层实现的批处理，而 <code>iterrows</code> 是逐行 Python 循环，两者在大数据集上差距非常显著，通常是 50-100 倍甚至更多。<br>
+      <strong>💭 经验法则：</strong>永远优先向量化 (<code>df['col'] * 2</code>)、apply、或 numpy 操作，最后才考虑 iterrows。
+    </div>
+
+    <div class="review-links">
+      <a href="./video.html">🎬 复习视频 2.3 · 向量化技巧 (08:42)</a>
+      <a href="./document.html">📄 pandas 性能手册</a>
+      <a href="./ai-assistant.html">🤖 问 AI 助手</a>
+    </div>
+  </div>
+
+  <div class="q-item wrong">
+    <div class="q-head">
+      <div>
+        <div class="num">第 12 题 · 多选 · 6 分</div>
+        <div class="timeline-mini" style="margin-top: 4px;">
+          <span>⏱ 用时 3:48</span>
+          <span>·</span>
+          <span>🏷 易错点</span>
+        </div>
+      </div>
+      <div class="verdict">
+        <span class="v-no">✗ 漏选</span>
+        <span class="score-pill no">0 / 6</span>
+      </div>
+    </div>
+    <div class="q-stem">
+      关于 pandas 的 <code>merge</code> 操作，以下说法正确的有（多选）
+    </div>
+    <div class="opt chose-right"><div class="letter">A</div><div>类似 SQL 的 JOIN 操作</div><span class="hint">✓ 你选对了</span></div>
+    <div class="opt correct-miss"><div class="letter">B</div><div>默认为 inner join</div><span class="hint">漏选</span></div>
+    <div class="opt"><div class="letter">C</div><div>只能按单一列合并</div></div>
+    <div class="opt correct-miss"><div class="letter">D</div><div>支持 left / right / outer 连接</div><span class="hint">漏选</span></div>
+
+    <div class="explanation">
+      <strong>💡 解析：</strong>正确答案为 A、B、D。多选题必须<strong>全部选对</strong>才能得分，漏选或多选都不给分。C 错在 merge 可以通过 <code>on=['col1','col2']</code> 按多列合并。
+    </div>
+
+    <div class="review-links">
+      <a href="./video.html">🎬 复习视频 3.1 · DataFrame 合并 (14:20)</a>
+      <a href="#">📝 类似题练习（3 题）</a>
+    </div>
+  </div>
+
+  <!-- 部分得分 -->
+  <h3 style="margin: 20px 0 12px; font-size: 16px; color: var(--warning);">⚠️ 部分得分（1 道）</h3>
+
+  <div class="q-item partial">
+    <div class="q-head">
+      <div>
+        <div class="num">第 19 题 · 简答题 · 10 分</div>
+        <div class="timeline-mini" style="margin-top: 4px;">
+          <span>⏱ 用时 8:34</span>
+          <span>·</span>
+          <span>已批阅</span>
+        </div>
+      </div>
+      <div class="verdict">
+        <span class="v-partial">⚠ 部分得分</span>
+        <span class="score-pill partial">7 / 10</span>
+      </div>
+    </div>
+    <div class="q-stem">
+      简述 pandas 中 <code>merge</code> 与 <code>concat</code> 的区别与适用场景。
+    </div>
+
+    <div class="essay-block">
+      <div class="lbl">我的答案</div>
+      merge 用于根据某一列作为键进行表合并，类似 SQL 的 JOIN 操作，适合关系型数据拼接；concat 用于沿指定轴拼接多个 DataFrame，不需要共享键，适合同构数据堆叠。
+    </div>
+
+    <div class="teacher-mark">
+      <div class="lbl">👨‍🏫 李老师批注</div>
+      回答方向正确。扣 3 分原因：未提及两者的<strong>索引处理方式</strong>（concat 保留原索引而 merge 会重置）、未说明 <strong>性能差异</strong>（concat 对大量小 DF 拼接性能更优）。建议补充具体代码示例会更好。
+    </div>
+
+    <div class="explanation">
+      <strong>💡 参考答案要点：</strong>
+      <br>① merge：按"键"横向合并，类似 SQL JOIN，支持 inner/left/right/outer；
+      <br>② concat：沿轴拼接，可纵向(axis=0)可横向(axis=1)，保留原索引；
+      <br>③ 适用场景：merge 处理关系型数据；concat 处理同结构数据堆叠或多源数据汇总；
+      <br>④ 性能差异：大量小 DataFrame 连续 concat 性能优于 merge。
+    </div>
+  </div>
+
+  <!-- 已答对（折叠展示） -->
+  <h3 style="margin: 20px 0 12px; font-size: 16px; color: var(--success);">✓ 答对题目（17 道 · 展示前 3 道）</h3>
+
+  <div class="q-item correct">
+    <div class="q-head">
+      <div class="num">第 1 题 · 单选 · 4 分</div>
+      <div class="verdict">
+        <span class="v-ok">✓ 回答正确</span>
+        <span class="score-pill ok">4 / 4</span>
+      </div>
+    </div>
+    <div class="q-stem">pandas 中用于读取 CSV 文件的函数是？</div>
+    <div class="opt chose-right"><div class="letter">B</div><div><code>pd.read_csv()</code></div><span class="hint">✓ 你的选择</span></div>
+  </div>
+
+  <div class="q-item correct">
+    <div class="q-head">
+      <div class="num">第 5 题 · 编程 · 15 分</div>
+      <div class="verdict">
+        <span class="v-ok">✓ 全部通过</span>
+        <span class="score-pill ok">15 / 15</span>
+      </div>
+    </div>
+    <div class="q-stem">
+      实现 <code>top_n(df, n)</code> 函数，返回分数最高的 n 条记录
+    </div>
+    <div class="essay-block" style="background: #0F172A; color: #E2E8F0; font-family: monospace; font-size: 12.5px;">
+      <div class="lbl" style="color: #94A3B8;">我的代码（全部用例通过）</div>
+def top_n(df, n):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;return df.sort_values('score', ascending=False).head(n)
+    </div>
+    <div class="explanation">
+      <strong>🎯 测试结果：</strong>3 / 3 条用例全部通过，平均执行时间 12ms，代码简洁高效。
+    </div>
+  </div>
+
+  <div class="q-item correct">
+    <div class="q-head">
+      <div class="num">第 3 题 · 判断 · 2 分</div>
+      <div class="verdict">
+        <span class="v-ok">✓ 回答正确</span>
+        <span class="score-pill ok">2 / 2</span>
+      </div>
+    </div>
+    <div class="q-stem"><code>DataFrame.drop_duplicates()</code> 会直接修改原 DataFrame。</div>
+    <div class="opt chose-right"><div class="letter">✗</div><div>错误</div><span class="hint">✓ 正确答案</span></div>
+  </div>
+
+  <div style="text-align: center; padding: 16px; color: var(--text-3); font-size: 13px;">
+    其余 14 道答对的题目已折叠，<a href="#">点击展开全部</a>
+  </div>
+
+  <!-- 总结建议 -->
+  <div style="background: linear-gradient(135deg, #EEF2FF, #F5F3FF); border-radius: var(--radius); padding: 24px; margin: 24px 0;">
+    <h3 style="margin: 0 0 12px; color: var(--primary);">📈 针对性学习建议</h3>
+    <div style="font-size: 13.5px; color: var(--text-2); line-height: 1.85;">
+      基于你的错题分析，建议重点加强以下知识点：
+      <ul style="margin: 10px 0;">
+        <li><strong>pandas 性能优化</strong>（向量化 vs 循环）· 对应错题 Q7</li>
+        <li><strong>DataFrame 合并操作</strong>（merge/concat/join）· 对应错题 Q12、Q19</li>
+      </ul>
+    </div>
+    <div class="flex-gap" style="margin-top: 14px;">
+      <button class="btn primary">📚 生成错题集</button>
+      <button class="btn">🎯 针对性练习（5 题）</button>
+      <button class="btn">🎬 复习视频合集</button>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 20px; border-top: 1px solid var(--border);">
+    <button class="btn" onclick="location.href='./dashboard.html'">← 返回我的课程</button>
+    <div class="flex-gap">
+      <button class="btn">查看历史考试</button>
+      <button class="btn primary" onclick="location.href='./video.html'">继续学习课程 →</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>章节测验结果 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body { background: #F1F5F9; }
+  .result-wrap { max-width: 900px; margin: 0 auto; padding: 24px 20px; }
+
+  .score-hero {
+    background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+    border-radius: var(--radius-lg);
+    padding: 40px; color: #fff; margin-bottom: 20px;
+    display: grid; grid-template-columns: 160px 1fr auto; align-items: center; gap: 28px;
+  }
+  .score-hero.pass { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+  .score-hero.fail { background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%); }
+
+  .big-score {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    display: grid; place-items: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .big-score .num {
+    font-size: 56px; font-weight: 700; letter-spacing: -0.03em;
+  }
+  .big-score .max { font-size: 14px; opacity: 0.8; margin-top: -10px; }
+  .big-score svg {
+    position: absolute; inset: 0; transform: rotate(-90deg);
+    width: 100%; height: 100%;
+  }
+
+  .score-info h1 { margin: 0 0 8px; font-size: 26px; }
+  .score-info .sub { opacity: 0.85; margin-bottom: 16px; }
+  .score-info .verdict {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px;
+    font-size: 14px; backdrop-filter: blur(8px);
+  }
+
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    text-align: center;
+    padding-left: 24px; border-left: 1px solid rgba(255,255,255,0.2);
+  }
+  .hero-stats .v { font-size: 22px; font-weight: 600; }
+  .hero-stats .l { font-size: 12px; opacity: 0.85; margin-top: 3px; }
+
+  .summary-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 20px; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 16px;
+  }
+
+  .q-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px 28px; margin-bottom: 14px;
+  }
+  .q-card.correct { border-left: 4px solid var(--success); }
+  .q-card.wrong { border-left: 4px solid var(--danger); }
+
+  .q-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+  }
+  .q-head .num { font-size: 14px; font-weight: 600; color: var(--primary); }
+  .q-head .verdict { display: flex; gap: 10px; align-items: center; }
+  .q-verdict-ok { color: var(--success); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+  .q-verdict-no { color: var(--danger); font-weight: 500; display: flex; align-items: center; gap: 5px; }
+
+  .q-stem { font-size: 15px; line-height: 1.75; margin-bottom: 14px; }
+  .q-stem code { background: var(--bg); padding: 2px 6px; border-radius: 3px; color: #DB2777; font-size: 13px; }
+
+  .opt { padding: 10px 14px; border-radius: 8px; margin-bottom: 6px; font-size: 13.5px; display: flex; gap: 12px; align-items: start; border: 1.5px solid var(--border); }
+  .opt .letter { width: 24px; height: 24px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--text-2); flex-shrink: 0; }
+  .opt.picked-right { border-color: var(--success); background: #F0FDF4; }
+  .opt.picked-right .letter { background: var(--success); color: #fff; }
+  .opt.picked-wrong { border-color: var(--danger); background: #FEF2F2; }
+  .opt.picked-wrong .letter { background: var(--danger); color: #fff; }
+  .opt.correct-miss { border-color: var(--success); background: #F0FDF4; border-style: dashed; }
+  .opt.correct-miss .letter { background: var(--success); color: #fff; }
+  .opt .text { flex: 1; }
+  .opt .hint { font-size: 11.5px; color: var(--text-3); margin-left: auto; }
+
+  .explanation {
+    background: var(--primary-light); border-left: 3px solid var(--primary);
+    padding: 12px 16px; border-radius: 0 6px 6px 0; margin-top: 14px;
+    font-size: 13.5px; line-height: 1.8; color: var(--text-2);
+  }
+  .explanation strong { color: var(--primary); }
+
+  .review-hints { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+  .review-hints a {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: #fff; border: 1px solid var(--border); padding: 6px 12px;
+    border-radius: 6px; font-size: 12.5px; color: var(--primary);
+  }
+  .review-hints a:hover { border-color: var(--primary); background: var(--primary-light); }
+
+  .suggest-box {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FEE2E2 100%);
+    border-radius: var(--radius); padding: 20px 24px;
+    margin-bottom: 20px;
+  }
+  .suggest-box h3 { margin: 0 0 8px; color: #92400E; }
+  .suggest-box p { margin: 0 0 12px; color: #92400E; }
+</style>
+</head>
+<body>
+  <div class="result-wrap">
+    <div style="margin-bottom: 20px;">
+      <a href="./video.html" style="color: var(--text-3); font-size: 13px;">← 返回课程</a>
+    </div>
+
+    <!-- 成绩 Hero -->
+    <div class="score-hero pass">
+      <div class="big-score">
+        <svg viewBox="0 0 160 160">
+          <circle cx="80" cy="80" r="72" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="8" />
+          <circle cx="80" cy="80" r="72" fill="none" stroke="#fff" stroke-width="8"
+                  stroke-dasharray="452" stroke-dashoffset="64" stroke-linecap="round" />
+        </svg>
+        <div style="text-align: center; z-index: 1;">
+          <div class="num">86</div>
+          <div class="max">/ 100</div>
+        </div>
+      </div>
+      <div class="score-info">
+        <h1>🎉 恭喜通过测验</h1>
+        <p class="sub">云原生与容器技术 · 第 3 章 · Docker 核心概念</p>
+        <div class="verdict">✓ 达到及格标准，已记入章节完成</div>
+      </div>
+      <div class="hero-stats">
+        <div><div class="v">13/15</div><div class="l">正确题数</div></div>
+        <div><div class="v">8:32</div><div class="l">用时</div></div>
+        <div><div class="v">第 2 次</div><div class="l">当前最高</div></div>
+      </div>
+    </div>
+
+    <!-- 操作栏 -->
+    <div class="summary-bar">
+      <div>
+        <strong style="font-size: 15px;">答题总览</strong>
+        <span class="muted text-sm" style="margin-left: 8px;">
+          ✓ 13 题正确 · <span style="color: var(--danger);">✗ 2 题错误</span>
+        </span>
+      </div>
+      <div class="flex-gap">
+        <button class="btn">📊 我的画像</button>
+        <button class="btn">🔁 再次测验</button>
+        <button class="btn primary" onclick="location.href='./video.html'">继续学习下一章</button>
+      </div>
+    </div>
+
+    <!-- 错题优先展示 -->
+    <h3 style="margin: 24px 0 14px; font-size: 16px; color: var(--danger);">❌ 错题 (2)</h3>
+
+    <div class="q-card wrong">
+      <div class="q-head">
+        <div class="num">第 7 题 · 单选</div>
+        <div class="verdict">
+          <span class="q-verdict-no">✗ 回答错误</span>
+          <span class="muted text-sm">得分 0 / 4</span>
+        </div>
+      </div>
+      <div class="q-stem">Docker 镜像的 <code>UnionFS</code> 分层机制采用的存储驱动，在 Linux 上最常用的是？</div>
+
+      <div class="opt"><div class="letter">A</div><div class="text">aufs</div></div>
+      <div class="opt picked-wrong">
+        <div class="letter">B</div>
+        <div class="text">devicemapper</div>
+        <span class="hint">你的选择</span>
+      </div>
+      <div class="opt correct-miss">
+        <div class="letter">C</div>
+        <div class="text">overlay2</div>
+        <span class="hint">正确答案</span>
+      </div>
+      <div class="opt"><div class="letter">D</div><div class="text">btrfs</div></div>
+
+      <div class="explanation">
+        <strong>解析：</strong>overlay2 是目前 Linux 上 Docker 默认使用的存储驱动，相比 aufs 和 devicemapper，它在性能和稳定性上表现更优。aufs 已经被内核逐步淘汰，devicemapper 主要用于 RHEL 早期版本。
+      </div>
+
+      <div class="review-hints">
+        <a href="./video.html">🎬 复习视频：3.2 镜像分层机制（03:20 处）</a>
+        <a href="./document.html">📄 相关文档：存储驱动对比</a>
+      </div>
+    </div>
+
+    <div class="q-card wrong">
+      <div class="q-head">
+        <div class="num">第 12 题 · 多选</div>
+        <div class="verdict">
+          <span class="q-verdict-no">✗ 回答错误</span>
+          <span class="muted text-sm">得分 0 / 6</span>
+        </div>
+      </div>
+      <div class="q-stem">关于 Dockerfile 的层缓存机制，以下说法正确的有</div>
+
+      <div class="opt picked-right">
+        <div class="letter">A</div>
+        <div class="text">每条指令生成一层，指令不变时会复用缓存</div>
+        <span class="hint">✓ 你选对了</span>
+      </div>
+      <div class="opt picked-wrong">
+        <div class="letter">B</div>
+        <div class="text">RUN 指令的输出内容相同就一定能命中缓存</div>
+        <span class="hint">✗ 选错了</span>
+      </div>
+      <div class="opt correct-miss">
+        <div class="letter">C</div>
+        <div class="text">COPY 的源文件内容变化会导致缓存失效</div>
+        <span class="hint">漏选</span>
+      </div>
+      <div class="opt"><div class="letter">D</div><div class="text">修改上层指令不会影响下层缓存</div></div>
+
+      <div class="explanation">
+        <strong>解析：</strong>B 错误：RUN 指令是否命中缓存取决于指令字符串本身，而不是执行输出；C 正确：COPY 会计算源文件的 hash，内容变化会让此层及后续层缓存失效；D 错误：上层变化必然使下层缓存失效（而不是反之）。
+      </div>
+
+      <div class="review-hints">
+        <a href="./video.html">🎬 复习视频：3.2 镜像分层机制（14:50 处）</a>
+      </div>
+    </div>
+
+    <!-- 复习建议（仅在有错题时展示） -->
+    <div class="suggest-box">
+      <h3>💡 针对性复习建议</h3>
+      <p>你在 <strong>镜像存储驱动</strong> 和 <strong>层缓存机制</strong> 两个知识点上需要加强理解。建议按以下顺序复习：</p>
+      <div class="flex-gap" style="flex-wrap: wrap;">
+        <a class="btn sm" href="./video.html">🎬 3.2 节视频（重温）</a>
+        <a class="btn sm" href="./document.html">📄 Dockerfile 参考手册</a>
+        <a class="btn sm" href="./ai-assistant.html">🤖 问 AI 助手</a>
+      </div>
+    </div>
+
+    <!-- 正确题目（折叠） -->
+    <h3 style="margin: 24px 0 14px; font-size: 16px; color: var(--success);">✓ 正确题目 (13)</h3>
+
+    <div class="q-card correct">
+      <div class="q-head">
+        <div class="num">第 1 题 · 单选</div>
+        <div class="verdict">
+          <span class="q-verdict-ok">✓ 回答正确</span>
+          <span class="muted text-sm">得分 4 / 4</span>
+        </div>
+      </div>
+      <div class="q-stem">Docker 镜像和容器的关系是？</div>
+      <div class="opt picked-right">
+        <div class="letter">A</div>
+        <div class="text">镜像是容器的模板，容器是镜像的运行实例</div>
+        <span class="hint">✓ 你的选择，正确</span>
+      </div>
+    </div>
+
+    <div class="q-card correct">
+      <div class="q-head">
+        <div class="num">第 3 题 · 判断</div>
+        <div class="verdict">
+          <span class="q-verdict-ok">✓ 回答正确</span>
+          <span class="muted text-sm">得分 2 / 2</span>
+        </div>
+      </div>
+      <div class="q-stem">Dockerfile 中 COPY 和 ADD 指令的行为完全一致。</div>
+      <div class="opt picked-right"><div class="letter">✗</div><div class="text">错误</div><span class="hint">✓ 正确答案</span></div>
+      <div class="explanation">
+        <strong>解析：</strong>ADD 比 COPY 多出两个特性：自动解压 tar 归档和支持 URL 下载。推荐优先使用 COPY 以保证行为清晰。
+      </div>
+    </div>
+
+    <div style="text-align: center; padding: 20px; color: var(--text-3); font-size: 13px;">
+      其余 11 题全部回答正确，这里省略展示
+    </div>
+
+    <div class="flex-between" style="margin-top: 24px;">
+      <button class="btn">📥 下载成绩单</button>
+      <div class="flex-gap">
+        <button class="btn">🔁 再次测验</button>
+        <button class="btn primary" onclick="location.href='./video.html'">继续学习 →</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

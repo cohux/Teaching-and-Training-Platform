@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>章节目录 · 云原生与容器技术</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .detail-hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    color: #fff; margin-bottom: 16px;
+    display: grid; grid-template-columns: 110px 1fr auto; gap: 24px; align-items: center;
+  }
+  .detail-hero .cover {
+    width: 110px; height: 140px; border-radius: 12px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    display: grid; place-items: center;
+    font-size: 48px;
+  }
+  .detail-hero h1 { margin: 0 0 4px; font-size: 22px; }
+  .detail-hero .teacher { opacity: 0.85; margin-bottom: 10px; font-size: 13.5px; }
+  .detail-hero .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .detail-hero .tags span {
+    background: rgba(255,255,255,0.2); padding: 2px 10px; border-radius: 12px;
+    font-size: 11.5px; backdrop-filter: blur(8px);
+  }
+  .detail-hero .meta {
+    display: flex; gap: 14px; font-size: 12.5px; opacity: 0.9;
+  }
+  .detail-hero .continue {
+    background: #fff; color: var(--primary);
+    padding: 12px 22px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; border: 0; cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.15);
+  }
+
+  .tabs-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0 8px; margin-bottom: 16px;
+    display: flex;
+  }
+  .tabs-bar a {
+    padding: 14px 20px; font-size: 14px;
+    color: var(--text-2); text-decoration: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tabs-bar a:hover { color: var(--primary); }
+  .tabs-bar a.on { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  /* 进度概览 */
+  .progress-card {
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 22px; margin-bottom: 16px;
+    display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center;
+  }
+  .progress-card .left h3 { margin: 0 0 4px; font-size: 15px; }
+  .progress-card .left p { margin: 0 0 8px; color: var(--text-2); font-size: 13px; }
+  .progress-bar-lg {
+    height: 8px; background: #fff; border-radius: 4px; overflow: hidden; margin-bottom: 6px;
+  }
+  .progress-bar-lg > div {
+    height: 100%; background: linear-gradient(90deg, #4F46E5, #EC4899);
+    border-radius: 4px; position: relative;
+  }
+  .progress-card .quick {
+    display: flex; gap: 16px; font-size: 12.5px; color: var(--text-3);
+  }
+  .progress-card .quick b { color: var(--text-1); }
+  .progress-card .right {
+    display: flex; gap: 8px;
+  }
+
+  /* 章节列表 */
+  .layout { display: grid; grid-template-columns: 1fr 280px; gap: 18px; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+
+  .filter-pill {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .filter-pill .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip {
+    padding: 5px 11px; background: var(--bg); color: var(--text-2);
+    border-radius: 14px; font-size: 12px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+  .chip:hover { background: var(--primary-light); color: var(--primary); }
+  .chip.on { background: var(--primary); color: #fff; font-weight: 500; }
+
+  .chapter-block {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 12px; overflow: hidden;
+  }
+  .chapter-head {
+    padding: 14px 18px;
+    background: linear-gradient(90deg, #F8FAFC, #EEF2FF 120%);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px; cursor: pointer;
+  }
+  .chapter-head:hover { background: var(--primary-light); }
+  .chapter-head .num {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--primary); color: #fff;
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .chapter-head .ch-info { flex: 1; }
+  .chapter-head h4 { margin: 0 0 3px; font-size: 15px; }
+  .chapter-head .ch-meta { font-size: 12px; color: var(--text-3); }
+  .chapter-head .ch-progress {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 12.5px;
+  }
+  .chapter-head .ch-progress .pct { font-weight: 600; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .chapter-head .ch-progress .mini-bar {
+    width: 80px; height: 5px; background: var(--bg); border-radius: 3px; overflow: hidden;
+  }
+  .chapter-head .ch-progress .mini-bar > div {
+    height: 100%; background: linear-gradient(90deg, #4F46E5, #EC4899);
+  }
+  .chapter-head .ch-progress.done .pct { color: var(--success); }
+  .chapter-head .ch-progress.done .mini-bar > div { background: var(--success); }
+  .chapter-head .expand { color: var(--text-3); font-size: 14px; transition: transform 0.2s; }
+  .chapter-block.collapsed .expand { transform: rotate(-90deg); }
+  .chapter-block.collapsed .lessons { display: none; }
+
+  .lessons { }
+  .lesson {
+    display: grid; grid-template-columns: 28px 32px 1fr auto auto; gap: 12px;
+    padding: 12px 18px; align-items: center;
+    border-top: 1px solid var(--border);
+    transition: background 0.15s; cursor: pointer;
+  }
+  .lesson:hover { background: var(--bg); }
+  .lesson.current { background: linear-gradient(90deg, var(--primary-light), transparent 70%); }
+
+  .lesson .status {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    display: grid; place-items: center; font-size: 10px;
+    flex-shrink: 0; justify-self: center;
+  }
+  .lesson .status.done { background: var(--success); border-color: var(--success); color: #fff; }
+  .lesson .status.done::before { content: "✓"; }
+  .lesson .status.playing { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .lesson .status.playing::before { content: "▶"; font-size: 8px; }
+  .lesson.locked { opacity: 0.55; cursor: not-allowed; }
+  .lesson.locked .status { background: var(--bg); }
+  .lesson.locked .status::before { content: "🔒"; font-size: 10px; border: 0; }
+
+  .l-type {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .lt-video { background: #FEE2E2; color: #DC2626; }
+  .lt-doc { background: #DBEAFE; color: #2563EB; }
+  .lt-lab { background: #D1FAE5; color: #059669; }
+  .lt-lab-topo { background: #E0E7FF; color: #4F46E5; }
+  .lt-quiz { background: #FEF3C7; color: #D97706; }
+  .lt-exam { background: #FCE7F3; color: #DB2777; }
+  .lt-jupyter { background: #FEF3C7; color: #92400E; }
+
+  .l-info .title { font-weight: 500; font-size: 13.5px; color: var(--text-1); }
+  .l-info .sub { color: var(--text-3); font-size: 12px; margin-top: 2px;
+    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .lesson.current .l-info .title { color: var(--primary); font-weight: 600; }
+  .l-info .sub .badge {
+    background: var(--bg); padding: 1px 6px; border-radius: 8px; font-size: 10.5px;
+  }
+  .l-info .sub .badge.vip { background: #FEF3C7; color: #92400E; }
+  .l-info .sub .badge.lab-conn { background: #D1FAE5; color: #065F46; }
+
+  .l-meta {
+    color: var(--text-3); font-size: 12px; font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .l-meta .score {
+    display: inline-block; padding: 1px 8px; border-radius: 10px;
+    background: #ECFDF5; color: #065F46; font-weight: 500; font-size: 11px;
+  }
+
+  .l-action { font-size: 12.5px; }
+  .l-action button {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-2); padding: 4px 10px; border-radius: 6px;
+    font-family: inherit; font-size: 12px; cursor: pointer;
+  }
+  .l-action button:hover { border-color: var(--primary); color: var(--primary); }
+  .l-action button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .l-action button.primary:hover { background: var(--primary-hover); color: #fff; }
+
+  /* 侧栏 */
+  .side-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 14px;
+  }
+  .side-card h4 { margin: 0 0 10px; font-size: 14px; }
+
+  .outline-tree { font-size: 12.5px; }
+  .outline-tree .otree-ch {
+    padding: 6px 8px; border-radius: 5px; cursor: pointer;
+    font-weight: 500; color: var(--text-1);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .outline-tree .otree-ch:hover { background: var(--bg); }
+  .outline-tree .otree-ch.on { background: var(--primary-light); color: var(--primary); }
+  .outline-tree .otree-ch .m { font-size: 10.5px; color: var(--text-3); font-weight: 400; }
+
+  .stat-row {
+    display: flex; justify-content: space-between; padding: 7px 0;
+    font-size: 13px; border-bottom: 1px dashed var(--border);
+  }
+  .stat-row:last-child { border-bottom: 0; }
+  .stat-row .v { font-weight: 600; }
+
+  .achievement-card {
+    background: linear-gradient(135deg, #FEF3C7, #FEE2E2);
+    border-radius: 10px; padding: 14px 16px;
+    display: flex; gap: 12px; align-items: center;
+    margin-bottom: 14px;
+  }
+  .achievement-card .ic { font-size: 32px; }
+  .achievement-card h5 { margin: 0 0 2px; color: #78350F; }
+  .achievement-card p { margin: 0; font-size: 12.5px; color: #92400E; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">E</div><div class="name">EDU Platform<small>学生端</small></div></div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html" class="active">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./course-catalog.html" style="color: var(--text-3);">课程中心</a>
+        <span style="color: var(--text-3);"> / </span>
+        <a href="./course-detail.html" style="color: var(--text-3);">云原生与容器技术</a>
+        <span style="color: var(--text-3);"> / </span>
+        章节目录
+      </div>
+      <div class="actions">
+        <button class="btn ghost">🔖 收藏</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Hero -->
+      <div class="detail-hero">
+        <div class="cover">🐳</div>
+        <div>
+          <h1>云原生与容器技术</h1>
+          <div class="teacher">👨‍🏫 王教授 · 计算机学院</div>
+          <div class="tags">
+            <span>☁️ 云计算</span>
+            <span>🟡 进阶</span>
+            <span>🔥 热门</span>
+            <span>⭐ 4.9 · 128 评价</span>
+          </div>
+          <div class="meta">
+            <span>⏱ 4.5 小时</span>
+            <span>📚 4 章 · 16 课时</span>
+            <span>🎓 已加入 526 人</span>
+          </div>
+        </div>
+        <button class="continue" onclick="location.href='./video.html'">继续学习 →</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs-bar">
+        <a href="./course-detail.html">课程介绍</a>
+        <a href="./course-syllabus.html" class="on">章节目录</a>
+        <a href="./course-reviews.html">学员评价</a>
+        <a href="./course-faq.html">常见问题</a>
+      </div>
+
+      <!-- 总进度 -->
+      <div class="progress-card">
+        <div class="left">
+          <h3>📚 学习进度 · 65%</h3>
+          <p>已完成 10 / 16 课时 · 预计还需 <strong style="color: var(--primary);">1 小时 42 分</strong> 完成全部课程</p>
+          <div class="progress-bar-lg"><div style="width: 65%;"></div></div>
+          <div class="quick">
+            <span>🎬 视频 <b>6/8</b></span>
+            <span>📄 文档 <b>2/3</b></span>
+            <span>💻 实训 <b>1/3</b></span>
+            <span>📝 测验 <b>1/2</b></span>
+          </div>
+        </div>
+        <div class="right">
+          <button class="btn" style="background: #fff;">📥 下载课件</button>
+          <button class="btn primary">▶ 继续上次</button>
+        </div>
+      </div>
+
+      <!-- 成就卡 -->
+      <div class="achievement-card">
+        <div class="ic">🎯</div>
+        <div style="flex: 1;">
+          <h5>再完成 2 个章节即可获得「Docker 精通」徽章</h5>
+          <p>完成第 3 章和第 4 章的全部课时，即可解锁课程完成证书</p>
+        </div>
+        <button class="btn sm">查看徽章详情</button>
+      </div>
+
+      <!-- 过滤条 -->
+      <div class="filter-pill">
+        <div class="chips">
+          <span class="chip on">全部</span>
+          <span class="chip">🎬 视频</span>
+          <span class="chip">📄 文档</span>
+          <span class="chip">💻 实训</span>
+          <span class="chip">📝 测验</span>
+          <span class="chip">❌ 未完成</span>
+          <span class="chip">⭐ 我的收藏</span>
+        </div>
+        <div class="muted text-sm">共 16 课时 · 10 已完成 · 1 进行中 · 5 未开始</div>
+      </div>
+
+      <div class="layout">
+        <!-- 左：章节列表 -->
+        <div>
+          <!-- 第 1 章 · 完成 -->
+          <div class="chapter-block">
+            <div class="chapter-head">
+              <div class="num">1</div>
+              <div class="ch-info">
+                <h4>容器化基础</h4>
+                <div class="ch-meta">3 课时 · 约 45 分钟 · 已完成</div>
+              </div>
+              <div class="ch-progress done">
+                <span class="pct">100%</span>
+                <div class="mini-bar"><div style="width: 100%;"></div></div>
+              </div>
+              <div class="expand">⌄</div>
+            </div>
+            <div class="lessons">
+              <div class="lesson">
+                <div class="status done"></div>
+                <div class="l-type lt-video">🎬</div>
+                <div class="l-info">
+                  <div class="title">1.1 什么是容器</div>
+                  <div class="sub">
+                    <span>王教授 · 已观看 2 次</span>
+                    <span class="badge">含笔记 3 条</span>
+                  </div>
+                </div>
+                <div class="l-meta">12:30</div>
+                <div class="l-action"><button>重看</button></div>
+              </div>
+              <div class="lesson">
+                <div class="status done"></div>
+                <div class="l-type lt-video">🎬</div>
+                <div class="l-info">
+                  <div class="title">1.2 容器 vs 虚拟机</div>
+                  <div class="sub">
+                    <span>王教授 · 已观看</span>
+                  </div>
+                </div>
+                <div class="l-meta">15:10</div>
+                <div class="l-action"><button>重看</button></div>
+              </div>
+              <div class="lesson">
+                <div class="status done"></div>
+                <div class="l-type lt-doc">📄</div>
+                <div class="l-info">
+                  <div class="title">1.3 Docker 架构概览</div>
+                  <div class="sub">
+                    <span>课件 · 3 页 PDF</span>
+                  </div>
+                </div>
+                <div class="l-meta">已阅读</div>
+                <div class="l-action"><button>查看</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 第 2 章 · 完成 -->
+          <div class="chapter-block">
+            <div class="chapter-head">
+              <div class="num">2</div>
+              <div class="ch-info">
+                <h4>快速上手</h4>
+                <div class="ch-meta">2 课时 · 约 30 分钟 · 已完成</div>
+              </div>
+              <div class="ch-progress done">
+                <span class="pct">100%</span>
+                <div class="mini-bar"><div style="width: 100%;"></div></div>
+              </div>
+              <div class="expand">⌄</div>
+            </div>
+            <div class="lessons">
+              <div class="lesson">
+                <div class="status done"></div>
+                <div class="l-type lt-video">🎬</div>
+                <div class="l-info">
+                  <div class="title">2.1 安装 Docker</div>
+                  <div class="sub"><span>王教授 · 已观看</span></div>
+                </div>
+                <div class="l-meta">08:22</div>
+                <div class="l-action"><button>重看</button></div>
+              </div>
+              <div class="lesson">
+                <div class="status done"></div>
+                <div class="l-type lt-lab">💻</div>
+                <div class="l-info">
+                  <div class="title">2.2 Lab · 运行第一个容器</div>
+                  <div class="sub">
+                    <span>实训 · 单机环境</span>
+                    <span class="badge lab-conn">⌨ 终端</span>
+                    <span class="badge">✓ 自动评测</span>
+                  </div>
+                </div>
+                <div class="l-meta">
+                  <span class="score">92 分</span>
+                </div>
+                <div class="l-action"><button>查看报告</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 第 3 章 · 进行中（当前章）-->
+          <div class="chapter-block">
+            <div class="chapter-head" style="background: linear-gradient(90deg, var(--primary-light), #F5F3FF 120%);">
+              <div class="num">3</div>
+              <div class="ch-info">
+                <h4>Docker 核心概念 <span class="tag primary" style="font-size: 11px;">正在学习</span></h4>
+                <div class="ch-meta">6 课时 · 约 2 小时 · 已完成 3 / 6</div>
+              </div>
+              <div class="ch-progress">
+                <span class="pct">50%</span>
+                <div class="mini-bar"><div style="width: 50%;"></div></div>
+              </div>
+              <div class="expand">⌄</div>
+            </div>
+            <div class="lessons">
+              <div class="lesson">
+                <div class="status done"></div>
+                <div class="l-type lt-video">🎬</div>
+                <div class="l-info">
+                  <div class="title">3.1 镜像与容器</div>
+                  <div class="sub"><span>王教授 · 已观看</span></div>
+                </div>
+                <div class="l-meta">16:40</div>
+                <div class="l-action"><button>重看</button></div>
+              </div>
+              <div class="lesson current">
+                <div class="status playing"></div>
+                <div class="l-type lt-video">🎬</div>
+                <div class="l-info">
+                  <div class="title">3.2 镜像分层机制 · 正在学习</div>
+                  <div class="sub">
+                    <span>王教授 · 播放至 08:42 / 19:23</span>
+                    <span class="badge vip">⭐ 精华</span>
+                  </div>
+                </div>
+                <div class="l-meta" style="color: var(--primary); font-weight: 500;">45%</div>
+                <div class="l-action"><button class="primary">继续</button></div>
+              </div>
+              <div class="lesson">
+                <div class="status done"></div>
+                <div class="l-type lt-doc">📄</div>
+                <div class="l-info">
+                  <div class="title">3.3 Dockerfile 参考手册</div>
+                  <div class="sub"><span>课件 · 12 页</span></div>
+                </div>
+                <div class="l-meta">已阅读</div>
+                <div class="l-action"><button>查看</button></div>
+              </div>
+              <div class="lesson">
+                <div class="status"></div>
+                <div class="l-type lt-lab-topo">🕸</div>
+                <div class="l-info">
+                  <div class="title">3.4 Lab · 使用 Dockerfile 构建 Python 应用镜像</div>
+                  <div class="sub">
+                    <span>实训 · 3 节点拓扑</span>
+                    <span class="badge lab-conn">⌨ 终端</span>
+                    <span class="badge lab-conn">🌐 浏览器</span>
+                    <span class="badge">✓ 自动评测</span>
+                    <span class="badge">📑 实验报告</span>
+                  </div>
+                </div>
+                <div class="l-meta">120 分钟</div>
+                <div class="l-action"><button>开始实训</button></div>
+              </div>
+              <div class="lesson">
+                <div class="status"></div>
+                <div class="l-type lt-jupyter">📓</div>
+                <div class="l-info">
+                  <div class="title">3.5 Lab · Jupyter + AI · 人脸识别与语音识别</div>
+                  <div class="sub">
+                    <span>实训 · Jupyter 环境</span>
+                    <span class="badge" style="background: #CFFAFE; color: #155E75;">📷 摄像头</span>
+                    <span class="badge" style="background: #FCE7F3; color: #9D174D;">🎤 麦克风</span>
+                    <span class="badge">✓ 自动评测</span>
+                  </div>
+                </div>
+                <div class="l-meta">90 分钟</div>
+                <div class="l-action"><button>开始实训</button></div>
+              </div>
+              <div class="lesson">
+                <div class="status"></div>
+                <div class="l-type lt-quiz">📝</div>
+                <div class="l-info">
+                  <div class="title">3.6 章节测验</div>
+                  <div class="sub">
+                    <span>15 题 · 选择 + 判断 + 填空</span>
+                    <span class="badge">即时评分</span>
+                    <span class="badge">允许多次</span>
+                  </div>
+                </div>
+                <div class="l-meta">30 分钟</div>
+                <div class="l-action"><button>开始测验</button></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 第 4 章 · 未开始 -->
+          <div class="chapter-block">
+            <div class="chapter-head">
+              <div class="num">4</div>
+              <div class="ch-info">
+                <h4>编排与部署</h4>
+                <div class="ch-meta">5 课时 · 约 1.2 小时</div>
+              </div>
+              <div class="ch-progress">
+                <span class="pct" style="color: var(--text-3);">0%</span>
+                <div class="mini-bar"><div style="width: 0%;"></div></div>
+              </div>
+              <div class="expand">⌄</div>
+            </div>
+            <div class="lessons">
+              <div class="lesson">
+                <div class="status"></div>
+                <div class="l-type lt-video">🎬</div>
+                <div class="l-info">
+                  <div class="title">4.1 Docker Compose 入门</div>
+                  <div class="sub"><span>王教授</span></div>
+                </div>
+                <div class="l-meta">20:10</div>
+                <div class="l-action"><button>开始</button></div>
+              </div>
+              <div class="lesson">
+                <div class="status"></div>
+                <div class="l-type lt-video">🎬</div>
+                <div class="l-info">
+                  <div class="title">4.2 Kubernetes 架构预览</div>
+                  <div class="sub"><span>王教授</span></div>
+                </div>
+                <div class="l-meta">25:30</div>
+                <div class="l-action"><button>开始</button></div>
+              </div>
+              <div class="lesson locked">
+                <div class="status"></div>
+                <div class="l-type lt-lab-topo">🕸</div>
+                <div class="l-info">
+                  <div class="title">4.3 Lab · 多容器编排 Flask + Redis</div>
+                  <div class="sub">
+                    <span>🔒 先完成 4.1、4.2</span>
+                    <span class="badge lab-conn">⌨ 终端</span>
+                  </div>
+                </div>
+                <div class="l-meta">60 分钟</div>
+                <div class="l-action"><button disabled>未解锁</button></div>
+              </div>
+              <div class="lesson locked">
+                <div class="status"></div>
+                <div class="l-type lt-lab-topo">🕸</div>
+                <div class="l-info">
+                  <div class="title">4.4 Lab · 部署到 Kubernetes 集群</div>
+                  <div class="sub"><span>🔒 K8s 拓扑 · 4 节点</span></div>
+                </div>
+                <div class="l-meta">120 分钟</div>
+                <div class="l-action"><button disabled>未解锁</button></div>
+              </div>
+              <div class="lesson locked">
+                <div class="status"></div>
+                <div class="l-type lt-exam">🎓</div>
+                <div class="l-info">
+                  <div class="title">4.5 期末测验</div>
+                  <div class="sub">
+                    <span>🔒 完成全部课时后解锁</span>
+                    <span class="badge">🏆 完成证书</span>
+                  </div>
+                </div>
+                <div class="l-meta">40 分钟</div>
+                <div class="l-action"><button disabled>未解锁</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右栏 -->
+        <aside>
+          <div class="side-card">
+            <h4>🧭 快速跳转</h4>
+            <div class="outline-tree">
+              <div class="otree-ch">
+                <span>✓ 第 1 章 容器化基础</span>
+                <span class="m">100%</span>
+              </div>
+              <div class="otree-ch">
+                <span>✓ 第 2 章 快速上手</span>
+                <span class="m">100%</span>
+              </div>
+              <div class="otree-ch on">
+                <span>▶ 第 3 章 Docker 核心</span>
+                <span class="m">50%</span>
+              </div>
+              <div class="otree-ch">
+                <span>○ 第 4 章 编排与部署</span>
+                <span class="m">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <h4>📊 课程信息</h4>
+            <div class="stat-row"><span>课程编号</span><span class="v">CS-2024-001</span></div>
+            <div class="stat-row"><span>总时长</span><span class="v">4 小时 35 分</span></div>
+            <div class="stat-row"><span>难度</span><span class="v">🟡 进阶</span></div>
+            <div class="stat-row"><span>最近更新</span><span class="v">2 小时前</span></div>
+            <div class="stat-row"><span>需要硬件</span><span class="v">无</span></div>
+            <div class="stat-row"><span>完成证书</span><span class="v" style="color: var(--success);">✓ 支持</span></div>
+          </div>
+
+          <div class="side-card" style="background: linear-gradient(135deg, #FEF3C7, #FEE2E2); border-color: transparent;">
+            <h4 style="color: #92400E;">💡 学习提示</h4>
+            <ul style="margin: 0; padding-left: 18px; font-size: 12.5px; color: #78350F; line-height: 1.9;">
+              <li>第 3 章是核心章节，建议配合实训一起学</li>
+              <li>实训 3.4 是重点，有 120 分钟学分</li>
+              <li>章节测验可以重复作答，记录最高分</li>
+            </ul>
+          </div>
+
+          <div class="side-card">
+            <h4>📥 课程资源</h4>
+            <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px;">
+              <a href="#" style="display: flex; gap: 8px; padding: 6px; border-radius: 4px;">
+                <span>📄</span> 课程大纲.pdf
+              </a>
+              <a href="#" style="display: flex; gap: 8px; padding: 6px; border-radius: 4px;">
+                <span>📦</span> 示例代码包.zip
+              </a>
+              <a href="#" style="display: flex; gap: 8px; padding: 6px; border-radius: 4px;">
+                <span>📚</span> 参考书目.md
+              </a>
+              <a href="#" style="display: flex; gap: 8px; padding: 6px; border-radius: 4px;">
+                <span>🎬</span> 视频合集（打包）
+              </a>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

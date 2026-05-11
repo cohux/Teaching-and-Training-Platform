@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>用户管理 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .role-tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+  .role-tabs button {
+    background: #fff; border: 1.5px solid var(--border); padding: 10px 20px;
+    border-radius: 10px; font-family: inherit; font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; gap: 10px;
+    min-width: 180px;
+  }
+  .role-tabs button.on { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 500; }
+  .role-tabs button .ico { font-size: 20px; }
+  .role-tabs button .cnt { color: var(--text-3); margin-left: auto; font-weight: 400; font-size: 13px; }
+  .role-tabs button.on .cnt { color: var(--primary); }
+
+  .filter-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; margin-bottom: 14px;
+    display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  }
+  .filter-bar .search { flex: 1; min-width: 260px; max-width: 360px; position: relative; }
+  .filter-bar .search input { padding-left: 32px; }
+  .filter-bar .search::before {
+    content: "🔍"; position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%); font-size: 12px; opacity: 0.5;
+  }
+
+  .mini-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    color: #fff; display: grid; place-items: center;
+    font-size: 12px; font-weight: 500; flex-shrink: 0;
+  }
+  .a-s { background: linear-gradient(135deg, #6366F1, #A855F7); }
+  .a-t { background: linear-gradient(135deg, #10B981, #06B6D4); }
+  .a-a { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+
+  .user-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .user-row .info h5 { margin: 0; font-size: 13.5px; font-weight: 500; }
+  .user-row .info .meta { color: var(--text-3); font-size: 11.5px; }
+
+  .status-dot {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px;
+  }
+  .status-dot::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%;
+  }
+  .status-dot.active::before { background: var(--success); box-shadow: 0 0 0 2px rgba(16,185,129,0.2); }
+  .status-dot.offline::before { background: var(--text-3); }
+  .status-dot.suspended::before { background: var(--danger); }
+
+  .score-bar {
+    height: 4px; width: 80px; background: var(--bg);
+    border-radius: 2px; overflow: hidden; display: inline-block; vertical-align: middle;
+    margin-right: 6px;
+  }
+  .score-bar > div {
+    height: 100%; background: linear-gradient(90deg, #10B981, #4F46E5);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html" class="active">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">用户管理</div>
+      <div class="actions">
+        <button class="btn">📥 批量导入</button>
+        <button class="btn">📤 导出名单</button>
+        <button class="btn primary">+ 新增用户</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card">
+          <div class="label">学生总数</div>
+          <div class="value">3,452</div>
+          <div class="trend">↑ 本月 +48</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">教师总数</div>
+          <div class="value">186</div>
+          <div class="trend">↑ 本月 +5</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">活跃班级</div>
+          <div class="value">64</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">待审核账号</div>
+          <div class="value" style="color: var(--warning);">12</div>
+        </div>
+      </div>
+
+      <div class="role-tabs">
+        <button class="on">
+          <span class="ico">🎓</span>
+          <span>学生</span>
+          <span class="cnt">3,452</span>
+        </button>
+        <button>
+          <span class="ico">👨‍🏫</span>
+          <span>教师</span>
+          <span class="cnt">186</span>
+        </button>
+        <button>
+          <span class="ico">🛡</span>
+          <span>管理员</span>
+          <span class="cnt">8</span>
+        </button>
+        <button>
+          <span class="ico">🏫</span>
+          <span>班级</span>
+          <span class="cnt">64</span>
+        </button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search">
+          <input class="input" placeholder="搜索姓名、学号、手机号、邮箱...">
+        </div>
+        <select class="select" style="width: 150px;">
+          <option>全部学院</option>
+          <option>计算机学院</option>
+          <option>软件学院</option>
+          <option>电子信息学院</option>
+        </select>
+        <select class="select" style="width: 140px;">
+          <option>全部班级</option>
+          <option>2024 级 1 班</option>
+          <option>2024 级 2 班</option>
+        </select>
+        <select class="select" style="width: 120px;">
+          <option>全部状态</option>
+          <option>在线</option>
+          <option>离线</option>
+          <option>已禁用</option>
+        </select>
+        <button class="btn">重置</button>
+      </div>
+
+      <div class="card" style="padding: 0;">
+        <div style="padding: 10px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+          <div><input type="checkbox"> 已选 <strong>0</strong> 项</div>
+          <div class="flex-gap">
+            <button class="btn sm" disabled>批量重置密码</button>
+            <button class="btn sm" disabled>批量分配班级</button>
+            <button class="btn sm" disabled style="color: var(--danger);">批量禁用</button>
+          </div>
+        </div>
+
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 40px;"><input type="checkbox"></th>
+              <th>学生信息</th>
+              <th>班级</th>
+              <th>学习进度</th>
+              <th>累计实训</th>
+              <th>画像评分</th>
+              <th>状态</th>
+              <th>最近登录</th>
+              <th style="width: 160px;">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="user-row">
+                  <div class="mini-avatar a-s">陈</div>
+                  <div class="info">
+                    <h5>陈小明</h5>
+                    <div class="meta">2024001 · 计算机学院</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 1 班</td>
+              <td>
+                <div class="score-bar"><div style="width: 72%;"></div></div>
+                72%
+              </td>
+              <td>12 次</td>
+              <td style="color: var(--primary); font-weight: 500;">88</td>
+              <td><span class="status-dot active">在线</span></td>
+              <td>2 分钟前</td>
+              <td>
+                <button class="btn sm">查看画像</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="user-row">
+                  <div class="mini-avatar a-s">李</div>
+                  <div class="info">
+                    <h5>李小华</h5>
+                    <div class="meta">2024015 · 计算机学院</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 1 班</td>
+              <td>
+                <div class="score-bar"><div style="width: 85%;"></div></div>
+                85%
+              </td>
+              <td>18 次</td>
+              <td style="color: var(--success); font-weight: 500;">92</td>
+              <td><span class="status-dot active">在线</span></td>
+              <td>15 分钟前</td>
+              <td>
+                <button class="btn sm">查看画像</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="user-row">
+                  <div class="mini-avatar a-s">王</div>
+                  <div class="info">
+                    <h5>王小强</h5>
+                    <div class="meta">2024023 · 计算机学院</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 2 班</td>
+              <td>
+                <div class="score-bar"><div style="width: 58%;"></div></div>
+                58%
+              </td>
+              <td>8 次</td>
+              <td style="color: var(--text-2); font-weight: 500;">76</td>
+              <td><span class="status-dot offline">离线</span></td>
+              <td>3 小时前</td>
+              <td>
+                <button class="btn sm">查看画像</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="user-row">
+                  <div class="mini-avatar a-s">赵</div>
+                  <div class="info">
+                    <h5>赵小丽</h5>
+                    <div class="meta">2024007 · 软件学院</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 1 班</td>
+              <td>
+                <div class="score-bar"><div style="width: 93%;"></div></div>
+                93%
+              </td>
+              <td>22 次</td>
+              <td style="color: var(--success); font-weight: 500;">95</td>
+              <td><span class="status-dot active">在线</span></td>
+              <td>5 分钟前</td>
+              <td>
+                <button class="btn sm">查看画像</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="user-row">
+                  <div class="mini-avatar a-s">孙</div>
+                  <div class="info">
+                    <h5>孙小月</h5>
+                    <div class="meta">2024042 · 软件学院</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 3 班</td>
+              <td>
+                <div class="score-bar"><div style="width: 68%;"></div></div>
+                68%
+              </td>
+              <td>10 次</td>
+              <td style="color: var(--text-2); font-weight: 500;">82</td>
+              <td><span class="status-dot offline">离线</span></td>
+              <td>昨天</td>
+              <td>
+                <button class="btn sm">查看画像</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="user-row">
+                  <div class="mini-avatar a-s">刘</div>
+                  <div class="info">
+                    <h5>刘小龙</h5>
+                    <div class="meta">2024034 · 计算机学院</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 2 班</td>
+              <td>
+                <div class="score-bar"><div style="width: 45%;"></div></div>
+                45%
+              </td>
+              <td>5 次</td>
+              <td style="color: var(--warning); font-weight: 500;">68</td>
+              <td><span class="status-dot offline">离线</span></td>
+              <td>3 天前</td>
+              <td>
+                <button class="btn sm">查看画像</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr style="background: #FEF2F2;">
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="user-row">
+                  <div class="mini-avatar a-s" style="filter: grayscale(0.4);">周</div>
+                  <div class="info">
+                    <h5>周小凡 <span class="tag danger" style="font-size: 10px;">已禁用</span></h5>
+                    <div class="meta">2024019 · 电子信息学院</div>
+                  </div>
+                </div>
+              </td>
+              <td>2024 级 1 班</td>
+              <td>
+                <div class="score-bar"><div style="width: 30%;"></div></div>
+                30%
+              </td>
+              <td>3 次</td>
+              <td style="color: var(--text-3);">—</td>
+              <td><span class="status-dot suspended">已禁用</span></td>
+              <td>1 周前</td>
+              <td>
+                <button class="btn sm">恢复</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+        <div class="muted text-sm">共 3,452 名学生 · 第 1 页</div>
+        <div style="display: flex; gap: 4px;">
+          <button class="btn sm">‹</button>
+          <button class="btn sm primary">1</button>
+          <button class="btn sm">2</button>
+          <button class="btn sm">3</button>
+          <button class="btn sm">...</button>
+          <button class="btn sm">346</button>
+          <button class="btn sm">›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

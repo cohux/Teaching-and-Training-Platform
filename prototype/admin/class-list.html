@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>班级管理 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .class-hero {
+    background: linear-gradient(135deg, #0EA5E9 0%, #8B5CF6 100%);
+    border-radius: var(--radius-lg);
+    padding: 26px 32px; color: #fff;
+    margin-bottom: 20px;
+    display: flex; gap: 24px; align-items: center;
+  }
+  .class-hero .ico {
+    width: 56px; height: 56px; background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px); border-radius: 14px;
+    display: grid; place-items: center; font-size: 28px; flex-shrink: 0;
+  }
+  .class-hero h1 { margin: 0 0 4px; font-size: 22px; }
+  .class-hero p { margin: 0; opacity: 0.9; font-size: 13.5px; }
+  .class-hero .summary {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    margin-left: auto; text-align: center;
+  }
+  .class-hero .summary .v { font-size: 24px; font-weight: 600; line-height: 1; }
+  .class-hero .summary .l { font-size: 11.5px; opacity: 0.85; margin-top: 4px; }
+
+  .class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+
+  .class-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: all 0.2s; cursor: pointer;
+  }
+  .class-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+
+  .class-card-head {
+    padding: 16px 18px; position: relative; overflow: hidden;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED); color: #fff;
+  }
+  .class-card-head.g { background: linear-gradient(135deg, #10B981, #059669); }
+  .class-card-head.o { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .class-card-head.b { background: linear-gradient(135deg, #3B82F6, #06B6D4); }
+  .class-card-head.p { background: linear-gradient(135deg, #EC4899, #8B5CF6); }
+
+  .class-card-head h4 {
+    margin: 0 0 4px; font-size: 16px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .class-card-head .meta { font-size: 12.5px; opacity: 0.9; }
+
+  .class-card-body { padding: 14px 18px; }
+  .class-card-body .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    padding: 10px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .class-card-body .stats .v { font-size: 16px; font-weight: 600; color: var(--text-1); text-align: center; }
+  .class-card-body .stats .l { font-size: 11px; color: var(--text-3); text-align: center; margin-top: 2px; }
+
+  .avatar-stack { display: flex; align-items: center; }
+  .avatar-stack .mini {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid #fff;
+    display: grid; place-items: center;
+    font-size: 11px; color: #fff; font-weight: 500;
+    margin-left: -8px;
+  }
+  .avatar-stack .mini:first-child { margin-left: 0; }
+  .mini.a1 { background: linear-gradient(135deg, #6366F1, #A855F7); }
+  .mini.a2 { background: linear-gradient(135deg, #06B6D4, #3B82F6); }
+  .mini.a3 { background: linear-gradient(135deg, #10B981, #06B6D4); }
+  .mini.a4 { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .mini.a5 { background: linear-gradient(135deg, #EC4899, #8B5CF6); }
+  .mini.more { background: var(--bg); color: var(--text-2); }
+
+  .class-card-body .footer {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html" class="active">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">班级管理</div>
+      <div class="actions">
+        <button class="btn">📥 导入学生</button>
+        <button class="btn primary">+ 新建班级</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="class-hero">
+        <div class="ico">🏫</div>
+        <div>
+          <h1>班级管理</h1>
+          <p>统一管理班级、学生名单、教学计划、班级学情</p>
+        </div>
+        <div class="summary">
+          <div><div class="v">64</div><div class="l">班级总数</div></div>
+          <div><div class="v">3,452</div><div class="l">学生总数</div></div>
+          <div><div class="v">86.3</div><div class="l">平均成绩</div></div>
+          <div><div class="v">92%</div><div class="l">活跃率</div></div>
+        </div>
+      </div>
+
+      <div style="background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; display: flex; gap: 10px; align-items: center;">
+        <input class="input" placeholder="🔍 搜索班级、学院、班主任..." style="max-width: 360px;">
+        <select class="select" style="width: 150px;">
+          <option>全部学院</option>
+          <option>计算机学院</option>
+          <option>软件学院</option>
+          <option>电子信息学院</option>
+        </select>
+        <select class="select" style="width: 120px;">
+          <option>全部年级</option>
+          <option>2024 级</option>
+          <option>2023 级</option>
+          <option>2022 级</option>
+        </select>
+      </div>
+
+      <div class="class-grid">
+        <div class="class-card">
+          <div class="class-card-head">
+            <h4>2024 级 1 班 <span style="font-size: 11px; background: rgba(255,255,255,0.25); padding: 2px 8px; border-radius: 10px;">活跃</span></h4>
+            <div class="meta">计算机科学与技术 · 班主任 王教授</div>
+          </div>
+          <div class="class-card-body">
+            <div class="stats">
+              <div><div class="v">60</div><div class="l">学生</div></div>
+              <div><div class="v">88.2</div><div class="l">平均分</div></div>
+              <div><div class="v">96%</div><div class="l">活跃率</div></div>
+            </div>
+            <div class="avatar-stack">
+              <div class="mini a1">陈</div>
+              <div class="mini a2">李</div>
+              <div class="mini a3">王</div>
+              <div class="mini a4">赵</div>
+              <div class="mini a5">孙</div>
+              <div class="mini more">+55</div>
+            </div>
+            <div class="footer">
+              <span class="muted text-sm">📚 6 门在学课程</span>
+              <button class="btn sm" onclick="location.href='./class-detail.html'">查看详情</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="class-card">
+          <div class="class-card-head g">
+            <h4>2024 级 2 班 <span style="font-size: 11px; background: rgba(255,255,255,0.25); padding: 2px 8px; border-radius: 10px;">活跃</span></h4>
+            <div class="meta">计算机科学与技术 · 班主任 王教授</div>
+          </div>
+          <div class="class-card-body">
+            <div class="stats">
+              <div><div class="v">60</div><div class="l">学生</div></div>
+              <div><div class="v">85.4</div><div class="l">平均分</div></div>
+              <div><div class="v">92%</div><div class="l">活跃率</div></div>
+            </div>
+            <div class="avatar-stack">
+              <div class="mini a2">张</div>
+              <div class="mini a1">刘</div>
+              <div class="mini a4">周</div>
+              <div class="mini a5">郑</div>
+              <div class="mini a3">冯</div>
+              <div class="mini more">+55</div>
+            </div>
+            <div class="footer">
+              <span class="muted text-sm">📚 6 门在学课程</span>
+              <button class="btn sm" onclick="location.href='./class-detail.html'">查看详情</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="class-card">
+          <div class="class-card-head o">
+            <h4>2024 级 3 班 <span style="font-size: 11px; background: rgba(255,255,255,0.25); padding: 2px 8px; border-radius: 10px;">活跃</span></h4>
+            <div class="meta">软件工程 · 班主任 李老师</div>
+          </div>
+          <div class="class-card-body">
+            <div class="stats">
+              <div><div class="v">55</div><div class="l">学生</div></div>
+              <div><div class="v">86.8</div><div class="l">平均分</div></div>
+              <div><div class="v">94%</div><div class="l">活跃率</div></div>
+            </div>
+            <div class="avatar-stack">
+              <div class="mini a4">林</div>
+              <div class="mini a3">吴</div>
+              <div class="mini a5">韩</div>
+              <div class="mini a1">秦</div>
+              <div class="mini more">+51</div>
+            </div>
+            <div class="footer">
+              <span class="muted text-sm">📚 5 门在学课程</span>
+              <button class="btn sm" onclick="location.href='./class-detail.html'">查看详情</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="class-card">
+          <div class="class-card-head b">
+            <h4>2024 级 4 班</h4>
+            <div class="meta">数据科学 · 班主任 陈教授</div>
+          </div>
+          <div class="class-card-body">
+            <div class="stats">
+              <div><div class="v">52</div><div class="l">学生</div></div>
+              <div><div class="v">84.2</div><div class="l">平均分</div></div>
+              <div><div class="v">88%</div><div class="l">活跃率</div></div>
+            </div>
+            <div class="avatar-stack">
+              <div class="mini a1">黄</div>
+              <div class="mini a5">钱</div>
+              <div class="mini a3">孙</div>
+              <div class="mini a2">朱</div>
+              <div class="mini more">+48</div>
+            </div>
+            <div class="footer">
+              <span class="muted text-sm">📚 5 门在学课程</span>
+              <button class="btn sm" onclick="location.href='./class-detail.html'">查看详情</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="class-card">
+          <div class="class-card-head p">
+            <h4>2023 级 1 班 <span style="font-size: 11px; background: rgba(255,255,255,0.25); padding: 2px 8px; border-radius: 10px;">高年级</span></h4>
+            <div class="meta">人工智能 · 班主任 吴教授</div>
+          </div>
+          <div class="class-card-body">
+            <div class="stats">
+              <div><div class="v">58</div><div class="l">学生</div></div>
+              <div><div class="v">89.6</div><div class="l">平均分</div></div>
+              <div><div class="v">95%</div><div class="l">活跃率</div></div>
+            </div>
+            <div class="avatar-stack">
+              <div class="mini a3">钱</div>
+              <div class="mini a4">汪</div>
+              <div class="mini a1">贾</div>
+              <div class="mini a5">施</div>
+              <div class="mini more">+54</div>
+            </div>
+            <div class="footer">
+              <span class="muted text-sm">📚 8 门在学课程</span>
+              <button class="btn sm" onclick="location.href='./class-detail.html'">查看详情</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="class-card">
+          <div class="class-card-head">
+            <h4>2023 级 2 班 <span style="font-size: 11px; background: rgba(255,255,255,0.25); padding: 2px 8px; border-radius: 10px;">高年级</span></h4>
+            <div class="meta">网络与信息安全 · 班主任 张教授</div>
+          </div>
+          <div class="class-card-body">
+            <div class="stats">
+              <div><div class="v">48</div><div class="l">学生</div></div>
+              <div><div class="v">87.5</div><div class="l">平均分</div></div>
+              <div><div class="v">93%</div><div class="l">活跃率</div></div>
+            </div>
+            <div class="avatar-stack">
+              <div class="mini a2">徐</div>
+              <div class="mini a5">曹</div>
+              <div class="mini a1">潘</div>
+              <div class="mini a3">姜</div>
+              <div class="mini more">+44</div>
+            </div>
+            <div class="footer">
+              <span class="muted text-sm">📚 7 门在学课程</span>
+              <button class="btn sm" onclick="location.href='./class-detail.html'">查看详情</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 24px;">
+        <button class="btn lg">加载更多班级</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

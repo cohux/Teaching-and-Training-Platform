@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>常见问题 · 云原生与容器技术</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .detail-hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    color: #fff; margin-bottom: 16px;
+    display: grid; grid-template-columns: 110px 1fr auto; gap: 24px; align-items: center;
+  }
+  .detail-hero .cover {
+    width: 110px; height: 140px; border-radius: 12px;
+    background: rgba(255,255,255,0.2); backdrop-filter: blur(10px);
+    display: grid; place-items: center; font-size: 48px;
+  }
+  .detail-hero h1 { margin: 0 0 4px; font-size: 22px; }
+  .detail-hero .teacher { opacity: 0.85; margin-bottom: 10px; font-size: 13.5px; }
+  .detail-hero .meta { display: flex; gap: 14px; font-size: 12.5px; opacity: 0.9; }
+  .detail-hero .continue {
+    background: #fff; color: var(--primary);
+    padding: 12px 22px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; border: 0; cursor: pointer; font-family: inherit;
+  }
+
+  .tabs-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0 8px; margin-bottom: 16px; display: flex;
+  }
+  .tabs-bar a {
+    padding: 14px 20px; font-size: 14px;
+    color: var(--text-2); text-decoration: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tabs-bar a:hover { color: var(--primary); }
+  .tabs-bar a.on { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  /* 搜索 */
+  .faq-search-hero {
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border-radius: var(--radius-lg);
+    padding: 36px 32px; margin-bottom: 16px;
+    text-align: center;
+  }
+  .faq-search-hero h2 {
+    margin: 0 0 8px; font-size: 22px;
+    background: linear-gradient(90deg, #4F46E5, #EC4899);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .faq-search-hero p { margin: 0 0 16px; color: var(--text-2); font-size: 14px; }
+  .search-box {
+    max-width: 560px; margin: 0 auto;
+    background: #fff; border: 2px solid var(--border);
+    border-radius: 30px; padding: 6px 6px 6px 18px;
+    display: flex; align-items: center;
+    box-shadow: 0 8px 24px rgba(15,23,42,0.08);
+  }
+  .search-box:focus-within { border-color: var(--primary); }
+  .search-box .icon { font-size: 18px; color: var(--text-3); margin-right: 10px; }
+  .search-box input {
+    flex: 1; border: 0; outline: 0; font-size: 14px; background: transparent;
+    padding: 10px 0; font-family: inherit;
+  }
+  .search-box button {
+    background: var(--primary); color: #fff; border: 0;
+    padding: 10px 24px; border-radius: 24px;
+    cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 500;
+  }
+
+  .hot-searches { margin-top: 14px; font-size: 12.5px; }
+  .hot-searches a {
+    display: inline-block; padding: 3px 10px; background: #fff;
+    border: 1px solid var(--border); border-radius: 12px;
+    margin: 4px 4px 0; color: var(--text-2);
+  }
+  .hot-searches a:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* 布局 */
+  .layout { display: grid; grid-template-columns: 230px 1fr; gap: 16px; }
+  @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
+
+  .cat-nav {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px; position: sticky; top: 80px; align-self: start;
+  }
+  .cat-nav a {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 12px; border-radius: 6px;
+    color: var(--text-2); font-size: 13.5px; text-decoration: none;
+  }
+  .cat-nav a:hover { background: var(--bg); color: var(--text-1); }
+  .cat-nav a.on { background: var(--primary-light); color: var(--primary); font-weight: 500; }
+  .cat-nav a .cnt {
+    background: var(--bg); color: var(--text-3);
+    padding: 1px 7px; border-radius: 10px; font-size: 11px;
+  }
+  .cat-nav a.on .cnt { background: #fff; color: var(--primary); }
+
+  /* FAQ 列表 */
+  .faq-cat {
+    margin-bottom: 24px; scroll-margin-top: 80px;
+  }
+  .faq-cat h3 {
+    font-size: 17px; margin: 0 0 12px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .faq-cat h3 .emoji { font-size: 20px; }
+
+  .faq-item {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 8px; overflow: hidden;
+    transition: all 0.15s;
+  }
+  .faq-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+  .faq-item.open { border-color: var(--primary); }
+  .faq-q {
+    padding: 14px 18px;
+    display: grid; grid-template-columns: 24px 1fr auto; gap: 12px;
+    align-items: center; cursor: pointer;
+  }
+  .faq-q .q-mark {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--primary-light); color: var(--primary);
+    display: grid; place-items: center;
+    font-weight: 700; font-size: 12px;
+  }
+  .faq-q .q-text {
+    font-size: 14px; font-weight: 500; color: var(--text-1);
+  }
+  .faq-q .arrow { color: var(--text-3); transition: transform 0.2s; }
+  .faq-item.open .arrow { transform: rotate(180deg); color: var(--primary); }
+
+  .faq-a {
+    padding: 0 18px 18px 54px;
+    display: none;
+    font-size: 13.5px; color: var(--text-2); line-height: 1.85;
+  }
+  .faq-item.open .faq-a { display: block; }
+
+  .faq-a p { margin: 0 0 8px; }
+  .faq-a code {
+    background: var(--bg); padding: 2px 6px; border-radius: 3px;
+    font-size: 12.5px; color: #DB2777;
+  }
+  .faq-a pre {
+    background: #0F172A; color: #E2E8F0;
+    padding: 12px 14px; border-radius: 6px;
+    font-size: 12.5px; overflow-x: auto; margin: 8px 0;
+    font-family: "SF Mono", Menlo, monospace;
+  }
+  .faq-a ul, .faq-a ol { padding-left: 22px; margin: 0 0 8px; }
+  .faq-a li { margin-bottom: 4px; }
+  .faq-a blockquote {
+    border-left: 3px solid var(--primary);
+    background: var(--primary-light);
+    padding: 8px 14px; margin: 8px 0;
+    border-radius: 0 6px 6px 0; color: var(--text-2);
+  }
+
+  .faq-tags {
+    padding-top: 10px; border-top: 1px solid var(--border); margin-top: 10px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: var(--text-3);
+  }
+  .faq-tags .left { display: flex; gap: 6px; }
+  .faq-tags .left span {
+    background: #F5F3FF; color: #6D28D9;
+    padding: 2px 9px; border-radius: 10px; font-size: 11.5px;
+  }
+  .faq-tags .right button {
+    background: transparent; border: 0; font-family: inherit;
+    font-size: 12px; color: var(--text-3); cursor: pointer;
+    padding: 4px 6px; border-radius: 4px;
+    margin-left: 6px;
+  }
+  .faq-tags .right button:hover { background: var(--bg); }
+  .faq-tags .right .useful { color: var(--success); }
+
+  /* 没有找到答案？ */
+  .ask-card {
+    background: linear-gradient(135deg, #FEF3C7, #FEE2E2);
+    border-radius: var(--radius); padding: 20px 24px;
+    display: flex; gap: 16px; align-items: center;
+    margin-top: 24px;
+  }
+  .ask-card .ic { font-size: 36px; }
+  .ask-card h4 { margin: 0 0 4px; color: #78350F; font-size: 15px; }
+  .ask-card p { margin: 0; font-size: 13px; color: #92400E; }
+
+  .helpful-badge {
+    background: #ECFDF5; color: #065F46;
+    padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 500;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">E</div><div class="name">EDU Platform<small>学生端</small></div></div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html" class="active">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./course-catalog.html" style="color: var(--text-3);">课程中心</a>
+        <span style="color: var(--text-3);"> / </span>
+        <a href="./course-detail.html" style="color: var(--text-3);">云原生与容器技术</a>
+        <span style="color: var(--text-3);"> / </span>
+        常见问题
+      </div>
+      <div class="actions">
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Hero -->
+      <div class="detail-hero">
+        <div class="cover">🐳</div>
+        <div>
+          <h1>云原生与容器技术</h1>
+          <div class="teacher">👨‍🏫 王教授 · 计算机学院</div>
+          <div class="meta">
+            <span>⏱ 4.5 小时</span>
+            <span>📚 16 课时</span>
+            <span>🎓 已加入 526 人</span>
+            <span>❓ 42 条常见问题</span>
+          </div>
+        </div>
+        <button class="continue" onclick="location.href='./video.html'">继续学习 →</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs-bar">
+        <a href="./course-detail.html">课程介绍</a>
+        <a href="./course-syllabus.html">章节目录</a>
+        <a href="./course-reviews.html">学员评价</a>
+        <a href="./course-faq.html" class="on">常见问题</a>
+      </div>
+
+      <!-- 搜索区 -->
+      <div class="faq-search-hero">
+        <h2>💡 有什么可以帮到你的？</h2>
+        <p>已收录 42 条常见问题，覆盖课程学习、实训操作、考试、证书等场景</p>
+        <div class="search-box">
+          <span class="icon">🔍</span>
+          <input placeholder="搜索：比如 Dockerfile 缓存、实训卡住、考试重考...">
+          <button>搜索</button>
+        </div>
+        <div class="hot-searches">
+          <span style="color: var(--text-3);">🔥 热门搜索：</span>
+          <a href="#">实训环境启动不了</a>
+          <a href="#">Dockerfile 缓存</a>
+          <a href="#">考试可以补考吗</a>
+          <a href="#">章节测验重做</a>
+          <a href="#">如何获得证书</a>
+        </div>
+      </div>
+
+      <div class="layout">
+        <!-- 左：分类导航 -->
+        <aside class="cat-nav">
+          <a href="#cat-1" class="on">
+            <span>🚀 开始学习</span>
+            <span class="cnt">8</span>
+          </a>
+          <a href="#cat-2">
+            <span>🎬 视频与笔记</span>
+            <span class="cnt">6</span>
+          </a>
+          <a href="#cat-3">
+            <span>💻 实训操作</span>
+            <span class="cnt">12</span>
+          </a>
+          <a href="#cat-4">
+            <span>📝 考试与测验</span>
+            <span class="cnt">8</span>
+          </a>
+          <a href="#cat-5">
+            <span>🤖 AI 助手</span>
+            <span class="cnt">4</span>
+          </a>
+          <a href="#cat-6">
+            <span>🏆 证书与成就</span>
+            <span class="cnt">4</span>
+          </a>
+
+          <div style="border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px;">
+            <a href="#" style="color: var(--primary);">
+              <span>📮 我要提问</span>
+              <span>→</span>
+            </a>
+            <a href="#">
+              <span>📧 联系助教</span>
+            </a>
+          </div>
+        </aside>
+
+        <!-- 右：FAQ -->
+        <div>
+          <!-- 分类 1 -->
+          <div class="faq-cat" id="cat-1">
+            <h3><span class="emoji">🚀</span>开始学习</h3>
+
+            <div class="faq-item open">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">我是零基础，需要哪些前置知识？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>本课程面向有 Linux 基本操作经验的学习者。你需要具备以下基础：</p>
+                <ul>
+                  <li>熟悉 Linux 常用命令（<code>ls / cd / cp / mv / grep</code> 等）</li>
+                  <li>了解 HTTP 请求与响应的基本概念</li>
+                  <li>有任意一门编程语言基础（Python、Node.js、Go 等均可）</li>
+                </ul>
+                <p>如果你完全零基础，<strong>建议先学习「Linux 系统运维入门」</strong>再回来学本课，这样理解容器的网络、挂载等概念会更顺畅。</p>
+                <div class="faq-tags">
+                  <div class="left">
+                    <span>前置知识</span>
+                    <span>入门指南</span>
+                  </div>
+                  <div class="right">
+                    <span class="helpful-badge">52 人觉得有用</span>
+                    <button class="useful">👍 有用</button>
+                    <button>👎 无用</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">课程学完需要多长时间？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>根据现有学员统计，大部分学员的学习周期为：</p>
+                <ul>
+                  <li><strong>零基础</strong>：约 3-4 周（每天 1.5 小时）</li>
+                  <li><strong>有 Linux 基础</strong>：约 2 周</li>
+                  <li><strong>有 Docker 使用经验</strong>：约 1 周（作为系统梳理）</li>
+                </ul>
+                <p>视频总时长约 4.5 小时，实训约 6-8 小时，测验约 1 小时，合计 12-14 小时有效学习时间。</p>
+                <div class="faq-tags">
+                  <div class="left"><span>学习周期</span></div>
+                  <div class="right">
+                    <span class="helpful-badge">38 人觉得有用</span>
+                    <button>👍 有用</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">视频可以下载到本地看吗？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>出于版权保护考虑，<strong>视频不支持下载到本地</strong>。但你可以：</p>
+                <ul>
+                  <li>在平台 APP 中缓存视频供离线观看（3 天有效期）</li>
+                  <li>下载配套的课件 PDF（在章节目录页"课程资源"区域）</li>
+                  <li>下载字幕文件用于复习和摘抄</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">课程内容会持续更新吗？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>会的。王教授承诺本课程<strong>每学期至少更新一次</strong>，内容更新会同步通知已加入课程的学员。已完成的学习进度会保留，新增的章节可以随时学习。</p>
+                <p>最近一次更新：<strong>2 小时前</strong>，新增了第 3 章的两道章节测验题。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分类 3：实训（最多问题） -->
+          <div class="faq-cat" id="cat-3">
+            <h3><span class="emoji">💻</span>实训操作</h3>
+
+            <div class="faq-item open">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">实训环境启动失败怎么办？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>常见原因及解决方法：</p>
+                <ol>
+                  <li><strong>资源超限</strong>：你已有 3 个实训实例在运行（达到上限），请先释放其他实例</li>
+                  <li><strong>网络问题</strong>：尝试切换到校园网或刷新页面重试</li>
+                  <li><strong>平台繁忙</strong>：高峰期可能需要排队，通常 1-2 分钟内可启动</li>
+                </ol>
+                <p>如果 3 次重试仍然失败，<strong>可以联系助教或点击实训页的「反馈问题」按钮</strong>，我们会在 10 分钟内响应。</p>
+                <blockquote>
+                  💡 <strong>经验分享：</strong>如果卡在"正在创建环境"超过 2 分钟，建议刷新页面而不是继续等待。
+                </blockquote>
+                <div class="faq-tags">
+                  <div class="left">
+                    <span>实训环境</span>
+                    <span>故障排查</span>
+                    <span>高频问题</span>
+                  </div>
+                  <div class="right">
+                    <span class="helpful-badge">127 人觉得有用</span>
+                    <button class="useful">👍 有用</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">Dockerfile 层缓存为什么没生效？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>Docker 的层缓存规则比较严格，以下情况会失效：</p>
+                <ul>
+                  <li><code>COPY</code> / <code>ADD</code> 的源文件内容（而非时间戳）有变化</li>
+                  <li>上游某一层发生变化（缓存会逐层失效）</li>
+                  <li>使用了 <code>--no-cache</code> 参数构建</li>
+                </ul>
+                <p><strong>最佳实践：</strong>把变化频率低的指令放在前面，例如：</p>
+                <pre>FROM python:3.11-slim
+WORKDIR /app
+
+# 依赖很少变化，放前面
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 代码频繁变化，放后面
+COPY . .
+
+CMD ["python", "app.py"]</pre>
+                <p>详细演示见 <a href="./video.html">📹 视频 3.2 · 镜像分层机制 (12:30)</a></p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">实训时间到了可以延长吗？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>是的，实训达到时间上限前 10 分钟会弹出提醒，你可以选择：</p>
+                <ul>
+                  <li><strong>延长 30 分钟</strong>（每次实训最多延长 2 次）</li>
+                  <li><strong>保存进度</strong>：下次启动时恢复（24 小时内有效）</li>
+                  <li><strong>直接提交</strong>：提交当前进度</li>
+                </ul>
+                <p>注意：如果超时未选择，系统会自动保存并释放环境。</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">实训中如何使用 VNC 桌面？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>进入实训页面后，如果该节点支持 VNC，会自动呈现桌面界面。操作技巧：</p>
+                <ul>
+                  <li>🖱 鼠标支持右键菜单</li>
+                  <li>⌨ 支持中文输入（切换使用 <code>Ctrl + Space</code>）</li>
+                  <li>📋 支持复制粘贴文本（通过右上角按钮）</li>
+                  <li>🔍 点击缩放按钮可适配屏幕</li>
+                </ul>
+                <p>💡 <strong>建议：</strong>Kali 攻击机这类桌面环境建议在至少 15 寸以上屏幕操作。</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">实训数据会丢失吗？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>你的工作区文件会被保留 <strong>24 小时</strong>，期间可以随时重新启动继续实训。超过 24 小时未活跃会清理工作区。</p>
+                <p>重要文件建议：</p>
+                <ul>
+                  <li>通过 <code>git commit + push</code> 推送到代码仓库</li>
+                  <li>在实验报告中附上关键代码片段</li>
+                  <li>通过文件下载按钮保存到本地</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分类 4 -->
+          <div class="faq-cat" id="cat-4">
+            <h3><span class="emoji">📝</span>考试与测验</h3>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">章节测验可以重复作答吗？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>可以！章节测验支持<strong>无限次作答</strong>，平台会记录每次成绩，<strong>学分按最高成绩计</strong>。这样设计是鼓励你通过反复练习掌握知识。</p>
+                <p>正式考试（期中 / 期末）通常只允许提交一次，请以教师发布的规则为准。</p>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">考试中网络中断怎么办？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>不用担心！考试系统每 60 秒自动保存答题进度。网络恢复后：</p>
+                <ol>
+                  <li>刷新页面重新登录考试</li>
+                  <li>系统会恢复到最近一次保存的答题状态</li>
+                  <li>考试倒计时在网络中断期间继续计算</li>
+                </ol>
+                <blockquote>
+                  ⚠ <strong>建议：</strong>考试期间避免切换网络（如从 WiFi 切换到手机热点），部分防作弊策略会将其识别为异常。
+                </blockquote>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">缺考了可以补考吗？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>补考需要通过以下流程：</p>
+                <ol>
+                  <li>在消息通知中找到「缺考」通知，点击"申请补考"</li>
+                  <li>填写缺考原因（病假、事假、系统故障等）</li>
+                  <li>上传相关证明材料（如医院证明）</li>
+                  <li>等待授课教师审批（通常 2 个工作日内）</li>
+                </ol>
+                <p>审批通过后，补考会在课程补考期统一安排，补考成绩一般按 90% 记入总成绩。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分类 6 -->
+          <div class="faq-cat" id="cat-6">
+            <h3><span class="emoji">🏆</span>证书与成就</h3>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">完成课程可以获得证书吗？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>可以！本课程支持 <strong>「课程完成证书」</strong>，获得条件：</p>
+                <ul>
+                  <li>完成全部 16 个课时（视频观看 + 文档阅读）</li>
+                  <li>通过全部章节测验（及格线 60 分）</li>
+                  <li>完成全部 3 个实训任务</li>
+                  <li>期末测验达到 60 分及以上</li>
+                </ul>
+                <p>满足条件后，在学生端的<strong>「我的证书」</strong>页会自动生成电子证书，支持下载 PDF、分享到社交平台、加入简历等用途。</p>
+                <blockquote>
+                  💡 另外，优秀学员（综合 90 分以上）可获得 <strong>「Docker 精通」徽章</strong>，在学生画像中展示。
+                </blockquote>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <div class="faq-q">
+                <span class="q-mark">Q</span>
+                <span class="q-text">证书可以作为求职依据吗？</span>
+                <span class="arrow">⌄</span>
+              </div>
+              <div class="faq-a">
+                <p>平台证书附有唯一验证码，HR 或面试官可通过平台官网验证真实性。合作企业会认可本课程证书作为技术能力的初步证明。</p>
+                <p>但请注意：证书是<strong>补充凭证</strong>，真正的求职竞争力来自你对课程内容的实际掌握程度。建议配合你的项目作品集一起展示。</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 没有找到答案 -->
+          <div class="ask-card">
+            <div class="ic">📮</div>
+            <div style="flex: 1;">
+              <h4>没有找到你想要的答案？</h4>
+              <p>向教师或助教提问，通常会在 24 小时内得到回复。你的提问也可能会被收录到常见问题里帮助更多同学。</p>
+            </div>
+            <div class="flex-gap">
+              <button class="btn">🤖 问 AI 助手</button>
+              <button class="btn primary">📝 我要提问</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // FAQ 展开/收起
+  document.querySelectorAll('.faq-q').forEach(q => {
+    q.addEventListener('click', () => {
+      const item = q.parentElement;
+      item.classList.toggle('open');
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>错误页与空状态 · 设计规范</title>
+<link rel="stylesheet" href="./assets/css/common.css">
+<style>
+  body { background: #F1F5F9; padding: 40px 20px; }
+  .showcase-wrap { max-width: 1200px; margin: 0 auto; }
+  .showcase-header { text-align: center; margin-bottom: 40px; }
+  .showcase-header h1 {
+    margin: 0 0 8px; font-size: 26px;
+    background: linear-gradient(90deg, #4F46E5, #EC4899);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .showcase-header p { margin: 0; color: var(--text-3); font-size: 14px; }
+
+  .showcase-section {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius-lg);
+    padding: 24px; margin-bottom: 24px;
+  }
+  .showcase-section > h2 {
+    font-size: 16px; margin: 0 0 4px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .showcase-section > .desc {
+    color: var(--text-3); font-size: 13px;
+    padding: 8px 0 16px;
+  }
+
+  /* ---------- 404 / 500 / 403 ---------- */
+  .err-page {
+    min-height: 500px; background: linear-gradient(135deg, #F8FAFC, #EEF2FF);
+    border-radius: 12px; padding: 48px 32px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .err-page::before, .err-page::after {
+    content: ""; position: absolute; border-radius: 50%;
+    filter: blur(60px); opacity: 0.3; z-index: 0;
+  }
+  .err-page::before {
+    width: 280px; height: 280px; background: #A5B4FC;
+    top: -60px; left: -60px;
+  }
+  .err-page::after {
+    width: 220px; height: 220px; background: #F0ABFC;
+    bottom: -40px; right: -40px;
+  }
+  .err-page > * { position: relative; z-index: 1; }
+
+  .err-code {
+    font-size: 120px; font-weight: 800;
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 50%, #EC4899 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    line-height: 1; letter-spacing: -0.04em;
+    margin-bottom: 12px;
+    text-shadow: 0 8px 20px rgba(79,70,229,0.15);
+  }
+  .err-title { font-size: 22px; font-weight: 600; margin-bottom: 10px; color: var(--text-1); }
+  .err-sub { font-size: 14px; color: var(--text-2); max-width: 460px; line-height: 1.7; margin-bottom: 24px; }
+  .err-actions { display: flex; gap: 10px; }
+
+  .err-emoji { font-size: 80px; margin-bottom: 12px; }
+
+  /* 404 装饰 */
+  .err-deco {
+    position: absolute; font-size: 60px; opacity: 0.1;
+    animation: float 4s ease-in-out infinite;
+  }
+  .err-deco.d1 { top: 40px; left: 60px; animation-delay: 0s; }
+  .err-deco.d2 { top: 60px; right: 80px; animation-delay: 1s; }
+  .err-deco.d3 { bottom: 60px; left: 100px; animation-delay: 2s; }
+  .err-deco.d4 { bottom: 40px; right: 60px; animation-delay: 3s; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  /* ---------- 空状态 ---------- */
+  .empty-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  @media (max-width: 900px) { .empty-grid { grid-template-columns: 1fr; } }
+
+  .empty-card {
+    background: var(--bg); border: 1px dashed var(--border-strong);
+    border-radius: var(--radius);
+    padding: 40px 24px; text-align: center;
+  }
+  .empty-card .ee { font-size: 56px; margin-bottom: 12px; }
+  .empty-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .empty-card p { font-size: 13px; color: var(--text-3); margin: 0 0 14px; line-height: 1.7; }
+
+  /* ---------- 加载状态 ---------- */
+  .loading-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;
+  }
+  @media (max-width: 900px) { .loading-grid { grid-template-columns: 1fr; } }
+
+  .load-demo {
+    background: var(--bg); border-radius: var(--radius); padding: 24px;
+    position: relative; min-height: 140px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+  }
+
+  /* Spinner */
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border); border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Dots */
+  .dots { display: flex; gap: 8px; }
+  .dots .d {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--primary);
+    animation: dot-pulse 1.2s infinite ease-in-out;
+  }
+  .dots .d:nth-child(1) { animation-delay: 0s; }
+  .dots .d:nth-child(2) { animation-delay: 0.2s; }
+  .dots .d:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot-pulse {
+    0%, 100% { transform: scale(0.7); opacity: 0.5; }
+    50% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Progress bar */
+  .bar-load {
+    width: 200px; height: 6px; background: var(--bg);
+    border-radius: 3px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bar-load .inner {
+    height: 100%;
+    background: linear-gradient(90deg, #4F46E5, #EC4899);
+    animation: barSweep 1.5s infinite;
+    width: 40%;
+  }
+  @keyframes barSweep {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(350%); }
+  }
+
+  /* Skeleton */
+  .skeleton-card {
+    width: 100%; max-width: 320px;
+    background: #fff; border-radius: 8px; padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+  .skele {
+    background: linear-gradient(90deg, #F1F5F9 0%, #E2E8F0 50%, #F1F5F9 100%);
+    background-size: 200px 100%;
+    background-repeat: no-repeat;
+    animation: skele 1.2s ease-in-out infinite;
+    border-radius: 4px;
+  }
+  @keyframes skele {
+    0% { background-position: -200px 0; }
+    100% { background-position: calc(200px + 100%) 0; }
+  }
+  .skele-1 { height: 14px; width: 70%; margin-bottom: 10px; }
+  .skele-2 { height: 12px; width: 100%; margin-bottom: 6px; }
+  .skele-3 { height: 12px; width: 85%; margin-bottom: 14px; }
+  .skele-avatar { width: 44px; height: 44px; border-radius: 50%; margin-bottom: 10px; }
+
+  .caption {
+    text-align: center; font-size: 12px; color: var(--text-3);
+    margin-top: 12px;
+  }
+
+  /* 顶部返回 */
+  .back-home {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--text-3); text-decoration: none; font-size: 13px;
+    margin-bottom: 20px;
+  }
+  .back-home:hover { color: var(--primary); }
+</style>
+</head>
+<body>
+
+<div class="showcase-wrap">
+  <a href="./index.html" class="back-home">← 返回原型首页</a>
+
+  <div class="showcase-header">
+    <h1>🎨 错误页与空状态 · 设计规范</h1>
+    <p>整个平台统一的错误页面、空状态、加载状态，开发时按此实现即可</p>
+  </div>
+
+  <!-- 404 -->
+  <div class="showcase-section">
+    <h2>🚫 404 · 页面不存在</h2>
+    <div class="desc">用户访问不存在的页面 / URL 拼写错误时展示</div>
+    <div class="err-page">
+      <div class="err-deco d1">🔍</div>
+      <div class="err-deco d2">📚</div>
+      <div class="err-deco d3">🎯</div>
+      <div class="err-deco d4">🚀</div>
+      <div class="err-code">404</div>
+      <div class="err-title">找不到这个页面了</div>
+      <div class="err-sub">
+        你访问的页面可能已被删除、重命名，或者链接有误。<br>
+        别担心，回首页重新出发 🚀
+      </div>
+      <div class="err-actions">
+        <button class="btn">← 返回上一页</button>
+        <button class="btn primary">🏠 回到首页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 500 -->
+  <div class="showcase-section">
+    <h2>⚠️ 500 · 服务器开小差</h2>
+    <div class="desc">后端服务异常 / 接口超时 / 平台维护时展示</div>
+    <div class="err-page" style="background: linear-gradient(135deg, #FEF2F2, #FEF3C7);">
+      <div class="err-deco d1">🔧</div>
+      <div class="err-deco d2">💥</div>
+      <div class="err-deco d3">🛠</div>
+      <div class="err-deco d4">⚙️</div>
+      <div class="err-code" style="background: linear-gradient(135deg, #F59E0B 0%, #EF4444 50%, #DC2626 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">500</div>
+      <div class="err-title">服务器开小差了</div>
+      <div class="err-sub">
+        后台服务出了点问题，我们已经收到通知正在紧急修复。<br>
+        你可以稍后再试，或联系助教寻求帮助。<br>
+        <span style="font-size: 12px; color: var(--text-3);">错误 ID: req_8f3a9e2c · 建议截图反馈</span>
+      </div>
+      <div class="err-actions">
+        <button class="btn">🔄 重试</button>
+        <button class="btn">📋 复制错误 ID</button>
+        <button class="btn primary">📨 联系助教</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 403 -->
+  <div class="showcase-section">
+    <h2>🔒 403 · 没有访问权限</h2>
+    <div class="desc">未登录 / 角色不匹配 / 课程未加入时展示</div>
+    <div class="err-page" style="background: linear-gradient(135deg, #F0FDF4, #D1FAE5);">
+      <div class="err-emoji">🔒</div>
+      <div class="err-title" style="font-size: 24px;">这里是管理员专属</div>
+      <div class="err-sub">
+        你当前的账号（学生）没有访问这个页面的权限。<br>
+        如果你觉得是权限配置错误，请联系管理员。
+      </div>
+      <div class="err-actions">
+        <button class="btn">← 返回</button>
+        <button class="btn primary">🎓 切换账号</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 网络异常 -->
+  <div class="showcase-section">
+    <h2>📡 网络异常</h2>
+    <div class="desc">断网 / WiFi 切换时的离线提示</div>
+    <div class="err-page" style="background: linear-gradient(135deg, #F8FAFC, #E2E8F0); min-height: 360px;">
+      <div class="err-emoji">📡</div>
+      <div class="err-title" style="font-size: 22px;">网络好像断开了</div>
+      <div class="err-sub">
+        检测不到网络连接。请检查你的 Wi-Fi 或网线。<br>
+        不过别担心，已完成的学习进度都已保存到本地。
+      </div>
+      <div class="err-actions">
+        <button class="btn">📡 检查网络</button>
+        <button class="btn primary">🔄 重新连接</button>
+      </div>
+      <div style="margin-top: 16px; font-size: 11.5px; color: var(--text-3);">
+        ● 自动检测中 · 已尝试重连 2 次
+      </div>
+    </div>
+  </div>
+
+  <!-- 空状态 -->
+  <div class="showcase-section">
+    <h2>📭 空状态集合</h2>
+    <div class="desc">列表、搜索结果、筛选结果为空时展示，不同场景用不同文案和插图</div>
+
+    <div class="empty-grid">
+      <div class="empty-card">
+        <div class="ee">📭</div>
+        <h3>还没有消息</h3>
+        <p>你的消息箱是空的<br>所有重要通知会第一时间出现在这里</p>
+        <button class="btn sm">去学习</button>
+      </div>
+
+      <div class="empty-card">
+        <div class="ee">🔍</div>
+        <h3>没找到相关结果</h3>
+        <p>换个关键词试试？<br>或者浏览课程中心里的所有课程</p>
+        <button class="btn sm">浏览课程</button>
+      </div>
+
+      <div class="empty-card">
+        <div class="ee">📚</div>
+        <h3>还没有加入任何课程</h3>
+        <p>去课程中心发现好课<br>开启你的第一段学习旅程</p>
+        <button class="btn sm primary">逛逛课程中心</button>
+      </div>
+
+      <div class="empty-card">
+        <div class="ee">🏅</div>
+        <h3>证书柜空空如也</h3>
+        <p>完成学习或通过考试来获得证书吧<br>也可以上传你已有的外部证书</p>
+        <button class="btn sm primary">+ 上传证书</button>
+      </div>
+
+      <div class="empty-card">
+        <div class="ee">💬</div>
+        <h3>还没人提问</h3>
+        <p>成为第一个提问的人<br>帮助自己和其他同学</p>
+        <button class="btn sm">发起讨论</button>
+      </div>
+
+      <div class="empty-card">
+        <div class="ee">📋</div>
+        <h3>待批阅队列已清空</h3>
+        <p>恭喜！当前没有待批阅的实验报告<br>喝杯咖啡奖励一下自己 ☕</p>
+      </div>
+
+      <div class="empty-card">
+        <div class="ee">🎯</div>
+        <h3>还没参加过考试</h3>
+        <p>近期没有安排的考试<br>老师发布后会立刻通知你</p>
+      </div>
+
+      <div class="empty-card">
+        <div class="ee">❌</div>
+        <h3>暂无告警</h3>
+        <p>所有系统运行正常 🟢<br>当前没有需要处理的告警</p>
+      </div>
+
+      <div class="empty-card">
+        <div class="ee">📊</div>
+        <h3>数据还在路上</h3>
+        <p>学习数据会在 30 分钟内同步<br>稍后刷新即可看到</p>
+        <button class="btn sm">🔄 刷新</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 加载状态 -->
+  <div class="showcase-section">
+    <h2>⏳ 加载状态</h2>
+    <div class="desc">根据加载场景选择不同样式的 loading，避免用户不知道系统在做什么</div>
+
+    <div class="loading-grid">
+      <div class="load-demo">
+        <div class="spinner"></div>
+        <div class="caption">Spinner · 用于按钮 / 局部加载</div>
+      </div>
+
+      <div class="load-demo">
+        <div class="dots">
+          <div class="d"></div>
+          <div class="d"></div>
+          <div class="d"></div>
+        </div>
+        <div class="caption">Dots · AI 思考 / 轻量场景</div>
+      </div>
+
+      <div class="load-demo">
+        <div class="bar-load"><div class="inner"></div></div>
+        <div class="caption">顶部进度条 · 页面切换</div>
+      </div>
+
+      <div class="load-demo" style="background: #F8FAFC;">
+        <div class="skeleton-card">
+          <div class="skele skele-avatar"></div>
+          <div class="skele skele-1"></div>
+          <div class="skele skele-2"></div>
+          <div class="skele skele-3"></div>
+        </div>
+        <div class="caption">Skeleton · 卡片 / 内容占位</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 提示 -->
+  <div class="showcase-section">
+    <h2>💬 Toast 消息提示</h2>
+    <div class="desc">成功 / 失败 / 警告 / 信息 4 种状态的即时反馈</div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+      <div style="background: #ECFDF5; border: 1px solid #A7F3D0; border-radius: 8px; padding: 14px 16px; display: flex; gap: 10px; align-items: center;">
+        <span style="font-size: 22px;">✅</span>
+        <div style="flex: 1;">
+          <strong style="color: #065F46;">保存成功</strong>
+          <div style="color: #047857; font-size: 13px;">你的设置已同步到云端</div>
+        </div>
+        <button class="btn sm ghost" style="color: #047857;">×</button>
+      </div>
+
+      <div style="background: #FEF2F2; border: 1px solid #FCA5A5; border-radius: 8px; padding: 14px 16px; display: flex; gap: 10px; align-items: center;">
+        <span style="font-size: 22px;">❌</span>
+        <div style="flex: 1;">
+          <strong style="color: #991B1B;">操作失败</strong>
+          <div style="color: #B91C1C; font-size: 13px;">提交答卷时网络中断，请重试</div>
+        </div>
+        <button class="btn sm ghost" style="color: #B91C1C;">×</button>
+      </div>
+
+      <div style="background: #FFFBEB; border: 1px solid #FCD34D; border-radius: 8px; padding: 14px 16px; display: flex; gap: 10px; align-items: center;">
+        <span style="font-size: 22px;">⚠️</span>
+        <div style="flex: 1;">
+          <strong style="color: #92400E;">请注意</strong>
+          <div style="color: #B45309; font-size: 13px;">本次考试剩余 10 分钟，请抓紧时间</div>
+        </div>
+        <button class="btn sm ghost" style="color: #B45309;">×</button>
+      </div>
+
+      <div style="background: #EFF6FF; border: 1px solid #93C5FD; border-radius: 8px; padding: 14px 16px; display: flex; gap: 10px; align-items: center;">
+        <span style="font-size: 22px;">💡</span>
+        <div style="flex: 1;">
+          <strong style="color: #1E40AF;">小提示</strong>
+          <div style="color: #2563EB; font-size: 13px;">你已连续学习 7 天，继续保持！</div>
+        </div>
+        <button class="btn sm ghost" style="color: #2563EB;">×</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认对话框 -->
+  <div class="showcase-section">
+    <h2>🪟 确认对话框</h2>
+    <div class="desc">危险操作前的二次确认，不同风险等级用不同颜色</div>
+
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
+      <div style="background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: var(--shadow-lg); border: 1px solid var(--border);">
+        <div style="display: flex; gap: 12px; align-items: start; margin-bottom: 14px;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: #FEE2E2; color: #DC2626; display: grid; place-items: center; font-size: 20px; flex-shrink: 0;">⚠</div>
+          <div>
+            <h4 style="margin: 0 0 4px; font-size: 15px;">确认删除这门课程？</h4>
+            <p style="margin: 0; color: var(--text-3); font-size: 13px; line-height: 1.7;">
+              删除后将无法恢复，所有学员的学习进度也会一并清除。此操作将在 10 秒后生效。
+            </p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: end;">
+          <button class="btn">取消</button>
+          <button class="btn" style="background: var(--danger); border-color: var(--danger); color: #fff;">确认删除</button>
+        </div>
+      </div>
+
+      <div style="background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: var(--shadow-lg); border: 1px solid var(--border);">
+        <div style="display: flex; gap: 12px; align-items: start; margin-bottom: 14px;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: #DBEAFE; color: #2563EB; display: grid; place-items: center; font-size: 20px; flex-shrink: 0;">?</div>
+          <div>
+            <h4 style="margin: 0 0 4px; font-size: 15px;">提交答卷？</h4>
+            <p style="margin: 0; color: var(--text-3); font-size: 13px; line-height: 1.7;">
+              你还有 2 题未作答，提交后将无法修改。确认要提交吗？
+            </p>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: end;">
+          <button class="btn">继续答题</button>
+          <button class="btn primary">确认提交</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="text-align: center; color: var(--text-3); font-size: 12.5px; padding: 20px 0;">
+    以上所有组件都已录入 <code>common.css</code>，可直接复用
+  </div>
+</div>
+
+</body>
+</html>

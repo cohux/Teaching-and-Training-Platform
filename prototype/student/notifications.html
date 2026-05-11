@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>消息通知 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .notif-hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #06B6D4 100%);
+    color: #fff; border-radius: var(--radius-lg);
+    padding: 24px 28px; margin-bottom: 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .notif-hero h1 { margin: 0 0 6px; font-size: 22px; }
+  .notif-hero p { margin: 0; opacity: 0.9; font-size: 13.5px; }
+  .notif-hero .stats { display: flex; gap: 24px; text-align: right; }
+  .notif-hero .stats .v { font-size: 26px; font-weight: 600; line-height: 1; }
+  .notif-hero .stats .l { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+  .filter-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 14px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .type-tabs { display: flex; gap: 4px; }
+  .type-tabs button {
+    background: transparent; border: 0; padding: 7px 14px;
+    border-radius: 6px; font-family: inherit; font-size: 13px;
+    cursor: pointer; color: var(--text-2);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .type-tabs button.on { background: var(--primary-light); color: var(--primary); font-weight: 500; }
+  .type-tabs button .cnt {
+    background: var(--danger); color: #fff;
+    padding: 0 6px; border-radius: 10px; font-size: 10px; font-weight: 600;
+  }
+
+  .notif-list { display: flex; flex-direction: column; gap: 8px; }
+  .notif-item {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; display: flex; gap: 14px; cursor: pointer;
+    transition: all 0.15s;
+  }
+  .notif-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+  .notif-item.unread { background: linear-gradient(90deg, #EEF2FF, #fff 40%); border-left: 3px solid var(--primary); }
+  .notif-item .n-ico {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: grid; place-items: center; font-size: 18px;
+    flex-shrink: 0;
+  }
+  .n-ico.grade { background: #ECFDF5; color: #059669; }
+  .n-ico.course { background: #EEF2FF; color: #4F46E5; }
+  .n-ico.cert { background: #FEF3C7; color: #D97706; }
+  .n-ico.exam { background: #DBEAFE; color: #2563EB; }
+  .n-ico.system { background: #F1F5F9; color: #475569; }
+  .n-ico.ai { background: #FCE7F3; color: #DB2777; }
+
+  .notif-item .body { flex: 1; min-width: 0; }
+  .notif-item .title {
+    font-size: 14px; font-weight: 500; margin-bottom: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .notif-item.unread .title::after {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--danger);
+  }
+  .notif-item .desc { font-size: 13px; color: var(--text-2); line-height: 1.6; margin-bottom: 6px; }
+  .notif-item .meta {
+    display: flex; gap: 14px; font-size: 11.5px; color: var(--text-3);
+  }
+
+  .notif-item .action {
+    flex-shrink: 0; align-self: center;
+  }
+
+  .score-preview {
+    display: inline-flex; gap: 6px; align-items: center;
+    background: var(--bg); padding: 4px 10px; border-radius: 12px;
+    font-size: 12px;
+  }
+  .score-preview.pass { background: #ECFDF5; color: #065F46; }
+  .score-preview.fail { background: #FEF2F2; color: #991B1B; }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--text-3);
+    font-size: 13px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>学生端</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html" class="active">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <div class="menu-group">其他</div>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">消息通知</div>
+      <div class="actions">
+        <button class="btn">✓ 全部标为已读</button>
+        <button class="btn">⚙️ 通知设置</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="notif-hero">
+        <div>
+          <h1>你有 8 条未读消息 🔔</h1>
+          <p>最近 30 天共收到 42 条通知，24 条已处理</p>
+        </div>
+        <div class="stats">
+          <div><div class="v">8</div><div class="l">未读</div></div>
+          <div><div class="v">42</div><div class="l">本月</div></div>
+          <div><div class="v">3</div><div class="l">待处理</div></div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="type-tabs">
+          <button class="on">📮 全部 <span class="cnt">8</span></button>
+          <button>✏️ 批阅反馈 <span class="cnt">3</span></button>
+          <button>📚 课程动态</button>
+          <button>📝 考试通知 <span class="cnt">2</span></button>
+          <button>🏅 证书审核 <span class="cnt">1</span></button>
+          <button>🤖 系统公告</button>
+        </div>
+        <div class="flex-gap">
+          <select class="select" style="width: 130px;">
+            <option>最近 30 天</option>
+            <option>今天</option>
+            <option>本周</option>
+            <option>全部时间</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="notif-list">
+        <div class="notif-item unread">
+          <div class="n-ico grade">✏️</div>
+          <div class="body">
+            <div class="title">王教授批阅了你的实验报告「Dockerfile 构建」</div>
+            <div class="desc">
+              综合得分 <strong style="color: var(--success);">88 分</strong>，评语："完成度高，注意优化镜像体积。.dockerignore 需补充。"
+            </div>
+            <div class="meta">
+              <span>📅 30 分钟前</span>
+              <span>☁️ 云原生与容器技术</span>
+              <span class="score-preview pass">88 / 100</span>
+            </div>
+          </div>
+          <div class="action">
+            <button class="btn sm primary">查看详情 →</button>
+          </div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="n-ico cert">🏅</div>
+          <div class="body">
+            <div class="title">你提交的「OCA · Oracle 认证」审核通过</div>
+            <div class="desc">证书已计入学习画像，实践能力 +2 分。当前职业证书累计 5 张，距离上限 10 张还差 5 张。</div>
+            <div class="meta">
+              <span>📅 2 小时前</span>
+              <span>📊 学习画像已更新</span>
+            </div>
+          </div>
+          <div class="action">
+            <button class="btn sm">查看画像</button>
+          </div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="n-ico exam">📝</div>
+          <div class="body">
+            <div class="title">考试提醒 · Java 微服务架构 · 期末考试</div>
+            <div class="desc">
+              将于 <strong>明天 09:00</strong> 开始，时长 120 分钟，试卷总分 150 分。请提前进入考场，注意防作弊规则。
+            </div>
+            <div class="meta">
+              <span>📅 4 小时前</span>
+              <span>⏰ 还有 18 小时 27 分</span>
+              <span>🔒 已启用防作弊</span>
+            </div>
+          </div>
+          <div class="action">
+            <button class="btn sm primary">进入考试</button>
+          </div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="n-ico grade">🎯</div>
+          <div class="body">
+            <div class="title">你的 Jupyter 实验自动评测完成</div>
+            <div class="desc">Lab · 人脸识别与语音分析入门，<strong>80 / 100 分</strong>。1 个用例未通过，剩余 3 次提交机会。</div>
+            <div class="meta">
+              <span>📅 今天 14:32</span>
+              <span>💡 查看失败用例建议</span>
+              <span class="score-preview pass">80 / 100</span>
+            </div>
+          </div>
+          <div class="action">
+            <button class="btn sm">查看结果</button>
+          </div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="n-ico course">📚</div>
+          <div class="body">
+            <div class="title">王教授在「云原生与容器技术」新增了章节测验</div>
+            <div class="desc">第 4 章「编排与部署」新增 15 道测验题，建议完成本章学习后即刻测评。</div>
+            <div class="meta">
+              <span>📅 今天 13:15</span>
+              <span>🆕 本周第 2 次内容更新</span>
+            </div>
+          </div>
+          <div class="action">
+            <button class="btn sm">去测验</button>
+          </div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="n-ico ai">🤖</div>
+          <div class="body">
+            <div class="title">AI 助手为你生成了一份专属复习建议</div>
+            <div class="desc">基于你最近的学习数据，「Copy-on-Write 机制」和「Dockerfile 层缓存策略」是建议重点复习的知识点。</div>
+            <div class="meta">
+              <span>📅 今天 11:08</span>
+              <span>✨ 个性化推荐</span>
+            </div>
+          </div>
+          <div class="action">
+            <button class="btn sm">查看建议</button>
+          </div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="n-ico exam">📝</div>
+          <div class="body">
+            <div class="title">Python 数据分析 · 期中考试成绩已公布</div>
+            <div class="desc">
+              本次得分 <strong style="color: var(--success);">86 分</strong>，班级排名 #12 / 60，客观题全对，简答题 -8 分。
+            </div>
+            <div class="meta">
+              <span>📅 昨天 18:00</span>
+              <span>🏫 2024 级 1 班</span>
+              <span class="score-preview pass">86 / 100</span>
+            </div>
+          </div>
+          <div class="action">
+            <button class="btn sm">查看试卷</button>
+          </div>
+        </div>
+
+        <div class="notif-item unread">
+          <div class="n-ico system">📢</div>
+          <div class="body">
+            <div class="title">平台公告 · 本周六 02:00-04:00 系统维护</div>
+            <div class="desc">将进行 AI 服务升级与基础设施维护，期间所有服务暂停使用。维护完成后 DeepSeek 模型将升级到 V3.2 版本。</div>
+            <div class="meta">
+              <span>📅 昨天 10:00</span>
+              <span>🛠 平台公告</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 已读 -->
+        <div class="notif-item">
+          <div class="n-ico grade">✏️</div>
+          <div class="body">
+            <div class="title">张教授批阅了你的实验报告「Linux 权限管理」</div>
+            <div class="desc">综合得分 92 分，评语："步骤清晰，命令使用规范"。</div>
+            <div class="meta">
+              <span>📅 2 天前</span>
+              <span>🐧 Linux 运维基础</span>
+              <span class="score-preview pass">92 / 100</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="notif-item">
+          <div class="n-ico course">🎥</div>
+          <div class="body">
+            <div class="title">「React 前端工程」新课上线</div>
+            <div class="desc">周老师新课程已发布，40 课时配 5 个实训项目，前 100 名学员可享早鸟通过率 +10% 加成。</div>
+            <div class="meta">
+              <span>📅 3 天前</span>
+              <span>🔥 推荐给你</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 24px;">
+        <button class="btn">加载更多 ↓</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

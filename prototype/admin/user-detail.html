@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>学生详情 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .student-hero {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: #fff; padding: 28px 32px; border-radius: var(--radius-lg);
+    margin-bottom: 20px;
+    display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center;
+  }
+  .big-avatar {
+    width: 90px; height: 90px; border-radius: 50%;
+    background: rgba(255,255,255,0.25); backdrop-filter: blur(10px);
+    border: 3px solid rgba(255,255,255,0.3);
+    display: grid; place-items: center;
+    font-size: 30px; font-weight: 700;
+  }
+  .student-hero h1 { margin: 0 0 6px; font-size: 24px; }
+  .student-hero .sub { opacity: 0.9; font-size: 13.5px; margin-bottom: 14px; }
+  .student-hero .chips { display: flex; gap: 10px; flex-wrap: wrap; }
+  .student-hero .chip {
+    background: rgba(255,255,255,0.2); backdrop-filter: blur(6px);
+    padding: 4px 12px; border-radius: 14px; font-size: 12.5px;
+  }
+  .student-hero .quick {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 24px;
+    text-align: center;
+  }
+  .student-hero .quick .v { font-size: 26px; font-weight: 700; line-height: 1; }
+  .student-hero .quick .l { font-size: 11.5px; opacity: 0.85; margin-top: 2px; }
+
+  .tabs-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0 8px; margin-bottom: 16px;
+    display: flex;
+  }
+  .tabs-bar button {
+    background: transparent; border: 0; padding: 14px 18px;
+    cursor: pointer; font-family: inherit; font-size: 13.5px;
+    color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tabs-bar button.on { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+
+  /* 小型雷达图 */
+  .radar-mini { width: 220px; height: 220px; margin: 0 auto; }
+
+  /* 进度条 */
+  .progress-item { margin-bottom: 14px; }
+  .progress-item .r {
+    display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px;
+  }
+  .progress-item .t {
+    height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden;
+  }
+  .progress-item .t > div {
+    height: 100%; background: linear-gradient(90deg, #4F46E5, #A855F7);
+    border-radius: 3px;
+  }
+
+  .timeline-item {
+    display: grid; grid-template-columns: 36px 1fr auto; gap: 10px;
+    padding: 12px 0; border-bottom: 1px solid var(--border); align-items: center;
+  }
+  .timeline-item:last-child { border-bottom: 0; }
+  .t-ico {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 14px;
+  }
+  .t-ico.exam { background: #DBEAFE; color: #2563EB; }
+  .t-ico.lab { background: #D1FAE5; color: #059669; }
+  .t-ico.video { background: #FEE2E2; color: #DC2626; }
+  .t-ico.cert { background: #FEF3C7; color: #D97706; }
+
+  .timeline-item .info h5 { margin: 0 0 2px; font-size: 13.5px; }
+  .timeline-item .info .m { color: var(--text-3); font-size: 12px; }
+
+  .cert-mini {
+    display: flex; gap: 10px; padding: 8px; border-radius: 6px; background: var(--bg);
+    margin-bottom: 6px; font-size: 12.5px;
+  }
+  .cert-mini .ico {
+    width: 32px; height: 32px; border-radius: 6px;
+    display: grid; place-items: center; flex-shrink: 0;
+    font-size: 16px; color: #fff;
+  }
+  .cert-mini.gold .ico { background: linear-gradient(135deg, #F59E0B, #D97706); }
+  .cert-mini.silver .ico { background: linear-gradient(135deg, #94A3B8, #64748B); }
+  .cert-mini.aws .ico { background: linear-gradient(135deg, #4F46E5, #7C3AED); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">E</div><div class="name">EDU Platform<small>管理后台</small></div></div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./user-list.html" class="active">👥 用户管理</a></li>
+    </ul>
+    <ul class="menu"><li><a href="../index.html">↩️ 返回原型首页</a></li></ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./user-list.html" style="color: var(--text-3);">用户管理</a>
+        <span style="color: var(--text-3);"> / </span>
+        陈小明 · 2024001
+      </div>
+      <div class="actions">
+        <button class="btn">📨 发送消息</button>
+        <button class="btn">📤 导出档案</button>
+        <button class="btn">🔄 重置密码</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Hero -->
+      <div class="student-hero">
+        <div class="big-avatar">陈</div>
+        <div>
+          <h1>陈小明</h1>
+          <div class="sub">2024001 · 计算机科学与技术 · 2024 级 1 班 · 已加入平台 168 天</div>
+          <div class="chips">
+            <span class="chip">📧 chenxm@edu.local</span>
+            <span class="chip">📱 138****8801</span>
+            <span class="chip" style="background: #ECFDF5; color: #065F46;">● 在线</span>
+            <span class="chip">📍 2 分钟前活跃</span>
+          </div>
+        </div>
+        <div class="quick">
+          <div><div class="v">88</div><div class="l">综合评分</div></div>
+          <div><div class="v">6</div><div class="l">在学课程</div></div>
+          <div><div class="v">126h</div><div class="l">学习时长</div></div>
+          <div><div class="v">#12</div><div class="l">班级排名</div></div>
+        </div>
+      </div>
+
+      <div class="tabs-bar">
+        <button class="on">📊 学习画像</button>
+        <button>📚 课程进度</button>
+        <button>✏️ 成绩记录</button>
+        <button>💻 实训记录</button>
+        <button>🏅 证书与获奖</button>
+        <button>📜 操作日志</button>
+        <button>⚙️ 账号管理</button>
+      </div>
+
+      <div class="grid-2">
+        <!-- 能力画像 -->
+        <div class="card">
+          <h3>🎯 综合能力画像</h3>
+          <div style="display: flex; justify-content: center;">
+            <svg class="radar-mini" viewBox="0 0 220 220">
+              <g stroke="#E2E8F0" stroke-width="1" fill="none">
+                <polygon points="110,20 200,70 200,150 110,200 20,150 20,70" />
+                <polygon points="110,50 170,85 170,135 110,170 50,135 50,85" />
+                <polygon points="110,80 140,100 140,120 110,140 80,120 80,100" />
+              </g>
+              <g stroke="#E2E8F0" stroke-width="1">
+                <line x1="110" y1="110" x2="110" y2="20"/>
+                <line x1="110" y1="110" x2="200" y2="70"/>
+                <line x1="110" y1="110" x2="200" y2="150"/>
+                <line x1="110" y1="110" x2="110" y2="200"/>
+                <line x1="110" y1="110" x2="20" y2="150"/>
+                <line x1="110" y1="110" x2="20" y2="70"/>
+              </g>
+              <polygon
+                points="110,30 188,80 180,145 110,185 34,142 45,90"
+                fill="rgba(79, 70, 229, 0.25)"
+                stroke="#4F46E5" stroke-width="2"
+              />
+              <g font-size="11" fill="#475569">
+                <text x="110" y="14" text-anchor="middle">知识掌握</text>
+                <text x="208" y="68" text-anchor="start">实践能力</text>
+                <text x="208" y="158" text-anchor="start">活跃度</text>
+                <text x="110" y="215" text-anchor="middle">考试表现</text>
+                <text x="12" y="158" text-anchor="end">协作交流</text>
+                <text x="12" y="68" text-anchor="end">探索深度</text>
+              </g>
+            </svg>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 12.5px; margin-top: 10px;">
+            <div class="flex-between" style="padding: 6px 10px; background: var(--bg); border-radius: 4px;"><span>知识掌握</span><strong>90</strong></div>
+            <div class="flex-between" style="padding: 6px 10px; background: var(--bg); border-radius: 4px;"><span>实践能力</span><strong>85</strong></div>
+            <div class="flex-between" style="padding: 6px 10px; background: var(--bg); border-radius: 4px;"><span>活跃度</span><strong>78</strong></div>
+            <div class="flex-between" style="padding: 6px 10px; background: var(--bg); border-radius: 4px;"><span>考试表现</span><strong>82</strong></div>
+            <div class="flex-between" style="padding: 6px 10px; background: var(--bg); border-radius: 4px;"><span>协作交流</span><strong>65</strong></div>
+            <div class="flex-between" style="padding: 6px 10px; background: var(--bg); border-radius: 4px;"><span>探索深度</span><strong>70</strong></div>
+          </div>
+        </div>
+
+        <!-- 课程进度 -->
+        <div class="card">
+          <h3>📚 在学课程进度</h3>
+          <div class="progress-item">
+            <div class="r"><span>云原生与容器技术</span><span class="muted">65% · 21/32 课时</span></div>
+            <div class="t"><div style="width: 65%;"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="r"><span>Python 数据分析</span><span class="muted">42% · 12/28 课时</span></div>
+            <div class="t"><div style="width: 42%;"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="r"><span>网络安全基础</span><span class="muted">18% · 4/24 课时</span></div>
+            <div class="t"><div style="width: 18%;"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="r"><span>MySQL 数据库优化</span><span class="muted">92% · 18/20 课时</span></div>
+            <div class="t"><div style="width: 92%;"></div></div>
+          </div>
+
+          <h4 style="margin: 20px 0 10px; font-size: 13px;">🏅 已获证书与获奖</h4>
+          <div class="cert-mini gold">
+            <div class="ico">🥇</div>
+            <div style="flex: 1;">
+              <div style="font-weight: 500;">浙江省大学生程序设计竞赛 一等奖</div>
+              <div class="muted text-sm">省级 · 2025-10 · 实践能力 +5 分</div>
+            </div>
+            <span class="tag success" style="font-size: 10px;">已认证</span>
+          </div>
+          <div class="cert-mini aws">
+            <div class="ico">☁</div>
+            <div style="flex: 1;">
+              <div style="font-weight: 500;">AWS Cloud Practitioner</div>
+              <div class="muted text-sm">AWS · 2025-11 · 实践能力 +2 分</div>
+            </div>
+            <span class="tag success" style="font-size: 10px;">已认证</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- 成绩记录 -->
+        <div class="card">
+          <h3>✏️ 最近成绩记录</h3>
+          <table class="table" style="margin-top: 10px;">
+            <thead>
+              <tr><th>考试/作业</th><th>类型</th><th>得分</th><th>班级排名</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Python 数据分析 · 期中考试</td>
+                <td><span class="tag primary">考试</span></td>
+                <td style="font-weight: 600; color: var(--success);">92 / 100</td>
+                <td>#3</td>
+              </tr>
+              <tr>
+                <td>Lab · Dockerfile 构建</td>
+                <td><span class="tag success">实训</span></td>
+                <td style="font-weight: 600; color: var(--success);">88 / 100</td>
+                <td>#12</td>
+              </tr>
+              <tr>
+                <td>云原生 · 第 3 章测验</td>
+                <td><span class="tag warning">章节测验</span></td>
+                <td style="font-weight: 600;">85 / 100</td>
+                <td>#8</td>
+              </tr>
+              <tr>
+                <td>Jupyter · 人脸识别实验</td>
+                <td><span class="tag success">实训</span></td>
+                <td style="font-weight: 600; color: var(--warning);">80 / 100</td>
+                <td>#12</td>
+              </tr>
+              <tr>
+                <td>Linux 运维 · 单元 1 测验</td>
+                <td><span class="tag warning">章节测验</span></td>
+                <td style="font-weight: 600; color: var(--success);">95 / 100</td>
+                <td>#2</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 活动时间线 -->
+        <div class="card">
+          <h3>📋 最近活动时间线</h3>
+          <div class="timeline-item">
+            <div class="t-ico lab">💻</div>
+            <div class="info">
+              <h5>提交实训「Dockerfile 构建」</h5>
+              <div class="m">云原生与容器技术 · 30 分钟前 · 88 分</div>
+            </div>
+            <span class="tag success" style="font-size: 10px;">88</span>
+          </div>
+          <div class="timeline-item">
+            <div class="t-ico video">🎬</div>
+            <div class="info">
+              <h5>完成视频「镜像分层机制」</h5>
+              <div class="m">云原生与容器技术 · 1 小时前 · 时长 19:23</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="t-ico exam">📝</div>
+            <div class="info">
+              <h5>参加考试「Python 期中考试」</h5>
+              <div class="m">Python 数据分析 · 昨天 · 92 分</div>
+            </div>
+            <span class="tag success" style="font-size: 10px;">92</span>
+          </div>
+          <div class="timeline-item">
+            <div class="t-ico cert">🏅</div>
+            <div class="info">
+              <h5>获得认证「AWS Cloud Practitioner」</h5>
+              <div class="m">2 天前 · 职业证书 · +2 画像分</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="t-ico video">🎬</div>
+            <div class="info">
+              <h5>完成视频「Docker 架构概览」</h5>
+              <div class="m">3 天前</div>
+            </div>
+          </div>
+          <a href="#" style="display: block; text-align: center; font-size: 12.5px; padding: 10px; color: var(--text-3);">查看完整活动日志 →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

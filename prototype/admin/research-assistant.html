@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>教学科研助手 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .assistant-hero {
+    background: linear-gradient(135deg, #7C3AED 0%, #EC4899 50%, #F59E0B 100%);
+    border-radius: var(--radius-lg);
+    padding: 26px 32px; color: #fff;
+    margin-bottom: 20px;
+    display: flex; gap: 24px; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .assistant-hero::after {
+    content: "📚"; position: absolute; right: 40px; bottom: -30px; font-size: 140px; opacity: 0.1;
+  }
+  .assistant-hero .ico {
+    width: 56px; height: 56px; background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px); border-radius: 14px;
+    display: grid; place-items: center; font-size: 28px; flex-shrink: 0;
+  }
+  .assistant-hero h1 { margin: 0 0 4px; font-size: 22px; }
+  .assistant-hero p { margin: 0; opacity: 0.9; font-size: 13.5px; }
+
+  .scene-tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .scene-tabs button {
+    border: 1.5px solid var(--border); background: #fff;
+    padding: 8px 16px; border-radius: 20px; font-family: inherit; font-size: 13px;
+    cursor: pointer; color: var(--text-2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .scene-tabs button:hover { border-color: var(--primary); color: var(--primary); }
+  .scene-tabs button.active {
+    background: linear-gradient(135deg, #7C3AED, #EC4899);
+    border-color: transparent; color: #fff; font-weight: 500;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+  }
+
+  /* 六宫格场景卡 */
+  .scenarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
+  @media (max-width: 960px) { .scenarios { grid-template-columns: 1fr 1fr; } }
+
+  .scene-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; cursor: pointer; transition: all 0.2s;
+    display: flex; gap: 14px;
+  }
+  .scene-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+  .scene-card .sico {
+    width: 48px; height: 48px; border-radius: 10px;
+    display: grid; place-items: center; font-size: 22px;
+    flex-shrink: 0;
+  }
+  .scene-card.s1 .sico { background: linear-gradient(135deg, #EEF2FF, #E0E7FF); color: #4F46E5; }
+  .scene-card.s2 .sico { background: linear-gradient(135deg, #FEF3C7, #FDE68A); color: #D97706; }
+  .scene-card.s3 .sico { background: linear-gradient(135deg, #D1FAE5, #A7F3D0); color: #059669; }
+  .scene-card.s4 .sico { background: linear-gradient(135deg, #FEE2E2, #FECACA); color: #DC2626; }
+  .scene-card.s5 .sico { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); color: #2563EB; }
+  .scene-card.s6 .sico { background: linear-gradient(135deg, #FCE7F3, #FBCFE8); color: #DB2777; }
+
+  .scene-card h4 { margin: 0 0 4px; font-size: 14px; }
+  .scene-card .desc { color: var(--text-3); font-size: 12px; line-height: 1.6; margin-bottom: 8px; }
+  .scene-card .usage { font-size: 11px; color: var(--text-3); }
+
+  /* 工作区布局 */
+  .workbench {
+    display: grid; grid-template-columns: 320px 1fr 300px;
+    gap: 14px;
+  }
+  @media (max-width: 1200px) { .workbench { grid-template-columns: 1fr; } }
+
+  /* 左栏：输入表单 */
+  .form-panel {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px;
+  }
+  .form-panel h3 {
+    margin: 0 0 14px; font-size: 15px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .gen-btn {
+    width: 100%; padding: 12px;
+    background: linear-gradient(135deg, #7C3AED, #EC4899);
+    color: #fff; border: 0; border-radius: 8px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: inherit; margin-top: 4px;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .gen-btn:hover { transform: translateY(-1px); }
+
+  /* 中间：生成结果 */
+  .result-panel {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .result-head {
+    padding: 12px 18px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(90deg, rgba(124,58,237,0.06), rgba(236,72,153,0.06));
+  }
+  .result-head h4 { margin: 0; font-size: 15px; }
+  .result-head .gen-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--success);
+  }
+  .result-head .gen-status::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--success);
+  }
+
+  .result-body {
+    padding: 28px 36px; font-size: 14px; line-height: 1.85;
+    max-height: 700px; overflow-y: auto;
+  }
+  .result-body h1 {
+    font-size: 22px; margin: 0 0 8px;
+    background: linear-gradient(90deg, #7C3AED, #EC4899);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .result-body .meta-line { color: var(--text-3); font-size: 13px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+  .result-body h2 {
+    font-size: 16px; margin-top: 24px; padding-left: 12px;
+    border-left: 3px solid var(--primary);
+  }
+  .result-body h3 { font-size: 14.5px; margin-top: 16px; }
+  .result-body ul { padding-left: 20px; }
+  .result-body li { margin-bottom: 6px; }
+  .result-body table {
+    width: 100%; border-collapse: collapse; margin: 12px 0;
+    font-size: 13.5px;
+  }
+  .result-body table th, .result-body table td {
+    border: 1px solid var(--border); padding: 8px 12px;
+    text-align: left;
+  }
+  .result-body table th { background: var(--bg); font-weight: 500; }
+
+  .kp-box {
+    background: var(--primary-light); border-radius: 8px;
+    padding: 14px 16px; margin: 12px 0;
+    border-left: 3px solid var(--primary);
+    color: var(--text-2);
+  }
+  .kp-box strong { color: var(--primary); }
+
+  .action-bar {
+    padding: 10px 18px; border-top: 1px solid var(--border);
+    background: var(--bg); display: flex; gap: 8px; justify-content: flex-end;
+  }
+
+  /* 右栏：历史与模板 */
+  .right-col { display: flex; flex-direction: column; gap: 14px; }
+  .mini-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px;
+  }
+  .mini-card h4 {
+    font-size: 12px; color: var(--text-2); margin: 0 0 10px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+
+  .history-item {
+    padding: 10px; border-radius: 6px; cursor: pointer;
+    font-size: 12.5px; margin-bottom: 4px;
+  }
+  .history-item:hover { background: var(--bg); }
+  .history-item.on { background: var(--primary-light); border-left: 2px solid var(--primary); padding-left: 8px; }
+  .history-item .t { font-weight: 500; color: var(--text-1); margin-bottom: 2px; }
+  .history-item .m { color: var(--text-3); font-size: 11px; }
+
+  .prompt-chip {
+    display: block; padding: 8px 10px;
+    background: var(--bg); border-radius: 6px; cursor: pointer;
+    font-size: 12.5px; margin-bottom: 6px; color: var(--text-2);
+  }
+  .prompt-chip:hover { background: var(--primary-light); color: var(--primary); }
+
+  /* 科研审查结果可视化 */
+  .score-circle {
+    text-align: center; padding: 18px; background: linear-gradient(135deg, #FEF3C7, #FEE2E2);
+    border-radius: 12px; margin-bottom: 14px;
+  }
+  .score-circle .big {
+    font-size: 48px; font-weight: 700; color: #D97706;
+    line-height: 1; letter-spacing: -0.02em;
+  }
+  .score-circle .lbl { font-size: 13px; color: #92400E; margin-top: 6px; }
+
+  .dim-row { margin-bottom: 10px; }
+  .dim-row .top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .dim-row .v { font-weight: 600; }
+  .dim-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .dim-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #10B981, #F59E0B, #EF4444);
+  }
+
+  .suggestion {
+    display: flex; gap: 10px; padding: 10px;
+    background: #FFFBEB; border-left: 3px solid var(--warning);
+    border-radius: 0 6px 6px 0; margin-bottom: 8px;
+    font-size: 12.5px;
+  }
+  .suggestion.critical { background: #FEF2F2; border-color: var(--danger); }
+  .suggestion.good { background: #ECFDF5; border-color: var(--success); }
+  .suggestion .ico { flex-shrink: 0; font-size: 16px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html" class="active">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">教学科研助手</div>
+      <div class="actions">
+        <button class="btn">📜 历史记录</button>
+        <button class="btn">📦 Prompt 模板库</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="assistant-hero">
+        <div class="ico">📚</div>
+        <div>
+          <h1>教学科研 AI 工作台</h1>
+          <p>从教案到论文、从大纲到申报书，六大场景 AI 协同完成教学与科研的文案工作</p>
+        </div>
+      </div>
+
+      <!-- 场景选择 -->
+      <div class="scene-tabs">
+        <button class="active">全部场景</button>
+        <button>📘 教学场景</button>
+        <button>🔬 科研场景</button>
+        <button>⭐ 我的常用</button>
+      </div>
+
+      <div class="scenarios">
+        <div class="scene-card s1">
+          <div class="sico">📝</div>
+          <div>
+            <h4>教案生成</h4>
+            <div class="desc">根据章节、学时、授课对象自动生成结构化教案</div>
+            <div class="usage">本月使用 42 次 · 王教授常用</div>
+          </div>
+        </div>
+        <div class="scene-card s2">
+          <div class="sico">📐</div>
+          <div>
+            <h4>课程大纲设计</h4>
+            <div class="desc">课程从零建纲或基于现有大纲智能优化</div>
+            <div class="usage">本月使用 18 次</div>
+          </div>
+        </div>
+        <div class="scene-card s3">
+          <div class="sico">🧪</div>
+          <div>
+            <h4>实验项目设计</h4>
+            <div class="desc">按教学目标推荐实验并生成指导书初稿</div>
+            <div class="usage">本月使用 27 次</div>
+          </div>
+        </div>
+        <div class="scene-card s4" style="border-color: var(--primary); background: linear-gradient(135deg, #FEF3C7, #FFFBEB);">
+          <div class="sico">🔍</div>
+          <div>
+            <h4>科研申报书审查 <span class="tag warning" style="font-size: 10px;">进行中</span></h4>
+            <div class="desc">六维度智能评分 + 段落级修改建议</div>
+            <div class="usage">本月使用 15 次</div>
+          </div>
+        </div>
+        <div class="scene-card s5">
+          <div class="sico">✍️</div>
+          <div>
+            <h4>论文润色</h4>
+            <div class="desc">中英文双语 · 学术/流畅/凝练三种风格</div>
+            <div class="usage">本月使用 36 次</div>
+          </div>
+        </div>
+        <div class="scene-card s6">
+          <div class="sico">📚</div>
+          <div>
+            <h4>文献综述</h4>
+            <div class="desc">导入 DOI / BibTeX 生成结构化综述</div>
+            <div class="usage">本月使用 12 次</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 工作台 -->
+      <div class="workbench">
+        <!-- 左：输入区（以科研审查为例） -->
+        <aside class="form-panel">
+          <h3>🔍 申报书审查</h3>
+
+          <div class="form-item">
+            <label>项目类别 *</label>
+            <select class="select">
+              <option>国家自然科学基金 · 青年项目</option>
+              <option>国家自然科学基金 · 面上项目</option>
+              <option>国家社会科学基金</option>
+              <option>教育部人文社科</option>
+              <option>省级自然科学基金</option>
+              <option>校级教改项目</option>
+            </select>
+          </div>
+
+          <div class="form-item">
+            <label>学科方向</label>
+            <input class="input" value="计算机科学与技术 / 人工智能">
+          </div>
+
+          <div class="form-item">
+            <label>上传申报书 *</label>
+            <div style="border: 2px dashed var(--border-strong); border-radius: 8px; padding: 14px; text-align: center; background: var(--bg); cursor: pointer;">
+              <div style="font-size: 28px; margin-bottom: 6px;">📄</div>
+              <div style="font-size: 13px;">点击或拖拽上传</div>
+              <div class="muted text-sm" style="margin-top: 2px;">Word / PDF / TXT · ≤ 20MB</div>
+            </div>
+            <div style="margin-top: 10px; padding: 8px 12px; background: var(--primary-light); border-radius: 6px; font-size: 12.5px; display: flex; justify-content: space-between;">
+              <span>📄 基于深度学习的智能教育系统研究.docx</span>
+              <span class="muted">2.3 MB ×</span>
+            </div>
+          </div>
+
+          <div class="form-item">
+            <label>审查维度</label>
+            <div style="display: flex; flex-direction: column; gap: 4px; font-size: 13px;">
+              <label style="display: flex; gap: 6px; align-items: center;"><input type="checkbox" checked> 选题前沿性</label>
+              <label style="display: flex; gap: 6px; align-items: center;"><input type="checkbox" checked> 创新点清晰度</label>
+              <label style="display: flex; gap: 6px; align-items: center;"><input type="checkbox" checked> 研究路线可行性</label>
+              <label style="display: flex; gap: 6px; align-items: center;"><input type="checkbox" checked> 预期成果合理性</label>
+              <label style="display: flex; gap: 6px; align-items: center;"><input type="checkbox" checked> 经费使用合理性</label>
+              <label style="display: flex; gap: 6px; align-items: center;"><input type="checkbox" checked> 文字表达规范</label>
+            </div>
+          </div>
+
+          <div style="padding: 10px; background: #FEF2F2; border-radius: 6px; font-size: 11.5px; color: #991B1B; margin-bottom: 12px; line-height: 1.6;">
+            🔒 <strong>隐私提示：</strong>检测到 3 处个人信息（身份证号、手机号），已自动脱敏后提交 AI 处理。
+          </div>
+
+          <button class="gen-btn">✨ 开始智能审查</button>
+        </aside>
+
+        <!-- 中：结果区 -->
+        <section class="result-panel">
+          <div class="result-head">
+            <h4>审查结果 · 基于深度学习的智能教育系统研究</h4>
+            <span class="gen-status">已完成 · 用时 1 分 43 秒</span>
+          </div>
+
+          <div class="result-body">
+            <div class="score-circle">
+              <div class="big">82</div>
+              <div class="lbl">综合评分 · 良好</div>
+              <div style="display: flex; gap: 14px; justify-content: center; font-size: 11px; color: #92400E; margin-top: 10px;">
+                <span>📖 全文 12,836 字</span>
+                <span>📊 6 个维度</span>
+                <span>💡 18 条建议</span>
+              </div>
+            </div>
+
+            <h2>🎯 六维度评分</h2>
+            <div class="dim-row">
+              <div class="top"><span>选题前沿性</span><span class="v" style="color: var(--success);">88 分 · 优秀</span></div>
+              <div class="dim-track"><div class="dim-fill" style="width: 88%;"></div></div>
+            </div>
+            <div class="dim-row">
+              <div class="top"><span>创新点清晰度</span><span class="v" style="color: var(--warning);">72 分 · 良好</span></div>
+              <div class="dim-track"><div class="dim-fill" style="width: 72%;"></div></div>
+            </div>
+            <div class="dim-row">
+              <div class="top"><span>研究路线可行性</span><span class="v" style="color: var(--success);">85 分 · 优秀</span></div>
+              <div class="dim-track"><div class="dim-fill" style="width: 85%;"></div></div>
+            </div>
+            <div class="dim-row">
+              <div class="top"><span>预期成果合理性</span><span class="v" style="color: var(--success);">90 分 · 优秀</span></div>
+              <div class="dim-track"><div class="dim-fill" style="width: 90%;"></div></div>
+            </div>
+            <div class="dim-row">
+              <div class="top"><span>经费使用合理性</span><span class="v" style="color: var(--warning);">75 分 · 良好</span></div>
+              <div class="dim-track"><div class="dim-fill" style="width: 75%;"></div></div>
+            </div>
+            <div class="dim-row">
+              <div class="top"><span>文字表达规范</span><span class="v" style="color: var(--danger);">68 分 · 待改进</span></div>
+              <div class="dim-track"><div class="dim-fill" style="width: 68%;"></div></div>
+            </div>
+
+            <h2>💡 重点修改建议</h2>
+
+            <div class="suggestion critical">
+              <span class="ico">⚠️</span>
+              <div>
+                <strong style="color: #991B1B;">【创新点，第 3 章 P8】</strong> 创新点表述过于宽泛，与国内外同类研究的差异没有突出。建议用 <strong>"相较于 XX 方法，本研究通过 XX 方式解决 XX 问题"</strong> 的对比式写作。
+                <div class="muted text-sm" style="margin-top: 4px;">影响评分：创新点清晰度 -8 分</div>
+              </div>
+            </div>
+
+            <div class="suggestion">
+              <span class="ico">💭</span>
+              <div>
+                <strong>【研究内容，第 4.2 节】</strong> "自适应学习路径推荐算法"部分，技术路线只提到了协同过滤和深度学习，建议补充近两年主流的 <strong>图神经网络（GNN）</strong> 和 <strong>大语言模型（LLM）</strong> 在教育推荐中的应用前沿。
+              </div>
+            </div>
+
+            <div class="suggestion">
+              <span class="ico">💰</span>
+              <div>
+                <strong>【经费预算，第 7 章】</strong> 设备费占比 45% 偏高（一般建议 ≤ 30%），建议调整为：GPU 服务器 1 台（20 万）+ 普通工作站 3 台（9 万），总计 29 万，并适当增加差旅费和会议费预算。
+              </div>
+            </div>
+
+            <div class="suggestion good">
+              <span class="ico">✅</span>
+              <div>
+                <strong>【研究路线，第 5 章】</strong> 技术路线图清晰完整，三年进度安排合理，与研究目标吻合度高，值得保留。
+              </div>
+            </div>
+
+            <div class="suggestion">
+              <span class="ico">📝</span>
+              <div>
+                <strong>【文字表达】</strong> 全文检测到 23 处语病（如长句断句、主谓不一致），已逐条标记。典型如 P12 "通过对该模型的训练使其能够..." → 建议改为 <strong>"通过训练该模型，使其能够..."</strong>。
+              </div>
+            </div>
+
+            <h2>📊 参考同类立项分析</h2>
+            <p>近 3 年同方向已立项 42 项，关键词高频：<strong>大语言模型（28%）、知识图谱（21%）、个性化推荐（18%）、多模态学习（15%）</strong>。建议在选题中强化与大语言模型的结合，提升契合度。</p>
+
+            <div class="kp-box">
+              <strong>🎯 立项概率评估：</strong> 基于当前版本修改以上要点后，预计立项成功率可从 <strong>52%</strong> 提升至 <strong>75%-82%</strong>。
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button class="btn sm">🔄 重新审查</button>
+            <button class="btn sm">📋 复制建议</button>
+            <button class="btn sm">📤 导出 Word</button>
+            <button class="btn sm primary">📝 生成修改后版本</button>
+          </div>
+        </section>
+
+        <!-- 右：历史 & 模板 -->
+        <aside class="right-col">
+          <div class="mini-card">
+            <h4>📜 最近会话</h4>
+            <div class="history-item on">
+              <div class="t">基于深度学习的智能教育系统</div>
+              <div class="m">申报书审查 · 2 分钟前</div>
+            </div>
+            <div class="history-item">
+              <div class="t">操作系统 · 第 8 章教案</div>
+              <div class="m">教案生成 · 昨天</div>
+            </div>
+            <div class="history-item">
+              <div class="t">人工智能导论 · 课程大纲</div>
+              <div class="m">课程大纲 · 3 天前</div>
+            </div>
+            <div class="history-item">
+              <div class="t">IoT 安全综述（英文润色）</div>
+              <div class="m">论文润色 · 1 周前</div>
+            </div>
+            <div class="history-item">
+              <div class="t">联邦学习文献综述</div>
+              <div class="m">文献综述 · 1 周前</div>
+            </div>
+            <a href="#" style="display: block; text-align: center; font-size: 12px; color: var(--text-3); padding: 8px 0;">查看全部 →</a>
+          </div>
+
+          <div class="mini-card">
+            <h4>⭐ Prompt 模板</h4>
+            <div class="prompt-chip">📊 生成期末试题双向细目表</div>
+            <div class="prompt-chip">📝 生成学生成绩分析报告</div>
+            <div class="prompt-chip">🎓 教学法研究论文摘要</div>
+            <div class="prompt-chip">💡 实验设计创新点提炼</div>
+            <div class="prompt-chip">🏫 教改项目立项书模板</div>
+            <div class="prompt-chip">📐 工科课程思政融合方案</div>
+          </div>
+
+          <div class="mini-card" style="background: linear-gradient(135deg, #FEF3C7, #FEE2E2); border-color: transparent;">
+            <h4 style="color: #92400E;">💡 本月你用得最多</h4>
+            <div style="font-size: 12.5px; color: #78350F; line-height: 1.8;">
+              <div class="flex-between"><span>🔍 申报书审查</span><strong>15 次</strong></div>
+              <div class="flex-between"><span>📝 教案生成</span><strong>42 次</strong></div>
+              <div class="flex-between"><span>✍️ 论文润色</span><strong>36 次</strong></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

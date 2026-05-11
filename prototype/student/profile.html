@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>学生画像 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .profile-header {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    color: #fff;
+    display: flex; gap: 24px; align-items: center;
+    margin-bottom: 20px;
+  }
+  .profile-header .big-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(8px);
+    display: grid; place-items: center;
+    font-size: 24px; font-weight: 600;
+    border: 3px solid rgba(255,255,255,0.35);
+  }
+  .profile-header .info h2 { margin: 0 0 4px; font-size: 22px; }
+  .profile-header .info p { margin: 0; opacity: 0.85; }
+  .profile-header .quick-stats {
+    margin-left: auto;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    text-align: center;
+  }
+  .profile-header .quick-stats .v { font-size: 22px; font-weight: 600; }
+  .profile-header .quick-stats .l { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+  /* 雷达图 */
+  .radar-wrap { display: grid; place-items: center; padding: 20px 0; }
+  .radar { width: 320px; height: 320px; position: relative; }
+  .radar svg { width: 100%; height: 100%; }
+  .radar-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .radar-legend .item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 12px; background: var(--bg); border-radius: 6px; font-size: 13px;
+  }
+  .radar-legend .item .v { font-weight: 600; color: var(--primary); }
+
+  /* 条形图 */
+  .skill-bar { margin-bottom: 14px; }
+  .skill-bar .row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 13px; }
+  .skill-bar .track { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
+  .skill-bar .fill { height: 100%; background: linear-gradient(90deg, var(--primary), #8B5CF6); border-radius: 4px; }
+
+  .heatmap { display: grid; grid-template-columns: repeat(28, 1fr); gap: 3px; }
+  .heatmap .cell { aspect-ratio: 1; border-radius: 2px; background: var(--bg); }
+  .heatmap .cell.l1 { background: #C7D2FE; }
+  .heatmap .cell.l2 { background: #818CF8; }
+  .heatmap .cell.l3 { background: #4F46E5; }
+  .heatmap .cell.l4 { background: #3730A3; }
+  .heatmap-legend {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 10px; font-size: 12px; color: var(--text-3);
+  }
+  .heatmap-legend .scale { display: flex; gap: 3px; align-items: center; }
+  .heatmap-legend .scale .cell { width: 12px; height: 12px; border-radius: 2px; }
+
+  .activity-list { display: flex; flex-direction: column; gap: 10px; }
+  .activity-item {
+    display: flex; gap: 12px; padding: 10px; border-radius: 8px;
+    background: var(--bg);
+  }
+  .activity-item .ico {
+    width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+    display: grid; place-items: center;
+    background: #fff;
+    font-size: 16px;
+  }
+  .activity-item .body { flex: 1; }
+  .activity-item .title { font-size: 13.5px; font-weight: 500; }
+  .activity-item .meta { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>学生端</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html" class="active">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <div class="menu-group">其他</div>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">学习画像</div>
+      <div class="actions">
+        <button class="btn sm">📤 导出报告</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="profile-header">
+        <div class="big-avatar">小明</div>
+        <div class="info">
+          <h2>陈小明 · 学号 2024001</h2>
+          <p>计算机科学与技术 · 2024 级 · 已加入平台 168 天</p>
+        </div>
+        <div class="quick-stats">
+          <div><div class="v">126h</div><div class="l">累计学习</div></div>
+          <div><div class="v">42</div><div class="l">完成课时</div></div>
+          <div><div class="v">88</div><div class="l">平均成绩</div></div>
+        </div>
+      </div>
+
+      <div class="grid cols-2 mb-20">
+        <div class="card">
+          <div class="flex-between mb-12">
+            <h3 style="margin:0;">综合能力画像</h3>
+            <span class="tag info">更新于 2 小时前</span>
+          </div>
+          <div class="radar-wrap">
+            <div class="radar">
+              <svg viewBox="0 0 300 300">
+                <!-- 背景网格 -->
+                <g stroke="#E2E8F0" stroke-width="1" fill="none">
+                  <polygon points="150,30 270,90 270,210 150,270 30,210 30,90" />
+                  <polygon points="150,60 246,108 246,192 150,240 54,192 54,108" />
+                  <polygon points="150,90 222,126 222,174 150,210 78,174 78,126" />
+                  <polygon points="150,120 198,144 198,156 150,180 102,156 102,144" />
+                </g>
+                <!-- 轴线 -->
+                <g stroke="#E2E8F0" stroke-width="1">
+                  <line x1="150" y1="150" x2="150" y2="30" />
+                  <line x1="150" y1="150" x2="270" y2="90" />
+                  <line x1="150" y1="150" x2="270" y2="210" />
+                  <line x1="150" y1="150" x2="150" y2="270" />
+                  <line x1="150" y1="150" x2="30" y2="210" />
+                  <line x1="150" y1="150" x2="30" y2="90" />
+                </g>
+                <!-- 数据区域 -->
+                <polygon
+                  points="150,42 258,102 246,192 150,252 48,204 66,114"
+                  fill="rgba(79, 70, 229, 0.25)"
+                  stroke="#4F46E5"
+                  stroke-width="2"
+                />
+                <!-- 数据点 -->
+                <g fill="#4F46E5">
+                  <circle cx="150" cy="42" r="4" />
+                  <circle cx="258" cy="102" r="4" />
+                  <circle cx="246" cy="192" r="4" />
+                  <circle cx="150" cy="252" r="4" />
+                  <circle cx="48" cy="204" r="4" />
+                  <circle cx="66" cy="114" r="4" />
+                </g>
+                <!-- 标签 -->
+                <g font-size="12" fill="#475569" font-family="inherit">
+                  <text x="150" y="20" text-anchor="middle">知识掌握度</text>
+                  <text x="278" y="88" text-anchor="start">实践能力</text>
+                  <text x="278" y="218" text-anchor="start">学习活跃度</text>
+                  <text x="150" y="288" text-anchor="middle">考试表现</text>
+                  <text x="22" y="218" text-anchor="end">协作交流</text>
+                  <text x="22" y="88" text-anchor="end">探索深度</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+          <div class="radar-legend">
+            <div class="item"><span>知识掌握度</span><span class="v">90</span></div>
+            <div class="item"><span>实践能力</span><span class="v">85</span></div>
+            <div class="item"><span>学习活跃度</span><span class="v">78</span></div>
+            <div class="item"><span>考试表现</span><span class="v">82</span></div>
+            <div class="item"><span>协作交流</span><span class="v">65</span></div>
+            <div class="item"><span>探索深度</span><span class="v">70</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>课程掌握度</h3>
+          <div class="skill-bar">
+            <div class="row"><span>云原生与容器技术</span><span class="muted">92 · 优秀</span></div>
+            <div class="track"><div class="fill" style="width: 92%;"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="row"><span>Python 数据分析</span><span class="muted">85 · 良好</span></div>
+            <div class="track"><div class="fill" style="width: 85%;"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="row"><span>Linux 系统运维</span><span class="muted">78 · 良好</span></div>
+            <div class="track"><div class="fill" style="width: 78%;"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="row"><span>Web 前端基础</span><span class="muted">68 · 合格</span></div>
+            <div class="track"><div class="fill" style="width: 68%;"></div></div>
+          </div>
+          <div class="skill-bar">
+            <div class="row"><span>网络安全基础</span><span class="muted">45 · 待提高</span></div>
+            <div class="track"><div class="fill" style="width: 45%;"></div></div>
+          </div>
+
+          <h3 style="margin-top: 24px;">学习建议</h3>
+          <div style="background: var(--primary-light); border-radius: 8px; padding: 14px; font-size: 13.5px; color: var(--text-2); line-height: 1.7;">
+            💡 你的 <strong>协作交流</strong> 维度偏低，建议多参与课程讨论和小组任务。<br>
+            📌 <strong>网络安全基础</strong> 课程进度落后，建议每日安排 30 分钟学习。
+          </div>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <div class="flex-between mb-16">
+          <h3 style="margin:0;">过去 28 天学习热力图</h3>
+          <span class="muted text-sm">共学习 22 天，连续学习 6 天</span>
+        </div>
+        <div class="heatmap" id="heatmap"></div>
+        <div class="heatmap-legend">
+          <span>4 周前</span>
+          <div class="scale">
+            <span>少</span>
+            <div class="cell"></div>
+            <div class="cell l1"></div>
+            <div class="cell l2"></div>
+            <div class="cell l3"></div>
+            <div class="cell l4"></div>
+            <span>多</span>
+          </div>
+          <span>今天</span>
+        </div>
+      </div>
+
+      <div class="card mb-20">
+        <div class="flex-between mb-16">
+          <h3 style="margin:0;">🏅 证书与成就 <span class="muted text-sm" style="font-weight: 400;">实践能力 +18 分</span></h3>
+          <a href="./certificates.html" style="font-size: 13px;">管理证书 →</a>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px;">
+          <div style="padding: 14px; border: 1px solid var(--border); border-radius: 8px; display: flex; gap: 10px; align-items: center;">
+            <div style="width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg, #F59E0B, #D97706); color: #fff; display: grid; place-items: center; font-size: 20px; flex-shrink: 0;">🥇</div>
+            <div style="min-width: 0;">
+              <div style="font-weight: 500; font-size: 13px;">浙江省程序设计竞赛</div>
+              <div class="muted text-sm">省级 · 一等奖 · +5 分</div>
+            </div>
+          </div>
+          <div style="padding: 14px; border: 1px solid var(--border); border-radius: 8px; display: flex; gap: 10px; align-items: center;">
+            <div style="width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg, #4F46E5, #7C3AED); color: #fff; display: grid; place-items: center; font-size: 20px; flex-shrink: 0;">☁️</div>
+            <div style="min-width: 0;">
+              <div style="font-weight: 500; font-size: 13px;">AWS Cloud Practitioner</div>
+              <div class="muted text-sm">AWS · 2025-11 · +2 分</div>
+            </div>
+          </div>
+          <div style="padding: 14px; border: 1px solid var(--border); border-radius: 8px; display: flex; gap: 10px; align-items: center;">
+            <div style="width: 42px; height: 42px; border-radius: 10px; background: linear-gradient(135deg, #4F46E5, #7C3AED); color: #fff; display: grid; place-items: center; font-size: 20px; flex-shrink: 0;">🐳</div>
+            <div style="min-width: 0;">
+              <div style="font-weight: 500; font-size: 13px;">Docker Certified Associate</div>
+              <div class="muted text-sm">Docker · 2025-09 · +2 分</div>
+            </div>
+          </div>
+          <div style="padding: 14px; border: 1.5px dashed var(--border-strong); border-radius: 8px; display: grid; place-items: center; color: var(--text-3); font-size: 12px; text-align: center; cursor: pointer; min-height: 70px;" onclick="location.href='./certificates.html'">
+            查看全部 6 项 →
+          </div>
+        </div>
+      </div>
+
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>近期学习活动</h3>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="ico">🎬</div>
+              <div class="body">
+                <div class="title">完成视频「Docker 镜像分层机制」</div>
+                <div class="meta">云原生与容器技术 · 30 分钟前</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="ico">💻</div>
+              <div class="body">
+                <div class="title">提交实训「Dockerfile 构建」</div>
+                <div class="meta">云原生与容器技术 · 2 小时前 · 待批阅</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="ico">📝</div>
+              <div class="body">
+                <div class="title">参加考试「Python 基础语法测验」</div>
+                <div class="meta">Python 数据分析 · 昨天 · 88 分</div>
+              </div>
+            </div>
+            <div class="activity-item">
+              <div class="ico">📄</div>
+              <div class="body">
+                <div class="title">阅读文档「pandas 快速入门」</div>
+                <div class="meta">Python 数据分析 · 昨天</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>获得成就</h3>
+          <div class="grid cols-3" style="gap: 12px;">
+            <div style="text-align:center; padding: 14px; background: var(--bg); border-radius: 8px;">
+              <div style="font-size: 28px;">🏆</div>
+              <div style="font-weight: 600; font-size: 13px;">学习之星</div>
+              <div class="muted text-sm">连续 7 天学习</div>
+            </div>
+            <div style="text-align:center; padding: 14px; background: var(--bg); border-radius: 8px;">
+              <div style="font-size: 28px;">💯</div>
+              <div style="font-weight: 600; font-size: 13px;">满分达人</div>
+              <div class="muted text-sm">单元测验满分</div>
+            </div>
+            <div style="text-align:center; padding: 14px; background: var(--bg); border-radius: 8px;">
+              <div style="font-size: 28px;">🔥</div>
+              <div style="font-weight: 600; font-size: 13px;">实训熟手</div>
+              <div class="muted text-sm">完成 10 次实训</div>
+            </div>
+            <div style="text-align:center; padding: 14px; background: var(--bg); border-radius: 8px; opacity: 0.4;">
+              <div style="font-size: 28px;">🎓</div>
+              <div style="font-weight: 600; font-size: 13px;">课程大师</div>
+              <div class="muted text-sm">完成全部课程</div>
+            </div>
+            <div style="text-align:center; padding: 14px; background: var(--bg); border-radius: 8px; opacity: 0.4;">
+              <div style="font-size: 28px;">🤝</div>
+              <div style="font-weight: 600; font-size: 13px;">交流达人</div>
+              <div class="muted text-sm">参与讨论 50 次</div>
+            </div>
+            <div style="text-align:center; padding: 14px; background: var(--bg); border-radius: 8px; opacity: 0.4;">
+              <div style="font-size: 28px;">🚀</div>
+              <div style="font-weight: 600; font-size: 13px;">极速完课</div>
+              <div class="muted text-sm">7 天完成课程</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 生成热力图数据
+  (function() {
+    const wrap = document.getElementById('heatmap');
+    // 28 天 * 7 行 = 不对，这里就按 28 列单行简化；改为 28 列 * 1 行太稀，改为 14 列 * 2 行更好看
+    wrap.style.gridTemplateColumns = 'repeat(28, 1fr)';
+    const levels = [0,1,0,2,3,2,1, 0,2,3,4,2,0,0, 1,3,4,3,2,0,1, 2,3,4,3,2,1,0];
+    for (let i = 0; i < 28; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell' + (levels[i] ? ' l' + levels[i] : '');
+      wrap.appendChild(cell);
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>我的考试 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .stats-hero {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    margin-bottom: 20px;
+  }
+  .hero-stat {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 22px; position: relative; overflow: hidden;
+  }
+  .hero-stat::after {
+    content: ""; position: absolute; right: -20px; top: -20px;
+    width: 80px; height: 80px; border-radius: 50%;
+    opacity: 0.1;
+  }
+  .hero-stat.s1::after { background: #4F46E5; }
+  .hero-stat.s2::after { background: #10B981; }
+  .hero-stat.s3::after { background: #F59E0B; }
+  .hero-stat.s4::after { background: #EC4899; }
+  .hero-stat .ic { font-size: 24px; margin-bottom: 6px; }
+  .hero-stat .v {
+    font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1;
+  }
+  .hero-stat.s1 .v { color: #4F46E5; }
+  .hero-stat.s2 .v { color: #10B981; }
+  .hero-stat.s3 .v { color: #F59E0B; }
+  .hero-stat.s4 .v { color: #EC4899; }
+  .hero-stat .l { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+
+  /* 筛选条 */
+  .filter-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .filter-bar .tabs { display: flex; gap: 4px; }
+  .filter-bar .tabs button {
+    background: transparent; border: 0; padding: 6px 14px;
+    border-radius: 16px; font-family: inherit; font-size: 12.5px;
+    cursor: pointer; color: var(--text-2);
+  }
+  .filter-bar .tabs button.on { background: var(--primary); color: #fff; font-weight: 500; }
+  .filter-bar .tabs button .cnt {
+    margin-left: 4px; background: rgba(255,255,255,0.25); padding: 0 6px;
+    border-radius: 8px; font-size: 10.5px;
+  }
+
+  /* 考试卡 */
+  .exam-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 12px; overflow: hidden;
+    display: grid; grid-template-columns: 8px 1fr auto; gap: 0;
+  }
+  .exam-card .bar { background: var(--text-3); }
+  .exam-card.ongoing .bar { background: var(--success); }
+  .exam-card.upcoming .bar { background: var(--info); }
+  .exam-card.ended .bar { background: var(--text-3); }
+  .exam-card.missed .bar { background: var(--danger); }
+
+  .exam-body {
+    padding: 16px 20px;
+    display: grid; grid-template-columns: 1fr auto auto; gap: 20px; align-items: center;
+  }
+  .exam-body h4 { margin: 0 0 4px; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .exam-body .sub { color: var(--text-3); font-size: 12.5px; margin-bottom: 10px; }
+  .exam-body .chips { display: flex; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }
+  .exam-body .chips span {
+    padding: 2px 10px; border-radius: 10px;
+    background: var(--bg); color: var(--text-2);
+  }
+  .exam-body .chips .type-exam { background: #DBEAFE; color: #1E40AF; }
+  .exam-body .chips .type-quiz { background: #FEF3C7; color: #92400E; }
+  .exam-body .chips .type-final { background: #FCE7F3; color: #9D174D; }
+
+  /* 时间信息 */
+  .time-info {
+    font-size: 12.5px; color: var(--text-2); line-height: 1.8;
+    border-left: 1px solid var(--border);
+    padding-left: 20px;
+  }
+  .time-info .t {
+    display: flex; justify-content: space-between; gap: 10px;
+    min-width: 200px;
+  }
+  .time-info .t .k { color: var(--text-3); min-width: 40px; }
+  .time-info .countdown-down {
+    color: var(--danger); font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 分数 */
+  .score-box {
+    text-align: center; padding: 10px 16px;
+    border-radius: 8px; min-width: 100px;
+  }
+  .score-box.passed { background: #ECFDF5; }
+  .score-box.failed { background: #FEF2F2; }
+  .score-box.pending { background: #FEF3C7; }
+  .score-box .v { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+  .score-box.passed .v { color: var(--success); }
+  .score-box.failed .v { color: var(--danger); }
+  .score-box.pending .v { color: var(--warning); font-size: 14px; }
+  .score-box .l { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+  .score-box .rank { font-size: 11px; margin-top: 2px; color: var(--primary); }
+
+  .actions-col { display: flex; flex-direction: column; gap: 6px; min-width: 120px; }
+
+  .pulse-dot {
+    display: inline-flex; align-items: center; gap: 5px;
+    color: var(--success); font-weight: 500;
+  }
+  .pulse-dot::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--success); animation: pulse 1.5s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16,185,129,0.6); }
+    50% { box-shadow: 0 0 0 6px rgba(16,185,129,0); }
+  }
+
+  /* 分数段分布环 */
+  .small-bar {
+    width: 60px; height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden;
+    display: inline-block; vertical-align: middle; margin-right: 6px;
+  }
+  .small-bar > div {
+    height: 100%; background: linear-gradient(90deg, #EF4444, #F59E0B, #10B981);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">E</div><div class="name">EDU Platform<small>学生端</small></div></div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html" class="active">📝 在线考试</a></li>
+      <li><a href="./discussion.html">💬 讨论区</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">我的考试记录</div>
+      <div class="actions">
+        <button class="btn">📥 导出成绩单</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- 统计 -->
+      <div class="stats-hero">
+        <div class="hero-stat s1">
+          <div class="ic">📝</div>
+          <div class="v">18</div>
+          <div class="l">累计参考</div>
+        </div>
+        <div class="hero-stat s2">
+          <div class="ic">🎯</div>
+          <div class="v">86.3</div>
+          <div class="l">平均分</div>
+        </div>
+        <div class="hero-stat s3">
+          <div class="ic">⭐</div>
+          <div class="v">16 <span style="font-size: 16px; color: var(--text-3);"> / 18</span></div>
+          <div class="l">及格率 · 89%</div>
+        </div>
+        <div class="hero-stat s4">
+          <div class="ic">🏆</div>
+          <div class="v">3</div>
+          <div class="l">满分记录</div>
+        </div>
+      </div>
+
+      <!-- 筛选 -->
+      <div class="filter-bar">
+        <div class="tabs">
+          <button class="on">全部 <span class="cnt">21</span></button>
+          <button>🟢 进行中 <span class="cnt">1</span></button>
+          <button>📅 即将开始 <span class="cnt">2</span></button>
+          <button>✓ 已完成 <span class="cnt">17</span></button>
+          <button>✗ 缺考 <span class="cnt">1</span></button>
+        </div>
+        <div class="flex-gap">
+          <select class="select" style="width: 160px;">
+            <option>全部课程</option>
+            <option>云原生</option>
+            <option>Python 数据分析</option>
+          </select>
+          <select class="select" style="width: 130px;">
+            <option>按时间 ↓</option>
+            <option>按分数 ↓</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 进行中 -->
+      <div class="exam-card ongoing">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>
+              Python 数据分析 · 期中考试
+              <span class="pulse-dot" style="font-size: 12px;">进行中</span>
+            </h4>
+            <div class="sub">李老师 · 2024 级 1 班 · 今天 14:00 开始</div>
+            <div class="chips">
+              <span class="type-exam">📝 正式考试</span>
+              <span>20 题 · 100 分</span>
+              <span>⏱ 90 分钟</span>
+              <span>🔒 防作弊已启用</span>
+            </div>
+          </div>
+          <div class="time-info">
+            <div class="t"><span class="k">已答</span><span>14 / 20 题</span></div>
+            <div class="t"><span class="k">用时</span><span>48:22</span></div>
+            <div class="t"><span class="k">剩余</span><span class="countdown-down">41:38</span></div>
+          </div>
+          <div class="actions-col">
+            <button class="btn primary" onclick="location.href='./exam.html'">▶ 返回考试</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 即将开始 -->
+      <div class="exam-card upcoming">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>Java 微服务架构 · 期末考试</h4>
+            <div class="sub">陈教授 · 2024 级 1-3 班 · 明天 09:00 开始</div>
+            <div class="chips">
+              <span class="type-final">🎓 期末</span>
+              <span>30 题 · 150 分</span>
+              <span>⏱ 120 分钟</span>
+              <span>🔒 防作弊 · 监考</span>
+            </div>
+          </div>
+          <div class="time-info">
+            <div class="t"><span class="k">开始</span><span>05/12 09:00</span></div>
+            <div class="t"><span class="k">结束</span><span>05/12 11:00</span></div>
+            <div class="t"><span class="k">倒计时</span><span style="color: var(--info); font-weight: 500;">18h 27m</span></div>
+          </div>
+          <div class="actions-col">
+            <button class="btn" onclick="location.href='./exam-prepare.html'">考前准备</button>
+            <button class="btn sm">🔔 提醒我</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exam-card upcoming">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>网络安全基础 · 模拟考试</h4>
+            <div class="sub">张教授 · 2024 级 1 班 · 下周一 14:00</div>
+            <div class="chips">
+              <span class="type-exam">📝 模拟考</span>
+              <span>25 题 · 100 分</span>
+              <span>⏱ 90 分钟</span>
+            </div>
+          </div>
+          <div class="time-info">
+            <div class="t"><span class="k">开始</span><span>05/16 14:00</span></div>
+            <div class="t"><span class="k">倒计时</span><span style="color: var(--info);">5 天</span></div>
+          </div>
+          <div class="actions-col">
+            <button class="btn sm">🔔 提醒我</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已完成 -->
+      <h3 style="margin: 20px 0 12px; font-size: 15px;">✓ 历史考试</h3>
+
+      <div class="exam-card ended">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>云原生 · Docker 章节测验</h4>
+            <div class="sub">王教授 · 2 天前完成</div>
+            <div class="chips">
+              <span class="type-quiz">📝 章节测验</span>
+              <span>15 题 · 30 分</span>
+              <span>用时 12:48</span>
+              <span style="color: var(--success);">✓ 已完成</span>
+            </div>
+          </div>
+          <div class="time-info">
+            <div class="t"><span class="k">提交</span><span>05/09 16:42</span></div>
+            <div class="t"><span class="k">批阅</span><span>🤖 自动批阅</span></div>
+          </div>
+          <div class="score-box passed">
+            <div class="v">26 <span style="font-size: 14px; color: var(--text-3);">/ 30</span></div>
+            <div class="l">87 分</div>
+            <div class="rank">班级 #3</div>
+          </div>
+          <div class="actions-col">
+            <button class="btn sm" onclick="location.href='./score-report.html'">查看详情</button>
+            <button class="btn sm">🔁 重做</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exam-card ended">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>Linux 运维 · 单元 2 测验</h4>
+            <div class="sub">赵老师 · 3 天前完成</div>
+            <div class="chips">
+              <span class="type-quiz">📝 章节测验</span>
+              <span>10 题 · 40 分</span>
+              <span>用时 8:12</span>
+            </div>
+          </div>
+          <div class="time-info">
+            <div class="t"><span class="k">提交</span><span>05/08 20:15</span></div>
+            <div class="t"><span class="k">批阅</span><span>🤖 自动批阅</span></div>
+          </div>
+          <div class="score-box passed">
+            <div class="v">40 <span style="font-size: 14px; color: var(--text-3);">/ 40</span></div>
+            <div class="l">🏆 满分</div>
+            <div class="rank">班级 #1</div>
+          </div>
+          <div class="actions-col">
+            <button class="btn sm">查看详情</button>
+            <button class="btn sm">🔗 分享</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exam-card ended">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>Python 数据分析 · 月考 2</h4>
+            <div class="sub">李老师 · 1 周前完成</div>
+            <div class="chips">
+              <span class="type-exam">📝 正式考试</span>
+              <span>20 题 · 100 分</span>
+              <span>用时 72:05</span>
+            </div>
+          </div>
+          <div class="time-info">
+            <div class="t"><span class="k">提交</span><span>05/04 15:45</span></div>
+            <div class="t"><span class="k">批阅</span><span>李老师 · 已批</span></div>
+          </div>
+          <div class="score-box passed">
+            <div class="v">92</div>
+            <div class="l">客观 56 + 主观 36</div>
+            <div class="rank">班级 #5</div>
+          </div>
+          <div class="actions-col">
+            <button class="btn sm">查看答卷</button>
+            <button class="btn sm">❓ 申诉</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exam-card ended">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>云原生 · 第 2 章测验</h4>
+            <div class="sub">王教授 · 2 周前完成</div>
+            <div class="chips">
+              <span class="type-quiz">📝 章节测验</span>
+              <span>12 题 · 25 分</span>
+              <span>3 次作答（最高）</span>
+            </div>
+          </div>
+          <div class="time-info">
+            <div class="t"><span class="k">首次</span><span>04/28 · 18 分</span></div>
+            <div class="t"><span class="k">最高</span><span>04/28 · 25 分</span></div>
+          </div>
+          <div class="score-box passed">
+            <div class="v">25 <span style="font-size: 14px; color: var(--text-3);">/ 25</span></div>
+            <div class="l">🏆 满分</div>
+          </div>
+          <div class="actions-col">
+            <button class="btn sm">查看详情</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="exam-card ended">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>数据库设计 · 月考 1</h4>
+            <div class="sub">刘老师 · 3 周前</div>
+            <div class="chips">
+              <span class="type-exam">📝 正式考试</span>
+              <span>15 题 · 80 分</span>
+            </div>
+          </div>
+          <div class="time-info">
+            <div class="t"><span class="k">提交</span><span>04/22 15:48</span></div>
+          </div>
+          <div class="score-box failed">
+            <div class="v">45</div>
+            <div class="l" style="color: var(--danger);">未及格</div>
+          </div>
+          <div class="actions-col">
+            <button class="btn sm">查看答卷</button>
+            <button class="btn sm primary">申请补考</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 缺考 -->
+      <div class="exam-card missed">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>前端开发基础 · 期中考试</h4>
+            <div class="sub">周老师 · 1 个月前 · <span style="color: var(--danger);">缺考</span></div>
+            <div class="chips">
+              <span class="type-exam">📝 正式考试</span>
+              <span style="background: #FEE2E2; color: #991B1B;">✗ 缺考</span>
+            </div>
+          </div>
+          <div class="time-info">
+            <div class="t"><span class="k">安排</span><span>04/11 14:00</span></div>
+            <div class="t"><span class="k">未参加</span><span style="color: var(--danger);">请假未审批</span></div>
+          </div>
+          <div class="score-box pending">
+            <div class="v">—</div>
+            <div class="l">未参考</div>
+          </div>
+          <div class="actions-col">
+            <button class="btn sm primary">申请补考</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 20px;">
+        <button class="btn lg">加载更多（共 21 次） ↓</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

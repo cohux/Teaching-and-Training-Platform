@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>自动评测结果 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body { background: #F1F5F9; }
+  .ag-wrap { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+
+  .score-hero {
+    background: linear-gradient(135deg, #6366F1 0%, #8B5CF6 50%, #EC4899 100%);
+    border-radius: var(--radius-lg);
+    padding: 36px 40px; color: #fff;
+    margin-bottom: 20px;
+    display: grid; grid-template-columns: 180px 1fr auto; gap: 32px; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .score-hero::after {
+    content: ""; position: absolute; right: -80px; top: -80px;
+    width: 260px; height: 260px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.15), transparent 70%);
+  }
+
+  .big-ring {
+    width: 180px; height: 180px; position: relative;
+  }
+  .big-ring svg {
+    width: 100%; height: 100%; transform: rotate(-90deg);
+  }
+  .big-ring .num {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    text-align: center;
+  }
+  .big-ring .num .v { font-size: 56px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .big-ring .num .l { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+  .score-info h1 { margin: 0 0 6px; font-size: 22px; }
+  .score-info .sub { opacity: 0.9; margin-bottom: 16px; font-size: 13.5px; }
+  .score-info .verdict {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.2); padding: 6px 14px; border-radius: 20px;
+    font-size: 13px; backdrop-filter: blur(8px);
+  }
+  .score-info .stats {
+    display: flex; gap: 20px; margin-top: 14px; font-size: 13px;
+  }
+  .score-info .stats span strong { font-size: 16px; }
+
+  .hero-actions {
+    display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 1;
+  }
+  .hero-actions button {
+    background: rgba(255,255,255,0.2); color: #fff; border: 0;
+    padding: 10px 18px; border-radius: 8px; font-family: inherit; font-size: 13px;
+    cursor: pointer; backdrop-filter: blur(8px);
+    white-space: nowrap;
+  }
+  .hero-actions button:hover { background: rgba(255,255,255,0.3); }
+  .hero-actions button.primary { background: #fff; color: var(--primary); font-weight: 500; }
+
+  /* 测试用例列表 */
+  .layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+  .tc-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .tc-card.passed { border-left: 4px solid var(--success); }
+  .tc-card.failed { border-left: 4px solid var(--danger); }
+  .tc-card.timeout { border-left: 4px solid var(--warning); }
+
+  .tc-head {
+    padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer;
+  }
+  .tc-head:hover { background: var(--bg); }
+  .tc-head .tc-left { display: flex; align-items: center; gap: 10px; }
+  .tc-head .verdict-ico {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .tc-card.passed .verdict-ico { background: var(--success); }
+  .tc-card.failed .verdict-ico { background: var(--danger); }
+  .tc-card.timeout .verdict-ico { background: var(--warning); }
+
+  .tc-head .tc-name { font-weight: 500; font-size: 14px; }
+  .tc-head .tc-hint { font-size: 12px; color: var(--text-3); margin-left: 6px; }
+  .tc-head .tc-score {
+    padding: 4px 10px; border-radius: 12px;
+    font-size: 12px; font-weight: 600;
+  }
+  .tc-card.passed .tc-score { background: #D1FAE5; color: #065F46; }
+  .tc-card.failed .tc-score { background: #FEE2E2; color: #991B1B; }
+  .tc-card.timeout .tc-score { background: #FEF3C7; color: #92400E; }
+
+  .tc-body {
+    padding: 14px 16px; border-top: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .tc-body.hidden { display: none; }
+
+  .tc-io {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .tc-io .tc-io-item {
+    background: #fff; border: 1px solid var(--border); border-radius: 6px;
+    overflow: hidden;
+  }
+  .tc-io .label {
+    background: var(--bg); padding: 6px 10px;
+    font-size: 11px; color: var(--text-3); font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border);
+  }
+  .tc-io pre {
+    margin: 0; padding: 10px 12px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 12.5px; line-height: 1.6;
+    white-space: pre-wrap; color: var(--text-1);
+  }
+  .tc-io.diff pre { position: relative; }
+
+  .diff-line.add { background: #ECFDF5; color: #065F46; }
+  .diff-line.del { background: #FEF2F2; color: #991B1B; }
+
+  .tc-err {
+    background: #0F172A; color: #F87171;
+    padding: 10px 14px; border-radius: 6px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 12px; line-height: 1.6;
+    white-space: pre; overflow-x: auto;
+  }
+
+  /* 右侧：综合信息 */
+  .side-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 14px;
+  }
+  .side-card h3 { margin: 0 0 12px; font-size: 14px; }
+
+  .stat-row {
+    display: flex; justify-content: space-between; padding: 8px 0;
+    font-size: 13px; border-bottom: 1px dashed var(--border);
+  }
+  .stat-row:last-child { border-bottom: 0; }
+  .stat-row .v { font-weight: 600; color: var(--text-1); }
+
+  .log-view {
+    background: #0B1020; color: #CBD5E1;
+    padding: 12px 14px; border-radius: 6px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 11.5px; line-height: 1.75;
+    max-height: 260px; overflow-y: auto; white-space: pre-wrap;
+  }
+  .log-ok { color: #34D399; }
+  .log-fail { color: #F87171; }
+  .log-info { color: #94A3B8; }
+
+  /* 提交次数提示 */
+  .attempt-info {
+    background: linear-gradient(135deg, #FEF3C7, #FEE2E2);
+    border-radius: 8px; padding: 12px 14px; font-size: 12.5px;
+    color: #92400E; margin-bottom: 14px;
+    display: flex; gap: 10px; align-items: center;
+  }
+
+  .dim-chart { padding: 4px 0; }
+  .dim-row { margin-bottom: 10px; }
+  .dim-row .top { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; }
+  .dim-row .v { font-weight: 600; }
+  .dim-track { height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .dim-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #EF4444, #F59E0B, #10B981); }
+</style>
+</head>
+<body>
+<div class="ag-wrap">
+  <div style="margin-bottom: 16px;">
+    <a href="./jupyter-lab.html" style="color: var(--text-3); font-size: 13px;">← 返回 Notebook</a>
+  </div>
+
+  <!-- 成绩 Hero -->
+  <div class="score-hero">
+    <div class="big-ring">
+      <svg viewBox="0 0 180 180">
+        <circle cx="90" cy="90" r="80" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="10"/>
+        <circle cx="90" cy="90" r="80" fill="none" stroke="#fff" stroke-width="10"
+                stroke-dasharray="502" stroke-dashoffset="101" stroke-linecap="round"
+                style="filter: drop-shadow(0 0 8px rgba(255,255,255,0.5));"/>
+      </svg>
+      <div class="num">
+        <div>
+          <div class="v">80</div>
+          <div class="l">/ 100</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="score-info">
+      <h1>🎯 自动评测完成</h1>
+      <p class="sub">Lab · 人脸识别与语音分析入门 · 运行用时 23.4 秒</p>
+      <div class="verdict">✅ 已通过及格线（60）· 成绩已记入学生画像</div>
+      <div class="stats">
+        <span>通过用例 <strong>4/5</strong></span>
+        <span>第 <strong>2</strong> 次提交</span>
+        <span>剩余机会 <strong>3</strong> 次</span>
+        <span>班级排名 <strong>#12</strong></span>
+      </div>
+    </div>
+
+    <div class="hero-actions">
+      <button>📊 查看排名</button>
+      <button>🔁 重新提交</button>
+      <button class="primary">✍️ 写实验报告</button>
+    </div>
+  </div>
+
+  <div class="attempt-info">
+    💡 <strong>提交规则：</strong>最多可提交 5 次，记录最高成绩。当前已提交 2 次，最近一次得分 80。
+  </div>
+
+  <div class="layout">
+    <!-- 左：测试用例列表 -->
+    <div>
+      <h3 style="margin: 0 0 10px; font-size: 15px;">🧪 测试用例明细</h3>
+
+      <!-- 用例 1：通过 -->
+      <div class="tc-card passed">
+        <div class="tc-head">
+          <div class="tc-left">
+            <div class="verdict-ico">✓</div>
+            <div>
+              <span class="tc-name">测试 1 · 模型加载与初始化</span>
+              <span class="tc-hint">公开用例 · 检查依赖导入</span>
+            </div>
+          </div>
+          <div class="tc-score">✓ 10 / 10</div>
+        </div>
+      </div>
+
+      <!-- 用例 2：通过 -->
+      <div class="tc-card passed">
+        <div class="tc-head">
+          <div class="tc-left">
+            <div class="verdict-ico">✓</div>
+            <div>
+              <span class="tc-name">测试 2 · recognize_face 函数签名与返回</span>
+              <span class="tc-hint">公开用例 · 检查函数定义</span>
+            </div>
+          </div>
+          <div class="tc-score">✓ 20 / 20</div>
+        </div>
+      </div>
+
+      <!-- 用例 3：通过，展开 -->
+      <div class="tc-card passed">
+        <div class="tc-head">
+          <div class="tc-left">
+            <div class="verdict-ico">✓</div>
+            <div>
+              <span class="tc-name">测试 3 · 单张人脸识别准确率</span>
+              <span class="tc-hint">公开用例 · 使用 10 张人脸图测试</span>
+            </div>
+          </div>
+          <div class="tc-score">✓ 20 / 20</div>
+        </div>
+        <div class="tc-body">
+          <div class="tc-io">
+            <div class="tc-io-item">
+              <div class="label">输入</div>
+              <pre>test_images = load('data/test_10.jpg')
+known_db = load('models/face_rec.pkl')
+results = [recognize_face(img, known_db) for img in test_images]</pre>
+            </div>
+            <div class="tc-io-item">
+              <div class="label">期望输出</div>
+              <pre>准确率 ≥ 85%
+平均置信度 ≥ 0.80</pre>
+            </div>
+          </div>
+          <div style="background: #ECFDF5; padding: 10px 14px; border-radius: 6px; color: #065F46; font-size: 12.5px;">
+            ✓ 实际准确率 <strong>92.3%</strong> · 平均置信度 <strong>0.89</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 用例 4：失败，展开 -->
+      <div class="tc-card failed">
+        <div class="tc-head">
+          <div class="tc-left">
+            <div class="verdict-ico">✗</div>
+            <div>
+              <span class="tc-name">测试 4 · compare_embeddings 实现验证</span>
+              <span class="tc-hint">隐藏用例 · 比对不同人脸 embedding</span>
+            </div>
+          </div>
+          <div class="tc-score">✗ 0 / 30</div>
+        </div>
+        <div class="tc-body">
+          <div class="tc-io">
+            <div class="tc-io-item">
+              <div class="label">输入</div>
+              <pre>emb1 = get_embedding('alice.jpg')
+db = {'alice': emb_alice, 'bob': emb_bob}
+result = compare_embeddings(emb1, db)</pre>
+            </div>
+            <div class="tc-io-item">
+              <div class="label">期望输出</div>
+              <pre><span class="diff-line add">+ [('alice', 0.92)]</span></pre>
+            </div>
+          </div>
+          <div class="tc-io" style="grid-template-columns: 1fr;">
+            <div class="tc-io-item">
+              <div class="label">你的输出</div>
+              <pre><span class="diff-line del">- None  # 函数未实现，返回空值</span></pre>
+            </div>
+          </div>
+          <div class="tc-err">AssertionError: Expected non-empty result list, got None
+
+  File "test_recognition.py", line 42, in test_compare
+    assert len(result) > 0, "结果不能为空"
+  AssertionError: 结果不能为空</div>
+          <div style="background: #FEF3C7; padding: 10px 14px; border-radius: 6px; color: #92400E; font-size: 12.5px; margin-top: 10px;">
+            💡 <strong>提示：</strong>你在 Notebook 中留下了 <code>pass</code> 占位符，尚未实现 <code>compare_embeddings</code>。建议使用余弦相似度 <code>(a @ b) / (||a|| · ||b||)</code> 计算 embedding 之间的距离。
+          </div>
+        </div>
+      </div>
+
+      <!-- 用例 5：通过 -->
+      <div class="tc-card passed">
+        <div class="tc-head">
+          <div class="tc-left">
+            <div class="verdict-ico">✓</div>
+            <div>
+              <span class="tc-name">测试 5 · 语音识别 + 情感分析</span>
+              <span class="tc-hint">隐藏用例 · 10 段音频测试</span>
+            </div>
+          </div>
+          <div class="tc-score">✓ 30 / 30</div>
+        </div>
+      </div>
+
+      <!-- 提示 -->
+      <div style="background: linear-gradient(135deg, #EEF2FF, #F5F3FF); border-radius: 8px; padding: 16px 20px; margin-top: 16px;">
+        <div style="font-weight: 500; color: var(--primary); margin-bottom: 8px;">🎯 如何拿到满分？</div>
+        <ol style="margin: 0; padding-left: 20px; color: var(--text-2); font-size: 13.5px; line-height: 1.9;">
+          <li>回到 Notebook 完成 <code>compare_embeddings</code> 函数的实现</li>
+          <li>建议使用 <code>torch.nn.functional.cosine_similarity</code> 或手写余弦相似度</li>
+          <li>返回格式：<code>[(姓名, 相似度), ...]</code>，按相似度降序</li>
+          <li>重新提交评测，最多还有 <strong>3 次</strong> 机会</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- 右：运行信息 -->
+    <aside>
+      <div class="side-card">
+        <h3>📊 得分构成</h3>
+        <div class="dim-chart">
+          <div class="dim-row">
+            <div class="top"><span>功能正确性</span><span class="v" style="color: var(--warning);">50 / 80</span></div>
+            <div class="dim-track"><div class="dim-fill" style="width: 62%;"></div></div>
+          </div>
+          <div class="dim-row">
+            <div class="top"><span>代码规范</span><span class="v" style="color: var(--success);">15 / 15</span></div>
+            <div class="dim-track"><div class="dim-fill" style="width: 100%;"></div></div>
+          </div>
+          <div class="dim-row">
+            <div class="top"><span>执行性能</span><span class="v" style="color: var(--success);">15 / 15</span></div>
+            <div class="dim-track"><div class="dim-fill" style="width: 100%;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-card">
+        <h3>⏱ 运行信息</h3>
+        <div class="stat-row"><span>提交时间</span><span class="v">14:32:18</span></div>
+        <div class="stat-row"><span>总用时</span><span class="v">23.4 秒</span></div>
+        <div class="stat-row"><span>测试用例</span><span class="v">5 条 · 4 通过</span></div>
+        <div class="stat-row"><span>单元格执行</span><span class="v">7 / 8</span></div>
+        <div class="stat-row"><span>评测引擎</span><span class="v">pytest 8.0</span></div>
+        <div class="stat-row"><span>Python 版本</span><span class="v">3.11.7</span></div>
+      </div>
+
+      <div class="side-card">
+        <h3>📜 评测日志</h3>
+        <div class="log-view"><span class="log-info">[14:32:18] 开始评测...</span>
+<span class="log-info">[14:32:18] 加载 Notebook: face-recognition.ipynb</span>
+<span class="log-info">[14:32:19] 启动评测容器 (python:3.11)</span>
+<span class="log-info">[14:32:21] 执行 setup 依赖安装...</span>
+<span class="log-ok">[14:32:24] ✓ Test 1 · Model Load (2.1s)</span>
+<span class="log-ok">[14:32:27] ✓ Test 2 · Function Sig (0.4s)</span>
+<span class="log-ok">[14:32:32] ✓ Test 3 · Face Match (4.8s)</span>
+<span class="log-fail">[14:32:34] ✗ Test 4 · Compare Emb (FAILED)
+           AssertionError: expected non-empty</span>
+<span class="log-ok">[14:32:41] ✓ Test 5 · ASR + Sentiment (7.2s)</span>
+<span class="log-info">[14:32:42] 评测完成 · 总分 80</span>
+<span class="log-info">[14:32:42] 成绩已写入学生档案</span></div>
+      </div>
+
+      <div class="side-card">
+        <h3>📈 历史提交</h3>
+        <div class="stat-row"><span style="color: var(--text-3);">#2 本次</span><span class="v" style="color: var(--success);">80 分</span></div>
+        <div class="stat-row"><span style="color: var(--text-3);">#1 2 小时前</span><span class="v" style="color: var(--warning);">50 分</span></div>
+      </div>
+    </aside>
+  </div>
+</div>
+</body>
+</html>

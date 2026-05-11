@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>考前说明 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0F172A 0%, #4F46E5 100%);
+    padding: 30px 20px;
+  }
+  .prepare-wrap {
+    max-width: 900px; margin: 0 auto;
+    background: #fff; border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 25px 60px rgba(15,23,42,0.3);
+  }
+
+  .exam-header {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: #fff; padding: 28px 36px;
+    position: relative; overflow: hidden;
+  }
+  .exam-header::after {
+    content: "📝"; position: absolute;
+    right: 30px; top: -10px; font-size: 120px; opacity: 0.12;
+  }
+  .exam-header h1 { margin: 0 0 6px; font-size: 24px; position: relative; z-index: 1; }
+  .exam-header .sub { margin: 0 0 16px; opacity: 0.9; font-size: 14px; }
+  .exam-meta {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    position: relative; z-index: 1;
+  }
+  .exam-meta .m .v { font-size: 22px; font-weight: 700; line-height: 1; margin-bottom: 3px; }
+  .exam-meta .m .l { font-size: 11.5px; opacity: 0.85; }
+
+  .body { padding: 28px 36px; }
+
+  /* 规则说明 */
+  .rule-section { margin-bottom: 24px; }
+  .rule-section h3 {
+    font-size: 15px; margin: 0 0 12px;
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .rule-list {
+    list-style: none; padding: 0; margin: 0;
+  }
+  .rule-list li {
+    display: flex; gap: 12px; padding: 10px 0;
+    font-size: 13.5px; color: var(--text-2); line-height: 1.7;
+    border-bottom: 1px solid var(--border);
+  }
+  .rule-list li:last-child { border-bottom: 0; }
+  .rule-list li .ic {
+    width: 22px; flex-shrink: 0; color: var(--primary);
+    font-size: 14px; text-align: center;
+  }
+  .rule-list li strong { color: var(--text-1); }
+
+  /* 权限检查 */
+  .perm-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .perm-card {
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 14px; text-align: center;
+    transition: all 0.15s;
+  }
+  .perm-card.granted {
+    border-color: var(--success); background: #F0FDF4;
+  }
+  .perm-card.denied {
+    border-color: var(--danger); background: #FEF2F2;
+  }
+  .perm-card .ic { font-size: 24px; margin-bottom: 6px; }
+  .perm-card .n { font-weight: 500; font-size: 13px; margin-bottom: 4px; }
+  .perm-card .s { font-size: 11.5px; color: var(--text-3); }
+  .perm-card.granted .s { color: var(--success); font-weight: 500; }
+  .perm-card.denied .s { color: var(--danger); font-weight: 500; }
+
+  /* 注意事项 */
+  .alert-box {
+    background: linear-gradient(135deg, #FEF3C7, #FEE2E2);
+    border-left: 4px solid var(--warning);
+    padding: 16px 20px; border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+  }
+  .alert-box h4 {
+    margin: 0 0 8px; color: #92400E;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .alert-box p { margin: 0; color: #78350F; font-size: 13px; line-height: 1.75; }
+
+  /* 底部 */
+  .bottom-bar {
+    padding: 20px 36px; border-top: 1px solid var(--border);
+    background: var(--bg);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .bottom-bar .left label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text-2); cursor: pointer;
+  }
+  .bottom-bar .actions { display: flex; gap: 10px; }
+
+  .start-btn {
+    background: linear-gradient(135deg, #4F46E5, #EC4899);
+    color: #fff; padding: 12px 28px; border-radius: 10px;
+    border: 0; font-family: inherit; font-size: 14px; font-weight: 500;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(79,70,229,0.3);
+  }
+  .start-btn:disabled {
+    background: var(--border-strong); cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .countdown-tip {
+    text-align: center; padding: 10px; background: #FFFBEB;
+    color: #92400E; font-size: 13px; border-bottom: 1px solid var(--border);
+  }
+  .countdown-tip strong { font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="prepare-wrap">
+  <div class="countdown-tip">
+    ⏰ 距离考试开始 <strong>00:03:48</strong> · 请提前做好准备
+  </div>
+
+  <div class="exam-header">
+    <h1>Python 数据分析 · 期中考试</h1>
+    <p class="sub">李老师 · 2024 级 1 班、2 班 · 今天 14:00 - 15:30</p>
+    <div class="exam-meta">
+      <div class="m">
+        <div class="v">20</div>
+        <div class="l">题目数量</div>
+      </div>
+      <div class="m">
+        <div class="v">100</div>
+        <div class="l">总分</div>
+      </div>
+      <div class="m">
+        <div class="v">90</div>
+        <div class="l">分钟</div>
+      </div>
+      <div class="m">
+        <div class="v">60</div>
+        <div class="l">及格分</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- 规则 -->
+    <div class="rule-section">
+      <h3>📋 考试须知</h3>
+      <ul class="rule-list">
+        <li>
+          <span class="ic">①</span>
+          <div>
+            本次考试为<strong>闭卷考试</strong>，共 20 题，含单选 10 道、多选 3 道、填空 5 道、简答 1 道、编程 1 道
+          </div>
+        </li>
+        <li>
+          <span class="ic">②</span>
+          <div>
+            考试时长 <strong>90 分钟</strong>，开始后不可暂停；系统每 <strong>60 秒</strong> 自动保存你的答题进度
+          </div>
+        </li>
+        <li>
+          <span class="ic">③</span>
+          <div>
+            允许 <strong>晚进入 15 分钟</strong>，超过后无法参考；考试结束前 5 分钟页面会有提醒
+          </div>
+        </li>
+        <li>
+          <span class="ic">④</span>
+          <div>
+            客观题由系统自动批阅，成绩在提交后即时可见；<strong>主观题（简答、编程）</strong>需要老师批阅后公布成绩
+          </div>
+        </li>
+        <li>
+          <span class="ic">⑤</span>
+          <div>
+            如考试过程中网络中断，系统会恢复到最近一次保存的答题进度；<strong>倒计时不会因此暂停</strong>
+          </div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 防作弊 -->
+    <div class="rule-section">
+      <h3>🔒 防作弊规则</h3>
+      <ul class="rule-list">
+        <li>
+          <span class="ic">❗</span>
+          <div><strong>切屏检测：</strong>考试中切换浏览器标签或最小化将被记录；累计 <strong>3 次以上</strong>可能判为异常卷</div>
+        </li>
+        <li>
+          <span class="ic">❗</span>
+          <div><strong>摄像头监考：</strong>全程保持摄像头开启，确保画面中有且仅有你本人</div>
+        </li>
+        <li>
+          <span class="ic">❗</span>
+          <div><strong>禁止复制粘贴：</strong>答题区禁用了复制粘贴和右键菜单</div>
+        </li>
+        <li>
+          <span class="ic">❗</span>
+          <div><strong>每题随机顺序：</strong>你看到的题目和选项顺序与其他同学不同</div>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 权限检查 -->
+    <div class="rule-section">
+      <h3>🎛 环境检查 · 请确保以下权限已开启</h3>
+      <div class="perm-grid">
+        <div class="perm-card granted">
+          <div class="ic">📷</div>
+          <div class="n">摄像头</div>
+          <div class="s">✓ 已授权 · 画面正常</div>
+        </div>
+        <div class="perm-card granted">
+          <div class="ic">🌐</div>
+          <div class="n">网络连接</div>
+          <div class="s">✓ 稳定 · 延迟 42ms</div>
+        </div>
+        <div class="perm-card granted">
+          <div class="ic">🖥</div>
+          <div class="n">浏览器</div>
+          <div class="s">✓ Chrome 125 · 兼容</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 提醒 -->
+    <div class="alert-box">
+      <h4>⚠ 特别提醒</h4>
+      <p>
+        <strong>1. 考试期间请关闭微信、QQ 等即时通讯工具</strong>，避免消息通知遮挡答题界面；<br>
+        <strong>2. 建议使用充电状态下的笔记本或台式机</strong>，避免中途电量耗尽；<br>
+        <strong>3. 如遇技术问题</strong>，可通过"呼叫监考"按钮联系老师，系统会记录你的问题用于认定。
+      </p>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="left">
+      <label>
+        <input type="checkbox" checked>
+        <span>我已阅读并同意上述考试规则，承诺独立完成考试</span>
+      </label>
+    </div>
+    <div class="actions">
+      <a href="./dashboard.html" class="btn">取消</a>
+      <button class="start-btn" onclick="location.href='./exam.html'">✓ 确认进入考试</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

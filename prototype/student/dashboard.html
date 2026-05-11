@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>我的课程 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .course-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .course-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .course-cover {
+    height: 140px;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    position: relative;
+    display: grid; place-items: center;
+    color: #fff;
+    font-size: 28px;
+  }
+  .course-cover.green { background: linear-gradient(135deg, #10B981, #059669); }
+  .course-cover.orange { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .course-cover.blue { background: linear-gradient(135deg, #3B82F6, #06B6D4); }
+  .course-cover .progress-chip {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(255,255,255,0.25); backdrop-filter: blur(8px);
+    padding: 4px 10px; border-radius: 20px;
+    font-size: 12px;
+  }
+  .course-meta { padding: 16px; }
+  .course-meta h4 { margin: 0 0 6px; font-size: 14.5px; }
+  .course-meta .teacher { color: var(--text-3); font-size: 12.5px; margin-bottom: 12px; }
+  .progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 6px; }
+  .progress-bar > div { height: 100%; background: var(--primary); }
+  .progress-text { font-size: 12px; color: var(--text-2); display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>学生端</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html" class="active">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <div class="menu-group">其他</div>
+    <ul class="menu">
+      <li><a href="#">⚙️ 个人设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">我的课程</div>
+      <div class="actions">
+        <button class="btn ghost">🔔</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="page-hero">
+        <h1>Hi，小明 👋</h1>
+        <p>今日已学习 1 小时 23 分钟，继续加油</p>
+      </div>
+
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card">
+          <div class="label">在学课程</div>
+          <div class="value">6</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">本周学习时长</div>
+          <div class="value">8.5<span style="font-size: 14px; color: var(--text-3);"> 小时</span></div>
+          <div class="trend">↑ 较上周 +12%</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">已完成实训</div>
+          <div class="value">12</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">平均成绩</div>
+          <div class="value">88</div>
+        </div>
+      </div>
+
+      <div class="flex-between mb-16">
+        <h3 style="margin: 0; font-size: 15px;">继续学习</h3>
+        <a href="#" style="font-size: 13px;">查看全部 →</a>
+      </div>
+
+      <div class="grid cols-3 mb-20">
+        <div class="course-card" onclick="location.href='./video.html'">
+          <div class="course-cover">
+            🐳
+            <div class="progress-chip">65%</div>
+          </div>
+          <div class="course-meta">
+            <h4>云原生与容器技术</h4>
+            <div class="teacher">王教授 · 32 课时</div>
+            <div class="progress-bar"><div style="width: 65%"></div></div>
+            <div class="progress-text"><span>已学 21/32 课时</span><span>预计还需 4h</span></div>
+          </div>
+        </div>
+        <div class="course-card" onclick="location.href='./video.html'">
+          <div class="course-cover green">
+            🐍
+            <div class="progress-chip">42%</div>
+          </div>
+          <div class="course-meta">
+            <h4>Python 数据分析实战</h4>
+            <div class="teacher">李老师 · 28 课时</div>
+            <div class="progress-bar"><div style="width: 42%"></div></div>
+            <div class="progress-text"><span>已学 12/28 课时</span><span>预计还需 7h</span></div>
+          </div>
+        </div>
+        <div class="course-card" onclick="location.href='./video.html'">
+          <div class="course-cover orange">
+            🔐
+            <div class="progress-chip">18%</div>
+          </div>
+          <div class="course-meta">
+            <h4>网络安全基础</h4>
+            <div class="teacher">张教授 · 24 课时</div>
+            <div class="progress-bar"><div style="width: 18%"></div></div>
+            <div class="progress-text"><span>已学 4/24 课时</span><span>预计还需 12h</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex-between mb-16">
+        <h3 style="margin: 0; font-size: 15px;">推荐课程</h3>
+      </div>
+
+      <div class="grid cols-4">
+        <div class="course-card">
+          <div class="course-cover blue">⚛️</div>
+          <div class="course-meta">
+            <h4>React 前端工程实践</h4>
+            <div class="teacher">周老师 · 40 课时</div>
+            <span class="tag primary">新课</span>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="course-cover">☕</div>
+          <div class="course-meta">
+            <h4>Java 微服务架构</h4>
+            <div class="teacher">陈教授 · 48 课时</div>
+            <span class="tag success">热门</span>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="course-cover orange">🤖</div>
+          <div class="course-meta">
+            <h4>机器学习入门</h4>
+            <div class="teacher">吴教授 · 36 课时</div>
+            <span class="tag info">推荐</span>
+          </div>
+        </div>
+        <div class="course-card">
+          <div class="course-cover green">🗄️</div>
+          <div class="course-meta">
+            <h4>MySQL 数据库优化</h4>
+            <div class="teacher">刘老师 · 20 课时</div>
+            <span class="tag">进阶</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

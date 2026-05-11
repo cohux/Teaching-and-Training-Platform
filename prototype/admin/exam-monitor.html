@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>考试实时监控 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body { background: #0F172A; color: #E2E8F0; }
+  .monitor-wrap {
+    min-height: 100vh; padding: 16px 24px;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(99,102,241,0.12), transparent 40%),
+      radial-gradient(circle at 85% 85%, rgba(6,182,212,0.1), transparent 45%);
+  }
+
+  .head-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 16px; background: rgba(30,41,59,0.6); backdrop-filter: blur(10px);
+    border: 1px solid rgba(99,102,241,0.2); border-radius: 10px; margin-bottom: 14px;
+  }
+  .head-bar h1 { margin: 0; font-size: 18px; color: #fff; display: flex; align-items: center; gap: 10px; }
+  .head-bar h1 .pulse {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; color: #10B981;
+    padding: 3px 10px; border-radius: 12px;
+    background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3);
+  }
+  .head-bar h1 .pulse::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: #10B981; box-shadow: 0 0 6px #10B981;
+    animation: blink 1s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .countdown-big {
+    font-size: 24px; font-weight: 700;
+    color: #FBBF24; font-variant-numeric: tabular-nums;
+    background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3);
+    padding: 6px 16px; border-radius: 8px;
+  }
+
+  .head-actions { display: flex; gap: 8px; }
+  .btn-ghost-dark {
+    background: rgba(99,102,241,0.15); color: #A5B4FC;
+    border: 1px solid rgba(99,102,241,0.3);
+    padding: 6px 12px; border-radius: 6px;
+    font-size: 12.5px; cursor: pointer; font-family: inherit;
+  }
+  .btn-ghost-dark:hover { background: rgba(99,102,241,0.25); color: #fff; }
+  .btn-ghost-dark.danger { background: rgba(239,68,68,0.15); color: #FCA5A5; border-color: rgba(239,68,68,0.3); }
+
+  .layout {
+    display: grid; grid-template-columns: 1fr 360px; gap: 14px;
+  }
+  @media (max-width: 1200px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: rgba(30,41,59,0.6); backdrop-filter: blur(10px);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 10px; padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .panel h3 {
+    margin: 0 0 12px; font-size: 14px; color: #E2E8F0;
+    display: flex; align-items: center; gap: 6px;
+    padding-bottom: 8px; border-bottom: 1px solid rgba(99,102,241,0.15);
+  }
+  .panel h3::before {
+    content: ""; width: 3px; height: 14px;
+    background: linear-gradient(180deg, #67E8F9, #818CF8);
+    border-radius: 2px;
+  }
+
+  /* 概览指标 */
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .kpi {
+    background: rgba(15,23,42,0.5); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 8px; padding: 12px 14px;
+  }
+  .kpi .l { font-size: 11.5px; color: #94A3B8; margin-bottom: 4px; }
+  .kpi .v { font-size: 26px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .kpi.v1 .v { color: #67E8F9; }
+  .kpi.v2 .v { color: #34D399; }
+  .kpi.v3 .v { color: #FBBF24; }
+  .kpi.v4 .v { color: #F0ABFC; }
+  .kpi.v5 .v { color: #F87171; }
+  .kpi .s { font-size: 11px; color: #64748B; margin-top: 4px; }
+
+  /* 进度条 */
+  .progress-block {
+    margin-top: 12px;
+  }
+  .progress-block .row {
+    display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 4px; color: #CBD5E1;
+  }
+  .prog-stack {
+    height: 10px; background: rgba(99,102,241,0.1); border-radius: 5px; overflow: hidden;
+    display: flex;
+  }
+  .prog-stack .seg {
+    height: 100%; transition: width 0.5s;
+  }
+  .prog-stack .submitted { background: linear-gradient(90deg, #10B981, #059669); }
+  .prog-stack .answering { background: linear-gradient(90deg, #F59E0B, #D97706); }
+  .prog-stack .pending { background: rgba(99,102,241,0.15); }
+
+  /* 学生网格 */
+  .student-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+    max-height: 540px; overflow-y: auto;
+  }
+  .s-card {
+    background: rgba(15,23,42,0.5); border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 8px; padding: 10px 12px;
+    font-size: 12px; position: relative;
+    transition: all 0.15s;
+  }
+  .s-card:hover { border-color: rgba(103,232,249,0.5); }
+  .s-card.submitted { border-left: 3px solid #10B981; }
+  .s-card.answering { border-left: 3px solid #F59E0B; }
+  .s-card.not-joined { border-left: 3px solid #64748B; opacity: 0.6; }
+  .s-card.flagged { border-left: 3px solid #EF4444; animation: flagPulse 2s infinite; }
+  @keyframes flagPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.3); }
+    50% { box-shadow: 0 0 0 3px rgba(239,68,68,0); }
+  }
+
+  .s-card .row1 {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .s-card .name { color: #E2E8F0; font-weight: 500; font-size: 13px; }
+  .s-card .sid { color: #64748B; font-size: 11px; }
+  .s-card .progress-line {
+    height: 3px; background: rgba(99,102,241,0.15); border-radius: 2px; overflow: hidden;
+    margin: 6px 0 4px;
+  }
+  .s-card .progress-line > div {
+    height: 100%;
+  }
+  .s-card.submitted .progress-line > div { background: #10B981; width: 100%; }
+  .s-card.answering .progress-line > div { background: #F59E0B; }
+  .s-card.not-joined .progress-line > div { background: #64748B; width: 0; }
+
+  .s-card .meta {
+    display: flex; justify-content: space-between; color: #94A3B8; font-size: 10.5px;
+  }
+  .s-card .flag-ico {
+    position: absolute; top: 6px; right: 6px;
+    color: #F87171; font-size: 14px;
+  }
+
+  .legend {
+    display: flex; gap: 14px; font-size: 12px; color: #94A3B8;
+    padding: 10px 0; border-bottom: 1px solid rgba(99,102,241,0.15); margin-bottom: 12px;
+  }
+  .legend .dot { display: inline-flex; align-items: center; gap: 5px; }
+  .legend .dot::before {
+    content: ""; width: 10px; height: 10px; border-radius: 2px;
+  }
+  .legend .dot.ok::before { background: #10B981; }
+  .legend .dot.ans::before { background: #F59E0B; }
+  .legend .dot.no::before { background: #64748B; }
+  .legend .dot.flag::before { background: #EF4444; }
+
+  /* 右侧作弊告警流 */
+  .alert-feed { display: flex; flex-direction: column; gap: 8px; max-height: 380px; overflow-y: auto; }
+  .alert-card {
+    background: rgba(239,68,68,0.08); border-left: 3px solid #EF4444;
+    border-radius: 0 6px 6px 0;
+    padding: 10px 12px; font-size: 12.5px;
+  }
+  .alert-card.warn { background: rgba(245,158,11,0.08); border-left-color: #F59E0B; }
+  .alert-card.info { background: rgba(59,130,246,0.08); border-left-color: #3B82F6; }
+  .alert-card .who {
+    color: #fff; font-weight: 500; margin-bottom: 3px;
+    display: flex; justify-content: space-between;
+  }
+  .alert-card .what { color: #CBD5E1; }
+  .alert-card .time { color: #64748B; font-size: 11px; margin-top: 4px; }
+
+  /* 题目分布图 */
+  .q-progress {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+  }
+  .q-cell {
+    aspect-ratio: 1; border-radius: 4px;
+    display: grid; place-items: center;
+    font-size: 11px; color: #fff; font-weight: 600;
+    background: rgba(99,102,241,0.15);
+    position: relative;
+    cursor: pointer;
+  }
+  .q-cell::after {
+    content: attr(data-progress);
+    position: absolute; bottom: 2px; right: 3px; font-size: 8px;
+    color: #94A3B8; font-weight: 400;
+  }
+  .q-cell.done { background: #10B981; }
+  .q-cell.most { background: #67E8F9; color: #0F172A; }
+  .q-cell.half { background: #F59E0B; }
+  .q-cell.few { background: rgba(99,102,241,0.2); }
+</style>
+</head>
+<body>
+
+<div class="monitor-wrap">
+  <div class="head-bar">
+    <h1>
+      🎯 Python 数据分析 · 期中考试
+      <span class="pulse">考试进行中</span>
+    </h1>
+    <div class="countdown-big">⏱ 01:23:42</div>
+    <div class="head-actions">
+      <button class="btn-ghost-dark">📊 导出数据</button>
+      <button class="btn-ghost-dark">📢 发送广播</button>
+      <button class="btn-ghost-dark">⏸ 暂停考试</button>
+      <button class="btn-ghost-dark danger">⏹ 提前结束</button>
+      <a href="./exam-list.html" class="btn-ghost-dark">返回列表</a>
+    </div>
+  </div>
+
+  <!-- 指标总览 -->
+  <div class="panel">
+    <h3>📊 实时数据</h3>
+    <div class="kpi-grid">
+      <div class="kpi v1"><div class="l">应考人数</div><div class="v">120</div></div>
+      <div class="kpi v2"><div class="l">已进入</div><div class="v">116</div><div class="s">96.7% 进入率</div></div>
+      <div class="kpi v4"><div class="l">答题中</div><div class="v">42</div></div>
+      <div class="kpi v3"><div class="l">已提交</div><div class="v">74</div><div class="s">↑ 实时提交 +1</div></div>
+      <div class="kpi v5"><div class="l">异常告警</div><div class="v">3</div><div class="s">切屏 2 · 人脸 1</div></div>
+    </div>
+
+    <div class="progress-block">
+      <div class="row"><span>答题进度分布</span><span>116 / 120 在线</span></div>
+      <div class="prog-stack">
+        <div class="seg submitted" style="width: 62%;"></div>
+        <div class="seg answering" style="width: 35%;"></div>
+        <div class="seg pending" style="width: 3%;"></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: #94A3B8; margin-top: 6px;">
+        <span style="color: #34D399;">● 已提交 74 (62%)</span>
+        <span style="color: #FBBF24;">● 答题中 42 (35%)</span>
+        <span style="color: #64748B;">● 未进入 4 (3%)</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 布局 -->
+  <div class="layout">
+    <!-- 左侧：学生网格 -->
+    <div>
+      <div class="panel">
+        <h3>👥 学生答题状态 · 网格视图</h3>
+        <div class="legend">
+          <span class="dot ok">已提交</span>
+          <span class="dot ans">答题中</span>
+          <span class="dot no">未进入</span>
+          <span class="dot flag">异常</span>
+          <span style="margin-left: auto; color: #64748B;">点击学生卡片查看详情</span>
+        </div>
+
+        <div class="student-grid">
+          <!-- 提交 -->
+          <div class="s-card submitted">
+            <div class="row1"><span class="name">陈小明</span><span class="sid">2024001</span></div>
+            <div class="progress-line"><div></div></div>
+            <div class="meta"><span>20/20 题</span><span>用时 48:22</span></div>
+          </div>
+          <div class="s-card submitted">
+            <div class="row1"><span class="name">李小华</span><span class="sid">2024015</span></div>
+            <div class="progress-line"><div></div></div>
+            <div class="meta"><span>20/20 题</span><span>用时 52:08</span></div>
+          </div>
+          <div class="s-card submitted">
+            <div class="row1"><span class="name">赵小丽</span><span class="sid">2024007</span></div>
+            <div class="progress-line"><div></div></div>
+            <div class="meta"><span>20/20 题</span><span>用时 45:12</span></div>
+          </div>
+          <div class="s-card submitted">
+            <div class="row1"><span class="name">孙小月</span><span class="sid">2024042</span></div>
+            <div class="progress-line"><div></div></div>
+            <div class="meta"><span>20/20 题</span><span>用时 58:44</span></div>
+          </div>
+
+          <!-- 答题中 -->
+          <div class="s-card answering">
+            <div class="row1"><span class="name">王小强</span><span class="sid">2024023</span></div>
+            <div class="progress-line"><div style="width: 85%;"></div></div>
+            <div class="meta"><span>17/20 题</span><span>剩 23:42</span></div>
+          </div>
+          <div class="s-card answering flagged">
+            <div class="flag-ico">⚠</div>
+            <div class="row1"><span class="name">周小凡</span><span class="sid">2024019</span></div>
+            <div class="progress-line"><div style="width: 45%;"></div></div>
+            <div class="meta"><span>9/20 题</span><span style="color: #F87171;">切屏 3 次</span></div>
+          </div>
+          <div class="s-card answering">
+            <div class="row1"><span class="name">刘小龙</span><span class="sid">2024034</span></div>
+            <div class="progress-line"><div style="width: 70%;"></div></div>
+            <div class="meta"><span>14/20 题</span><span>剩 40:20</span></div>
+          </div>
+          <div class="s-card answering">
+            <div class="row1"><span class="name">吴小明</span><span class="sid">2024051</span></div>
+            <div class="progress-line"><div style="width: 60%;"></div></div>
+            <div class="meta"><span>12/20 题</span><span>剩 38:12</span></div>
+          </div>
+          <div class="s-card answering">
+            <div class="row1"><span class="name">钱小琳</span><span class="sid">2024063</span></div>
+            <div class="progress-line"><div style="width: 55%;"></div></div>
+            <div class="meta"><span>11/20 题</span><span>剩 44:05</span></div>
+          </div>
+          <div class="s-card answering">
+            <div class="row1"><span class="name">郑小白</span><span class="sid">2024072</span></div>
+            <div class="progress-line"><div style="width: 90%;"></div></div>
+            <div class="meta"><span>18/20 题</span><span>剩 15:33</span></div>
+          </div>
+          <div class="s-card answering">
+            <div class="row1"><span class="name">黄小蓝</span><span class="sid">2024081</span></div>
+            <div class="progress-line"><div style="width: 40%;"></div></div>
+            <div class="meta"><span>8/20 题</span><span>剩 52:18</span></div>
+          </div>
+          <div class="s-card answering flagged">
+            <div class="flag-ico">⚠</div>
+            <div class="row1"><span class="name">徐小风</span><span class="sid">2024092</span></div>
+            <div class="progress-line"><div style="width: 30%;"></div></div>
+            <div class="meta"><span>6/20 题</span><span style="color: #F87171;">人脸异常</span></div>
+          </div>
+
+          <!-- 继续填充几个 -->
+          <div class="s-card submitted">
+            <div class="row1"><span class="name">朱小红</span><span class="sid">2024105</span></div>
+            <div class="progress-line"><div></div></div>
+            <div class="meta"><span>20/20 题</span><span>用时 51:22</span></div>
+          </div>
+          <div class="s-card submitted">
+            <div class="row1"><span class="name">何小鹏</span><span class="sid">2024112</span></div>
+            <div class="progress-line"><div></div></div>
+            <div class="meta"><span>20/20 题</span><span>用时 49:08</span></div>
+          </div>
+          <div class="s-card answering">
+            <div class="row1"><span class="name">韩小冰</span><span class="sid">2024118</span></div>
+            <div class="progress-line"><div style="width: 75%;"></div></div>
+            <div class="meta"><span>15/20 题</span><span>剩 28:30</span></div>
+          </div>
+
+          <!-- 未进入 -->
+          <div class="s-card not-joined">
+            <div class="row1"><span class="name">秦小雨</span><span class="sid">2024124</span></div>
+            <div class="progress-line"><div></div></div>
+            <div class="meta"><span>未进入</span><span>⚠ 迟到 15:32</span></div>
+          </div>
+          <div class="s-card not-joined">
+            <div class="row1"><span class="name">马小风</span><span class="sid">2024126</span></div>
+            <div class="progress-line"><div></div></div>
+            <div class="meta"><span>未进入</span><span>⚠ 迟到 32:10</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 题目完成度 -->
+      <div class="panel">
+        <h3>📝 题目完成度热力图 · 20 题</h3>
+        <div class="q-progress">
+          <div class="q-cell done" data-progress="96%">Q1</div>
+          <div class="q-cell done" data-progress="95%">Q2</div>
+          <div class="q-cell most" data-progress="88%">Q3</div>
+          <div class="q-cell most" data-progress="82%">Q4</div>
+          <div class="q-cell half" data-progress="72%">Q5</div>
+          <div class="q-cell done" data-progress="94%">Q6</div>
+          <div class="q-cell most" data-progress="85%">Q7</div>
+          <div class="q-cell most" data-progress="80%">Q8</div>
+          <div class="q-cell half" data-progress="68%">Q9</div>
+          <div class="q-cell half" data-progress="65%">Q10</div>
+          <div class="q-cell most" data-progress="83%">Q11</div>
+          <div class="q-cell half" data-progress="74%">Q12</div>
+          <div class="q-cell half" data-progress="70%">Q13</div>
+          <div class="q-cell few" data-progress="45%">Q14</div>
+          <div class="q-cell few" data-progress="40%">Q15</div>
+          <div class="q-cell half" data-progress="65%">Q16</div>
+          <div class="q-cell few" data-progress="38%">Q17</div>
+          <div class="q-cell few" data-progress="30%">Q18</div>
+          <div class="q-cell few" data-progress="22%">Q19</div>
+          <div class="q-cell few" data-progress="15%">Q20</div>
+        </div>
+        <div style="font-size: 11.5px; color: #94A3B8; margin-top: 10px; display: flex; justify-content: space-between;">
+          <span>难度排序 · 易 → 难</span>
+          <span>🟢 &gt;90% · 🔵 70-90% · 🟡 40-70% · ⚪ &lt;40%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧：防作弊告警 + 其他 -->
+    <aside>
+      <div class="panel">
+        <h3>🚨 防作弊告警 · 3 条</h3>
+        <div class="alert-feed">
+          <div class="alert-card">
+            <div class="who"><span>⚠ 周小凡 (2024019)</span><span class="time" style="color: #F87171;">高</span></div>
+            <div class="what">3 次切屏行为，建议重点关注并警告</div>
+            <div class="time">刚刚 · 14:32:18</div>
+          </div>
+          <div class="alert-card">
+            <div class="who"><span>⚠ 徐小风 (2024092)</span><span class="time" style="color: #F87171;">高</span></div>
+            <div class="what">摄像头画面中未检测到人脸 · 持续 45 秒</div>
+            <div class="time">2 分钟前 · 14:30:42</div>
+          </div>
+          <div class="alert-card warn">
+            <div class="who"><span>⚠ 王小强 (2024023)</span><span class="time" style="color: #FCD34D;">中</span></div>
+            <div class="what">1 次切屏行为</div>
+            <div class="time">5 分钟前 · 14:27:08</div>
+          </div>
+          <div class="alert-card info">
+            <div class="who"><span>ℹ 秦小雨 (2024124)</span><span class="time" style="color: #93C5FD;">低</span></div>
+            <div class="what">迟到 15 分钟后仍未进入考试</div>
+            <div class="time">15 分钟前</div>
+          </div>
+          <div class="alert-card info">
+            <div class="who"><span>ℹ 马小风 (2024126)</span><span class="time" style="color: #93C5FD;">低</span></div>
+            <div class="what">迟到 32 分钟，已超出允许时间</div>
+            <div class="time">32 分钟前</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>⚡ 实时提交流</h3>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 12.5px;">
+          <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(99,102,241,0.15);">
+            <span style="color: #E2E8F0;">🎯 何小鹏</span>
+            <span style="color: #34D399;">已提交 · 49:08</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(99,102,241,0.15);">
+            <span style="color: #E2E8F0;">🎯 朱小红</span>
+            <span style="color: #34D399;">已提交 · 51:22</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(99,102,241,0.15);">
+            <span style="color: #E2E8F0;">🎯 陈小明</span>
+            <span style="color: #34D399;">已提交 · 48:22</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid rgba(99,102,241,0.15);">
+            <span style="color: #E2E8F0;">🎯 赵小丽</span>
+            <span style="color: #34D399;">已提交 · 45:12</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 6px 0;">
+            <span style="color: #94A3B8;">更多...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>📈 提交速度（5 分钟滑动）</h3>
+        <svg viewBox="0 0 280 100" style="width: 100%; height: 100px;">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#67E8F9" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0,80 L40,75 L80,60 L120,40 L160,25 L200,15 L240,20 L280,10 L280,100 L0,100 Z"
+                fill="url(#g1)"/>
+          <path d="M0,80 L40,75 L80,60 L120,40 L160,25 L200,15 L240,20 L280,10"
+                stroke="#67E8F9" stroke-width="2" fill="none"
+                style="filter: drop-shadow(0 0 3px #67E8F9);"/>
+        </svg>
+        <div style="font-size: 11.5px; color: #94A3B8; display: flex; justify-content: space-between;">
+          <span>-25 分钟</span>
+          <span style="color: #67E8F9;">峰值提交 · 当前</span>
+        </div>
+      </div>
+
+      <div class="panel" style="background: rgba(245,158,11,0.08); border-color: rgba(245,158,11,0.3);">
+        <h3 style="color: #FCD34D;">💡 监考建议</h3>
+        <ul style="margin: 0; padding-left: 18px; font-size: 12.5px; color: #CBD5E1; line-height: 1.8;">
+          <li>周小凡、徐小风已达预警阈值，建议 <strong>向其单独发送提醒</strong></li>
+          <li>Q18-Q20 完成率低于 40%，考虑补充 5 分钟或适度放宽</li>
+          <li>已有 62% 学生提交，<strong>可提前结束</strong>以减少等待时间</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>
+
+</body>
+</html>

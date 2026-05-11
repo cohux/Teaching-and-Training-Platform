@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>文档学习 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .doc-layout { display: grid; grid-template-columns: 260px 1fr 280px; gap: 20px; }
+  @media (max-width: 1200px) { .doc-layout { grid-template-columns: 1fr; } .doc-side { display: none; } }
+
+  .doc-toc {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    position: sticky; top: 80px; max-height: calc(100vh - 100px); overflow-y: auto;
+  }
+  .doc-toc h4 { margin: 0 0 12px; font-size: 13px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; }
+  .toc-list { list-style: none; padding: 0; margin: 0; font-size: 13px; }
+  .toc-list li { padding: 6px 0; cursor: pointer; color: var(--text-2); border-left: 2px solid transparent; padding-left: 12px; }
+  .toc-list li:hover { color: var(--primary); }
+  .toc-list li.active { color: var(--primary); border-left-color: var(--primary); font-weight: 500; }
+  .toc-list li.sub { padding-left: 24px; font-size: 12.5px; }
+
+  .doc-reader {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 40px 56px;
+    min-height: 700px;
+  }
+  .doc-toolbar {
+    position: sticky; top: 72px;
+    background: #fff;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    box-shadow: var(--shadow-sm);
+    z-index: 10;
+  }
+  .search-box { position: relative; flex: 1; max-width: 360px; }
+  .search-box input { padding-left: 32px; }
+  .search-box::before { content: "🔍"; position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; opacity: 0.5; }
+
+  .doc-reader h1 { font-size: 26px; margin-top: 0; margin-bottom: 8px; }
+  .doc-reader .doc-meta { color: var(--text-3); font-size: 13px; margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+  .doc-reader h2 { font-size: 20px; margin-top: 32px; padding-top: 16px; }
+  .doc-reader h3 { font-size: 16px; margin-top: 24px; }
+  .doc-reader p { line-height: 1.85; color: var(--text-1); }
+  .doc-reader code { background: var(--bg); padding: 2px 6px; border-radius: 4px; font-size: 13px; color: #DB2777; }
+  .doc-reader pre {
+    background: #0F172A; color: #E2E8F0;
+    padding: 16px 20px; border-radius: 8px;
+    overflow-x: auto; font-size: 13px; line-height: 1.7;
+  }
+  .doc-reader pre code { background: transparent; color: inherit; padding: 0; }
+  .doc-reader blockquote {
+    border-left: 3px solid var(--primary);
+    padding: 8px 16px; margin: 16px 0;
+    background: var(--primary-light); color: var(--text-2);
+    border-radius: 0 6px 6px 0;
+  }
+  .highlight { background: #FEF3C7; padding: 1px 3px; border-radius: 2px; }
+
+  .doc-annotations { display: flex; flex-direction: column; gap: 12px; }
+  .annotation {
+    background: #fff; border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 14px;
+  }
+  .annotation .loc { font-size: 12px; color: var(--primary); margin-bottom: 4px; cursor: pointer; }
+  .annotation .text { font-size: 13px; color: var(--text-2); }
+
+  .reading-progress {
+    position: fixed; top: 60px; left: 240px; right: 0; height: 3px;
+    background: var(--border); z-index: 30;
+  }
+  .reading-progress > div { height: 100%; width: 38%; background: var(--primary); }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>学生端</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html" class="active">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <div class="menu-group">其他</div>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">Docker 镜像分层机制 · 课件 PDF</div>
+      <div class="actions">
+        <button class="btn sm">⬇ 下载 PDF</button>
+        <button class="btn sm">⭐ 收藏</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+    <div class="reading-progress"><div></div></div>
+
+    <div class="content">
+      <div class="doc-toolbar">
+        <div class="flex-gap">
+          <span class="tag primary">PDF</span>
+          <span class="text-sm muted">阅读进度 38% · 预计还需 8 分钟</span>
+        </div>
+        <div class="search-box">
+          <input class="input" placeholder="文档内搜索..." value="">
+        </div>
+        <div class="flex-gap">
+          <button class="btn sm">A-</button>
+          <button class="btn sm">A+</button>
+          <button class="btn sm">📝</button>
+        </div>
+      </div>
+
+      <div class="doc-layout">
+        <aside class="doc-side">
+          <div class="doc-toc">
+            <h4>目录</h4>
+            <ul class="toc-list">
+              <li>1. 背景与目标</li>
+              <li>2. 什么是镜像分层</li>
+              <li class="sub">2.1 UnionFS 简介</li>
+              <li class="sub">2.2 层的组织</li>
+              <li class="active">3. Copy-on-Write 机制</li>
+              <li class="sub">3.1 读写流程</li>
+              <li class="sub">3.2 性能影响</li>
+              <li>4. 构建优化实践</li>
+              <li class="sub">4.1 层缓存策略</li>
+              <li class="sub">4.2 多阶段构建</li>
+              <li>5. 常见问题排查</li>
+              <li>6. 小结</li>
+            </ul>
+          </div>
+        </aside>
+
+        <article class="doc-reader">
+          <h1>Docker 镜像分层机制详解</h1>
+          <div class="doc-meta">王教授 · 2026-03-18 · 共 24 页 · 阅读量 3,254</div>
+
+          <h2 id="s2">2. 什么是镜像分层</h2>
+          <p>Docker 镜像由一系列只读层叠加而成，每一层记录文件系统的一次增量变化。这种设计让镜像能够被高效存储、<span class="highlight">共享和分发</span>，同时也为后续的容器运行提供了灵活的基础。</p>
+
+          <h3 id="s21">2.1 UnionFS 简介</h3>
+          <p>UnionFS 是一种分层的文件系统实现，允许将多个目录挂载到同一位置，并呈现为一个统一视图。Docker 默认使用 <code>overlay2</code> 作为存储驱动。</p>
+
+          <pre><code>$ docker info | grep "Storage Driver"
+ Storage Driver: overlay2</code></pre>
+
+          <h2 id="s3">3. Copy-on-Write 机制</h2>
+          <p>容器启动时，Docker 在只读的镜像层之上叠加一个可写层。当容器需要修改某个文件时，Docker 会先把该文件从只读层复制到可写层，再进行修改，这就是所谓的 <strong>Copy-on-Write（写时复制）</strong>。</p>
+
+          <blockquote>
+            💡 写时复制的价值在于：多个容器可以共享同一组只读层，每个容器只保留自己的差异部分，极大降低磁盘占用。
+          </blockquote>
+
+          <h3 id="s31">3.1 读写流程</h3>
+          <p>当进程请求读取一个文件时，Docker 从上至下查找各层，命中即返回；写入时如果目标文件位于只读层，则先复制到最上层可写层再修改。</p>
+
+          <pre><code># 查看镜像分层
+$ docker history nginx:latest
+
+IMAGE          CREATED         CREATED BY                     SIZE
+abc123         2 weeks ago     CMD ["nginx" "-g" "daemon..."]   0B
+def456         2 weeks ago     EXPOSE 80                        0B
+ghi789         2 weeks ago     COPY nginx.conf /etc/nginx/    1.2kB
+...</code></pre>
+
+          <h3 id="s32">3.2 性能影响</h3>
+          <p>首次写大文件会触发完整复制，可能带来可观的 IO 开销。对于频繁写入的数据，<span class="highlight">推荐使用数据卷 (Volume) 绕过 Copy-on-Write</span>。</p>
+
+          <h2 id="s4">4. 构建优化实践</h2>
+          <p>充分利用层缓存可以大幅加速镜像构建。核心原则是：把变化频率低的指令放在 Dockerfile 的前面。</p>
+
+          <pre><code># ❌ 不推荐：源码变化会让 apt 缓存失效
+FROM ubuntu
+COPY . /app
+RUN apt update && apt install -y python3
+
+# ✅ 推荐：稳定的依赖先于代码
+FROM ubuntu
+RUN apt update && apt install -y python3
+COPY . /app</code></pre>
+        </article>
+
+        <aside class="doc-side">
+          <h4 style="margin: 0 0 12px; font-size: 13px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em;">我的批注</h4>
+          <div class="doc-annotations">
+            <div class="annotation">
+              <div class="loc">P3 · 2.1 UnionFS</div>
+              <div class="text">overlay2 性能比 aufs 更好，企业环境首选</div>
+            </div>
+            <div class="annotation">
+              <div class="loc">P5 · 3. Copy-on-Write</div>
+              <div class="text">重点 ⭐ 关联视频第 12:30 处</div>
+            </div>
+            <div class="annotation">
+              <div class="loc">P7 · 4.1 层缓存</div>
+              <div class="text">.dockerignore 可以显著减少构建上下文</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

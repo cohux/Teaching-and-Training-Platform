@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>证书审核 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .review-layout {
+    display: grid; grid-template-columns: 340px 1fr;
+    gap: 16px; height: calc(100vh - 105px);
+  }
+  @media (max-width: 1100px) { .review-layout { grid-template-columns: 1fr; height: auto; } }
+
+  .review-list-panel {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .list-head { padding: 12px 14px; border-bottom: 1px solid var(--border); background: var(--bg); }
+  .list-tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 8px; }
+  .list-tabs button {
+    flex: 1; border: 0; background: transparent;
+    padding: 10px 8px; cursor: pointer; font-family: inherit; font-size: 12.5px;
+    color: var(--text-2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .list-tabs button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+  .list-tabs button .cnt {
+    background: var(--bg); padding: 1px 7px; border-radius: 10px;
+    font-size: 11px; color: var(--text-3); margin-left: 4px;
+  }
+  .list-tabs button.active .cnt { background: var(--primary-light); color: var(--primary); }
+
+  .review-items { flex: 1; overflow-y: auto; }
+  .review-item {
+    padding: 14px; border-bottom: 1px solid var(--border);
+    cursor: pointer; display: flex; gap: 12px;
+  }
+  .review-item:hover { background: var(--bg); }
+  .review-item.active { background: var(--primary-light); border-left: 3px solid var(--primary); padding-left: 11px; }
+  .review-item .mini-avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366F1, #A855F7);
+    color: #fff; font-size: 13px; font-weight: 500;
+    display: grid; place-items: center;
+    flex-shrink: 0;
+  }
+  .review-item h5 { margin: 0 0 2px; font-size: 13.5px; }
+  .review-item .type-line {
+    display: flex; gap: 6px; align-items: center;
+    font-size: 11.5px; color: var(--text-3); margin-bottom: 4px;
+  }
+  .review-item .desc { font-size: 12.5px; color: var(--text-2); line-height: 1.5; }
+  .review-item .time { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+
+  .type-pro { background: #EEF2FF; color: #4F46E5; }
+  .type-cont { background: #FEF3C7; color: #D97706; }
+
+  .review-detail {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .detail-head {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+
+  .detail-body {
+    flex: 1; overflow-y: auto;
+    padding: 20px; display: grid; grid-template-columns: 1fr 340px; gap: 20px;
+  }
+  @media (max-width: 900px) { .detail-body { grid-template-columns: 1fr; } }
+
+  .cert-image {
+    background: #F8FAFC; border: 1px solid var(--border);
+    border-radius: 8px; padding: 20px; text-align: center;
+    min-height: 440px; display: grid; place-items: center;
+    position: relative;
+  }
+  .cert-image .mock-cert {
+    background: linear-gradient(135deg, #F3F4F6, #E5E7EB);
+    border: 8px double #D97706; padding: 36px 56px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    position: relative; max-width: 100%;
+  }
+  .cert-image .mock-cert::before,
+  .cert-image .mock-cert::after {
+    content: ""; position: absolute;
+    width: 40px; height: 40px;
+    border: 3px solid #D97706;
+  }
+  .cert-image .mock-cert::before { top: 8px; left: 8px; border-right: 0; border-bottom: 0; }
+  .cert-image .mock-cert::after { bottom: 8px; right: 8px; border-left: 0; border-top: 0; }
+  .mock-cert .seal {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: #EF4444; color: #fff;
+    display: inline-grid; place-items: center;
+    font-size: 14px; font-weight: 700;
+    margin: 10px 0 6px;
+    transform: rotate(-12deg);
+    box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+  }
+  .mock-cert h2 { margin: 0 0 4px; color: #78350F; font-family: serif; font-size: 22px; letter-spacing: 2px; }
+  .mock-cert .en { font-size: 11px; color: #92400E; letter-spacing: 3px; margin-bottom: 16px; }
+  .mock-cert .award { font-size: 14px; color: #78350F; margin-bottom: 8px; }
+  .mock-cert .name-big { font-size: 26px; font-weight: 700; color: #78350F; margin: 10px 0; letter-spacing: 4px; }
+  .mock-cert .content-line { font-size: 13px; color: #78350F; margin-bottom: 4px; line-height: 1.9; }
+  .mock-cert .footer-line {
+    margin-top: 24px; padding-top: 10px; border-top: 1px solid #D97706;
+    font-size: 11px; color: #92400E;
+    display: flex; justify-content: space-between;
+  }
+
+  .zoom-controls {
+    position: absolute; top: 12px; right: 12px;
+    display: flex; gap: 6px;
+    background: rgba(255,255,255,0.9); border-radius: 6px; padding: 4px;
+  }
+  .zoom-controls button {
+    border: 0; background: transparent; padding: 6px 10px;
+    cursor: pointer; font-family: inherit; font-size: 12px;
+    border-radius: 4px;
+  }
+  .zoom-controls button:hover { background: var(--bg); }
+
+  .info-table {
+    font-size: 13px; line-height: 1.95;
+  }
+  .info-table .row {
+    display: flex; justify-content: space-between;
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+  }
+  .info-table .row:last-child { border-bottom: 0; }
+  .info-table .k { color: var(--text-3); }
+  .info-table .v { color: var(--text-1); font-weight: 500; text-align: right; }
+
+  .action-area {
+    background: var(--bg); border-radius: 8px;
+    padding: 16px; margin-top: 16px;
+  }
+  .action-area h4 { margin: 0 0 10px; font-size: 13px; }
+  .action-btns { display: flex; gap: 10px; margin-top: 12px; }
+
+  .verify-score {
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
+    margin-top: 12px;
+  }
+  .verify-check {
+    background: #fff; padding: 8px 10px; border-radius: 6px;
+    text-align: center; font-size: 12px;
+    border: 1px solid var(--border);
+  }
+  .verify-check.ok { color: var(--success); border-color: #A7F3D0; background: #F0FDF4; }
+  .verify-check.warn { color: var(--warning); border-color: #FCD34D; background: #FFFBEB; }
+  .verify-check .ico { font-size: 16px; margin-bottom: 4px; }
+
+  .history-item {
+    display: flex; gap: 10px; padding: 8px 0;
+    border-bottom: 1px solid var(--border); font-size: 12.5px;
+  }
+  .history-item:last-child { border-bottom: 0; }
+  .history-item .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    margin-top: 6px; flex-shrink: 0; background: var(--primary);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html" class="active">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">证书与获奖审核</div>
+      <div class="actions">
+        <button class="btn">📊 审核统计</button>
+        <button class="btn">⚙️ 审核规则</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content" style="padding-top: 16px;">
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card"><div class="label">待审核</div><div class="value" style="color: var(--warning);">14</div><div class="trend">超 3 天 2 份</div></div>
+        <div class="stat-card"><div class="label">本月已审核</div><div class="value">86</div><div class="trend">通过率 82%</div></div>
+        <div class="stat-card"><div class="label">已认证证书</div><div class="value">528</div></div>
+        <div class="stat-card"><div class="label">已拒绝</div><div class="value" style="color: var(--danger);">12</div></div>
+      </div>
+
+      <div class="review-layout">
+        <!-- 左侧：待审核列表 -->
+        <aside class="review-list-panel">
+          <div class="list-head">
+            <input class="input" placeholder="🔍 搜索学生、证书名..." style="font-size: 12px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px;">
+              <select class="select" style="font-size: 12px;">
+                <option>全部类别</option>
+                <option>职业证书</option>
+                <option>竞赛获奖</option>
+              </select>
+              <select class="select" style="font-size: 12px;">
+                <option>全部班级</option>
+                <option>2024 级 1 班</option>
+              </select>
+            </div>
+          </div>
+          <div class="list-tabs">
+            <button class="active">待审核<span class="cnt">14</span></button>
+            <button>已通过<span class="cnt">528</span></button>
+            <button>已拒绝<span class="cnt">12</span></button>
+          </div>
+
+          <div class="review-items">
+            <div class="review-item active">
+              <div class="mini-avatar">小明</div>
+              <div style="flex: 1; min-width: 0;">
+                <h5>陈小明 · 2024001</h5>
+                <div class="type-line">
+                  <span class="tag type-pro" style="font-size: 10px;">职业证书</span>
+                </div>
+                <div class="desc">OCA · Oracle Certified Associate</div>
+                <div class="time">⏱ 3 天前 · 2024 级 1 班</div>
+              </div>
+            </div>
+
+            <div class="review-item">
+              <div class="mini-avatar">小华</div>
+              <div style="flex: 1; min-width: 0;">
+                <h5>李小华 · 2024015</h5>
+                <div class="type-line">
+                  <span class="tag type-cont" style="font-size: 10px;">竞赛获奖</span>
+                  <span class="muted text-sm">省级 · 一等奖</span>
+                </div>
+                <div class="desc">蓝桥杯全国软件大赛</div>
+                <div class="time">⏱ 2 天前 · 2024 级 1 班</div>
+              </div>
+            </div>
+
+            <div class="review-item">
+              <div class="mini-avatar">小强</div>
+              <div style="flex: 1; min-width: 0;">
+                <h5>王小强 · 2024023</h5>
+                <div class="type-line">
+                  <span class="tag type-pro" style="font-size: 10px;">职业证书</span>
+                </div>
+                <div class="desc">CCNA 思科认证网络工程师</div>
+                <div class="time">⏱ 1 天前 · 2024 级 2 班</div>
+              </div>
+            </div>
+
+            <div class="review-item">
+              <div class="mini-avatar">小丽</div>
+              <div style="flex: 1; min-width: 0;">
+                <h5>赵小丽 · 2024007</h5>
+                <div class="type-line">
+                  <span class="tag type-cont" style="font-size: 10px;">竞赛获奖</span>
+                  <span class="muted text-sm">国家级 · 二等奖</span>
+                </div>
+                <div class="desc">全国大学生数学建模竞赛</div>
+                <div class="time">⏱ 6 小时前 · 2024 级 1 班</div>
+              </div>
+            </div>
+
+            <div class="review-item">
+              <div class="mini-avatar">小月</div>
+              <div style="flex: 1; min-width: 0;">
+                <h5>孙小月 · 2024042</h5>
+                <div class="type-line">
+                  <span class="tag type-pro" style="font-size: 10px;">职业证书</span>
+                </div>
+                <div class="desc">PMP 项目管理专业人士</div>
+                <div class="time">⏱ 3 小时前 · 2024 级 3 班</div>
+              </div>
+            </div>
+
+            <div class="review-item">
+              <div class="mini-avatar">小龙</div>
+              <div style="flex: 1; min-width: 0;">
+                <h5>刘小龙 · 2024034</h5>
+                <div class="type-line">
+                  <span class="tag type-cont" style="font-size: 10px;">竞赛获奖</span>
+                  <span class="muted text-sm">校级 · 一等奖</span>
+                </div>
+                <div class="desc">校园黑客马拉松</div>
+                <div class="time">⏱ 2 小时前 · 2024 级 2 班</div>
+              </div>
+            </div>
+
+            <div class="review-item">
+              <div class="mini-avatar">小凡</div>
+              <div style="flex: 1; min-width: 0;">
+                <h5>周小凡 · 2024019</h5>
+                <div class="type-line">
+                  <span class="tag type-pro" style="font-size: 10px;">职业证书</span>
+                </div>
+                <div class="desc">Huawei Certified ICT Associate</div>
+                <div class="time">⏱ 1 小时前 · 2024 级 1 班</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 右侧：审核详情 -->
+        <section class="review-detail">
+          <div class="detail-head">
+            <div>
+              <div style="font-weight: 600; font-size: 15px;">OCA · Oracle Certified Associate</div>
+              <div class="muted text-sm" style="margin-top: 2px;">陈小明（2024001）· 提交于 3 天前</div>
+            </div>
+            <div class="flex-gap">
+              <button class="btn sm">← 上一份</button>
+              <button class="btn sm">下一份 →</button>
+            </div>
+          </div>
+
+          <div class="detail-body">
+            <!-- 证书图片 -->
+            <div class="cert-image">
+              <div class="zoom-controls">
+                <button>−</button>
+                <button>100%</button>
+                <button>＋</button>
+                <button>🔄</button>
+                <button>🔍 大图</button>
+              </div>
+              <div class="mock-cert">
+                <h2>CERTIFICATE</h2>
+                <div class="en">OF ACHIEVEMENT</div>
+                <div class="award">Oracle Certified Associate</div>
+                <div class="content-line">This certifies that</div>
+                <div class="name-big">CHEN XIAO MING</div>
+                <div class="content-line">has successfully completed</div>
+                <div class="content-line"><strong>Oracle Database 19c SQL Fundamentals</strong></div>
+                <div class="seal">Oracle</div>
+                <div class="footer-line">
+                  <span>ID: 1Z0-071-2026-XXXX</span>
+                  <span>Issued: April 2026</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 信息 & 操作 -->
+            <aside>
+              <h4 style="font-size: 13px; color: var(--text-2); margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.05em;">证书信息</h4>
+              <div class="info-table">
+                <div class="row"><span class="k">学生</span><span class="v">陈小明（2024001）</span></div>
+                <div class="row"><span class="k">班级</span><span class="v">2024 级 1 班</span></div>
+                <div class="row"><span class="k">类别</span><span class="v">💼 职业证书</span></div>
+                <div class="row"><span class="k">证书名称</span><span class="v">OCA · Oracle Certified Associate</span></div>
+                <div class="row"><span class="k">颁发机构</span><span class="v">Oracle Corporation</span></div>
+                <div class="row"><span class="k">获取时间</span><span class="v">2026-04</span></div>
+                <div class="row"><span class="k">证书编号</span><span class="v">1Z0-071-2026-XXXX</span></div>
+                <div class="row"><span class="k">验证链接</span><span class="v"><a href="#" style="font-size: 12px;">certview.oracle.com/... ↗</a></span></div>
+                <div class="row"><span class="k">画像加分</span><span class="v" style="color: var(--success);">+2 实践能力</span></div>
+              </div>
+
+              <h4 style="font-size: 13px; color: var(--text-2); margin: 16px 0 8px; text-transform: uppercase; letter-spacing: 0.05em;">自动校验</h4>
+              <div class="verify-score">
+                <div class="verify-check ok">
+                  <div class="ico">✓</div>
+                  <div>图片清晰</div>
+                </div>
+                <div class="verify-check ok">
+                  <div class="ico">✓</div>
+                  <div>姓名匹配</div>
+                </div>
+                <div class="verify-check warn">
+                  <div class="ico">?</div>
+                  <div>需人工核验</div>
+                </div>
+              </div>
+              <div style="margin-top: 8px; font-size: 12px; color: var(--text-3);">
+                💡 已通过 AI OCR 识别，建议打开验证链接进一步核对。
+              </div>
+
+              <div class="action-area">
+                <h4>审核操作</h4>
+                <div class="form-item" style="margin-bottom: 0;">
+                  <label>审核意见（拒绝时必填）</label>
+                  <textarea class="textarea" style="min-height: 80px;" placeholder="如因证书模糊、信息不符等原因拒绝，请在此说明..."></textarea>
+                </div>
+                <div class="action-btns">
+                  <button class="btn" style="flex: 1; color: var(--danger); border-color: #FECACA;">✗ 拒绝</button>
+                  <button class="btn primary" style="flex: 2; background: var(--success); border-color: var(--success);">✓ 通过审核</button>
+                </div>
+              </div>
+
+              <h4 style="font-size: 13px; color: var(--text-2); margin: 16px 0 4px; text-transform: uppercase; letter-spacing: 0.05em;">该学生历史记录</h4>
+              <div>
+                <div class="history-item">
+                  <div class="dot" style="background: var(--success);"></div>
+                  <div style="flex: 1;">
+                    <div><strong>AWS Cloud Practitioner</strong> 已通过</div>
+                    <div class="muted">2025-11 提交 · 王老师审核</div>
+                  </div>
+                </div>
+                <div class="history-item">
+                  <div class="dot" style="background: var(--success);"></div>
+                  <div style="flex: 1;">
+                    <div><strong>Docker Certified Associate</strong> 已通过</div>
+                    <div class="muted">2025-09 提交 · 王老师审核</div>
+                  </div>
+                </div>
+                <div class="history-item">
+                  <div class="dot" style="background: var(--danger);"></div>
+                  <div style="flex: 1;">
+                    <div><strong>网络工程师初级证书</strong> 已拒绝</div>
+                    <div class="muted">2026-03 · 证书扫描件不清晰</div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

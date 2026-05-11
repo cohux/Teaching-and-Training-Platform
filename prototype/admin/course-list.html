@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>课程管理 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .filter-bar {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    display: flex; gap: 10px; align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .filter-bar .search {
+    flex: 1; min-width: 260px; max-width: 360px;
+    position: relative;
+  }
+  .filter-bar .search input { padding-left: 32px; }
+  .filter-bar .search::before {
+    content: "🔍"; position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%); font-size: 12px; opacity: 0.5;
+  }
+
+  .thumb {
+    width: 60px; height: 40px; border-radius: 6px;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    display: grid; place-items: center; color: #fff; font-size: 18px;
+  }
+  .thumb.green { background: linear-gradient(135deg, #10B981, #059669); }
+  .thumb.orange { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .thumb.blue { background: linear-gradient(135deg, #3B82F6, #06B6D4); }
+
+  .course-row-title { font-weight: 500; font-size: 13.5px; color: var(--text-1); }
+  .course-row-sub { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+
+  .action-menu {
+    display: flex; gap: 6px;
+  }
+  .action-menu button { padding: 4px 8px; font-size: 12px; }
+
+  .pagination {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 16px;
+  }
+  .pager-btns { display: flex; gap: 4px; }
+  .pager-btns button {
+    min-width: 32px; height: 32px; border: 1px solid var(--border);
+    background: #fff; border-radius: 6px; cursor: pointer;
+    font-family: inherit; font-size: 13px;
+  }
+  .pager-btns button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pager-btns button:hover:not(.active) { border-color: var(--primary); color: var(--primary); }
+
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+    display: none; /* 切换为 flex 显示 */
+    align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px;
+    width: 520px; max-width: 90vw; padding: 28px 32px;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal h3 { margin: 0 0 20px; }
+  .modal .modal-footer {
+    display: flex; gap: 10px; justify-content: end;
+    margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html" class="active">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">课程管理</div>
+      <div class="actions">
+        <button class="btn">📥 导入课程</button>
+        <button class="btn primary" onclick="document.getElementById('createModal').classList.add('show')">+ 新建课程</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card"><div class="label">课程总数</div><div class="value">126</div></div>
+        <div class="stat-card"><div class="label">已发布</div><div class="value" style="color: var(--success);">92</div></div>
+        <div class="stat-card"><div class="label">草稿中</div><div class="value" style="color: var(--warning);">24</div></div>
+        <div class="stat-card"><div class="label">已归档</div><div class="value muted">10</div></div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="search">
+          <input class="input" placeholder="搜索课程名称、编号或教师...">
+        </div>
+        <select class="select" style="width: 130px;">
+          <option>全部状态</option>
+          <option>已发布</option>
+          <option>草稿</option>
+          <option>已归档</option>
+        </select>
+        <select class="select" style="width: 150px;">
+          <option>全部分类</option>
+          <option>云计算</option>
+          <option>编程开发</option>
+          <option>数据分析</option>
+          <option>网络安全</option>
+        </select>
+        <select class="select" style="width: 130px;">
+          <option>全部教师</option>
+          <option>王教授</option>
+          <option>李老师</option>
+        </select>
+        <button class="btn">重置</button>
+      </div>
+
+      <div class="card" style="padding: 0;">
+        <table class="table">
+          <thead>
+            <tr>
+              <th style="width: 40px;"><input type="checkbox"></th>
+              <th>课程信息</th>
+              <th>分类</th>
+              <th>授课教师</th>
+              <th>资源</th>
+              <th>学员</th>
+              <th>状态</th>
+              <th>最近更新</th>
+              <th style="width: 200px;">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="flex-gap">
+                  <div class="thumb">🐳</div>
+                  <div>
+                    <div class="course-row-title">云原生与容器技术</div>
+                    <div class="course-row-sub">CS-2024-001 · 32 课时</div>
+                  </div>
+                </div>
+              </td>
+              <td>云计算</td>
+              <td>王教授</td>
+              <td><span class="tag">32 视频</span> <span class="tag">18 文档</span></td>
+              <td>526</td>
+              <td><span class="tag success">已发布</span></td>
+              <td>2 小时前</td>
+              <td class="action-menu">
+                <button class="btn sm" onclick="location.href='./course-design.html'">编辑</button>
+                <button class="btn sm">归档</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="flex-gap">
+                  <div class="thumb green">🐍</div>
+                  <div>
+                    <div class="course-row-title">Python 数据分析实战</div>
+                    <div class="course-row-sub">CS-2024-012 · 28 课时</div>
+                  </div>
+                </div>
+              </td>
+              <td>数据分析</td>
+              <td>李老师</td>
+              <td><span class="tag">28 视频</span> <span class="tag">24 文档</span></td>
+              <td>412</td>
+              <td><span class="tag success">已发布</span></td>
+              <td>昨天</td>
+              <td class="action-menu">
+                <button class="btn sm" onclick="location.href='./course-design.html'">编辑</button>
+                <button class="btn sm">归档</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="flex-gap">
+                  <div class="thumb orange">🔐</div>
+                  <div>
+                    <div class="course-row-title">网络安全基础</div>
+                    <div class="course-row-sub">CS-2024-018 · 24 课时</div>
+                  </div>
+                </div>
+              </td>
+              <td>网络安全</td>
+              <td>张教授</td>
+              <td><span class="tag">24 视频</span> <span class="tag">15 文档</span></td>
+              <td>285</td>
+              <td><span class="tag success">已发布</span></td>
+              <td>3 天前</td>
+              <td class="action-menu">
+                <button class="btn sm">编辑</button>
+                <button class="btn sm">归档</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="flex-gap">
+                  <div class="thumb blue">⚛️</div>
+                  <div>
+                    <div class="course-row-title">React 前端工程实践</div>
+                    <div class="course-row-sub">CS-2024-035 · 40 课时</div>
+                  </div>
+                </div>
+              </td>
+              <td>编程开发</td>
+              <td>周老师</td>
+              <td><span class="tag">35 视频</span> <span class="tag">12 文档</span></td>
+              <td>0</td>
+              <td><span class="tag warning">草稿</span></td>
+              <td>1 小时前</td>
+              <td class="action-menu">
+                <button class="btn sm">编辑</button>
+                <button class="btn sm primary">发布</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="flex-gap">
+                  <div class="thumb">☕</div>
+                  <div>
+                    <div class="course-row-title">Java 微服务架构</div>
+                    <div class="course-row-sub">CS-2024-028 · 48 课时</div>
+                  </div>
+                </div>
+              </td>
+              <td>编程开发</td>
+              <td>陈教授</td>
+              <td><span class="tag">48 视频</span> <span class="tag">32 文档</span></td>
+              <td>635</td>
+              <td><span class="tag success">已发布</span></td>
+              <td>1 周前</td>
+              <td class="action-menu">
+                <button class="btn sm">编辑</button>
+                <button class="btn sm">归档</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="flex-gap">
+                  <div class="thumb green">🗄️</div>
+                  <div>
+                    <div class="course-row-title">MySQL 数据库优化</div>
+                    <div class="course-row-sub">CS-2023-089 · 20 课时</div>
+                  </div>
+                </div>
+              </td>
+              <td>数据库</td>
+              <td>刘老师</td>
+              <td><span class="tag">20 视频</span> <span class="tag">10 文档</span></td>
+              <td>138</td>
+              <td><span class="tag">已归档</span></td>
+              <td>3 个月前</td>
+              <td class="action-menu">
+                <button class="btn sm">恢复</button>
+                <button class="btn sm" style="color: var(--danger);">删除</button>
+              </td>
+            </tr>
+            <tr>
+              <td><input type="checkbox"></td>
+              <td>
+                <div class="flex-gap">
+                  <div class="thumb orange">🤖</div>
+                  <div>
+                    <div class="course-row-title">机器学习入门</div>
+                    <div class="course-row-sub">CS-2024-042 · 36 课时</div>
+                  </div>
+                </div>
+              </td>
+              <td>数据分析</td>
+              <td>吴教授</td>
+              <td><span class="tag">36 视频</span> <span class="tag">22 文档</span></td>
+              <td>0</td>
+              <td><span class="tag warning">草稿</span></td>
+              <td>2 天前</td>
+              <td class="action-menu">
+                <button class="btn sm">编辑</button>
+                <button class="btn sm primary">发布</button>
+                <button class="btn sm ghost">⋯</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <div class="muted text-sm">共 126 条 · 已选 0 条</div>
+        <div class="pager-btns">
+          <button>‹</button>
+          <button class="active">1</button>
+          <button>2</button>
+          <button>3</button>
+          <button>...</button>
+          <button>18</button>
+          <button>›</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新建课程弹窗 -->
+<div class="modal-mask" id="createModal">
+  <div class="modal">
+    <h3>新建课程</h3>
+    <div class="form-item">
+      <label>课程名称 *</label>
+      <input class="input" placeholder="不超过 100 个字符">
+    </div>
+    <div class="form-item">
+      <label>课程分类 *</label>
+      <select class="select">
+        <option>云计算</option>
+        <option>编程开发</option>
+        <option>数据分析</option>
+        <option>网络安全</option>
+        <option>数据库</option>
+      </select>
+    </div>
+    <div class="form-item">
+      <label>授课教师 *</label>
+      <select class="select">
+        <option>王教授</option>
+        <option>李老师</option>
+        <option>张教授</option>
+      </select>
+    </div>
+    <div class="form-item">
+      <label>课程描述</label>
+      <textarea class="textarea" placeholder="简要介绍课程内容、学习目标和面向对象"></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="document.getElementById('createModal').classList.remove('show')">取消</button>
+      <button class="btn primary" onclick="location.href='./course-design.html'">创建并进入课程设计</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

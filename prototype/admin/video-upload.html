@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>视频上传 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .upload-hero {
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    color: #fff; padding: 24px 28px; border-radius: var(--radius-lg);
+    margin-bottom: 20px;
+  }
+  .upload-hero h1 { margin: 0 0 6px; font-size: 20px; }
+  .upload-hero p { margin: 0; opacity: 0.9; font-size: 13.5px; }
+
+  .layout { display: grid; grid-template-columns: 1fr 360px; gap: 20px; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+  .drop-zone {
+    border: 2.5px dashed var(--border-strong); border-radius: 16px;
+    padding: 50px 30px; text-align: center;
+    background: linear-gradient(135deg, #F8FAFC, #EEF2FF);
+    cursor: pointer; transition: all 0.2s;
+  }
+  .drop-zone:hover { border-color: var(--primary); background: var(--primary-light); }
+  .drop-zone .big-ico { font-size: 56px; margin-bottom: 10px; }
+  .drop-zone h3 { margin: 0 0 6px; font-size: 16px; }
+  .drop-zone .sub { color: var(--text-3); font-size: 13px; margin-bottom: 14px; }
+  .drop-zone .accepted {
+    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .drop-zone .accepted span {
+    background: #fff; padding: 3px 10px; border-radius: 12px;
+    font-size: 11.5px; color: var(--text-2); border: 1px solid var(--border);
+  }
+
+  .video-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; margin-bottom: 14px;
+  }
+  .video-head {
+    padding: 12px 16px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--bg);
+  }
+  .video-head h4 { margin: 0; font-size: 14px; display: flex; align-items: center; gap: 8px; }
+
+  .video-row {
+    padding: 16px; display: grid; grid-template-columns: 160px 1fr auto;
+    gap: 16px; align-items: center;
+  }
+  .video-thumb {
+    width: 160px; height: 90px; border-radius: 6px;
+    background: linear-gradient(135deg, #0F172A, #334155);
+    display: grid; place-items: center; color: #fff; font-size: 32px;
+    position: relative; overflow: hidden;
+  }
+  .video-thumb.done::after {
+    content: "✓"; position: absolute;
+    top: 6px; right: 6px; width: 20px; height: 20px;
+    border-radius: 50%; background: #10B981; color: #fff;
+    display: grid; place-items: center; font-size: 11px; font-weight: 600;
+  }
+
+  .video-info h5 { margin: 0 0 4px; font-size: 14px; }
+  .video-info .meta { font-size: 12px; color: var(--text-3); margin-bottom: 10px; }
+
+  .upload-progress {
+    height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden;
+    margin-bottom: 6px;
+  }
+  .upload-progress > div {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #4F46E5, #7C3AED);
+    position: relative; overflow: hidden;
+  }
+  .upload-progress > div::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 1.5s infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(200%); }
+  }
+
+  .upload-progress.done > div { background: var(--success); }
+  .upload-progress.error > div { background: var(--danger); }
+
+  .stage-steps {
+    display: flex; gap: 14px; font-size: 11.5px; margin-top: 4px;
+  }
+  .stage-steps .step {
+    display: flex; align-items: center; gap: 4px; color: var(--text-3);
+  }
+  .stage-steps .step.done { color: var(--success); }
+  .stage-steps .step.active { color: var(--primary); font-weight: 500; }
+  .stage-steps .step.pending { color: var(--text-3); }
+  .stage-steps .step .dot {
+    width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  }
+
+  .upload-actions { display: flex; flex-direction: column; gap: 6px; }
+
+  .side-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px 18px; margin-bottom: 14px;
+  }
+  .side-card h3 { margin: 0 0 12px; font-size: 14px; }
+
+  .storage-usage {
+    padding: 14px; background: var(--bg); border-radius: 8px;
+    text-align: center;
+  }
+  .storage-usage .ring {
+    width: 80px; height: 80px; margin: 0 auto 8px; position: relative;
+  }
+  .storage-usage .big { font-size: 22px; font-weight: 700; color: var(--primary); }
+  .storage-usage .lbl { font-size: 12px; color: var(--text-3); }
+
+  .video-list-item {
+    display: flex; gap: 10px; padding: 10px 0;
+    border-bottom: 1px solid var(--border); font-size: 12.5px;
+    cursor: pointer;
+  }
+  .video-list-item:last-child { border-bottom: 0; }
+  .video-list-item .mini-thumb {
+    width: 50px; height: 28px; border-radius: 3px;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    flex-shrink: 0;
+    display: grid; place-items: center; font-size: 14px; color: #fff;
+  }
+  .video-list-item .info .t { color: var(--text-1); margin-bottom: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+  .video-list-item .info .m { color: var(--text-3); font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html" class="active">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+    </ul>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./course-design.html" style="color: var(--text-3);">课程设计</a>
+        <span style="color: var(--text-3);"> / </span>
+        上传视频
+      </div>
+      <div class="actions">
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="upload-hero">
+        <h1>🎬 视频上传与转码</h1>
+        <p>支持批量上传，自动转码为多码率流，生成字幕与封面</p>
+      </div>
+
+      <div class="layout">
+        <div>
+          <!-- 拖拽区 -->
+          <div class="drop-zone">
+            <div class="big-ico">📤</div>
+            <h3>点击或拖拽视频文件到此处</h3>
+            <div class="sub">支持批量上传，单文件最大 5 GB</div>
+            <button class="btn primary">选择文件</button>
+            <div class="accepted">
+              <span>📹 MP4</span>
+              <span>📹 MOV</span>
+              <span>📹 MKV</span>
+              <span>📹 AVI</span>
+              <span>📹 WebM</span>
+            </div>
+          </div>
+
+          <!-- 上传中 -->
+          <h3 style="margin: 24px 0 12px; font-size: 15px;">⚡ 上传进度（3 个任务）</h3>
+
+          <div class="video-card">
+            <div class="video-head">
+              <h4>
+                <span style="color: var(--primary);">⚡</span>
+                Docker 镜像分层机制.mp4
+                <span class="tag primary" style="font-size: 11px;">上传中</span>
+              </h4>
+              <button class="btn sm">⏸ 暂停</button>
+            </div>
+            <div class="video-row">
+              <div class="video-thumb">🎬</div>
+              <div class="video-info">
+                <h5>Docker 镜像分层机制</h5>
+                <div class="meta">452 MB · 1920×1080 · 19:23 · H.264</div>
+                <div class="upload-progress"><div style="width: 68%;"></div></div>
+                <div style="font-size: 12px; color: var(--text-2);">
+                  已上传 <strong>307 MB / 452 MB</strong> · 速度 12.4 MB/s · 预计还需 12 秒
+                </div>
+                <div class="stage-steps">
+                  <div class="step active"><span class="dot"></span>上传中</div>
+                  <div class="step pending"><span class="dot"></span>转码</div>
+                  <div class="step pending"><span class="dot"></span>生成封面</div>
+                  <div class="step pending"><span class="dot"></span>字幕识别</div>
+                  <div class="step pending"><span class="dot"></span>完成</div>
+                </div>
+              </div>
+              <div class="upload-actions">
+                <button class="btn sm">编辑信息</button>
+                <button class="btn sm" style="color: var(--danger);">取消</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-card">
+            <div class="video-head">
+              <h4>
+                <span style="color: var(--warning);">⚙</span>
+                Dockerfile 编写.mp4
+                <span class="tag warning" style="font-size: 11px;">转码中</span>
+              </h4>
+              <span class="muted text-sm">42% · 预计还需 4 分钟</span>
+            </div>
+            <div class="video-row">
+              <div class="video-thumb">🎬</div>
+              <div class="video-info">
+                <h5>Dockerfile 编写</h5>
+                <div class="meta">680 MB · 1920×1080 · 22:15 · H.264</div>
+                <div class="upload-progress"><div style="width: 42%; background: linear-gradient(90deg, #F59E0B, #EF4444);"></div></div>
+                <div style="font-size: 12px; color: var(--text-2);">
+                  正在转码 <strong>720p</strong> · FPS 72 · 当前 9:18
+                </div>
+                <div class="stage-steps">
+                  <div class="step done"><span class="dot"></span>上传完成</div>
+                  <div class="step active"><span class="dot"></span>转码 720p</div>
+                  <div class="step pending"><span class="dot"></span>转码 1080p</div>
+                  <div class="step pending"><span class="dot"></span>生成封面</div>
+                  <div class="step pending"><span class="dot"></span>字幕识别</div>
+                </div>
+              </div>
+              <div class="upload-actions">
+                <button class="btn sm">查看日志</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="video-card">
+            <div class="video-head">
+              <h4>
+                <span style="color: var(--success);">✓</span>
+                容器网络概览.mp4
+                <span class="tag success" style="font-size: 11px;">已完成</span>
+              </h4>
+              <button class="btn sm">✎ 编辑</button>
+            </div>
+            <div class="video-row">
+              <div class="video-thumb done">🎬</div>
+              <div class="video-info">
+                <h5>容器网络概览</h5>
+                <div class="meta">320 MB · 1920×1080 · 15:42 · 4 个分辨率已生成</div>
+                <div class="upload-progress done"><div style="width: 100%;"></div></div>
+                <div style="font-size: 12px; color: var(--text-2);">
+                  已生成：<strong>480p / 720p / 1080p / 原画</strong> · 字幕 12KB · 封面已生成
+                </div>
+                <div class="stage-steps">
+                  <div class="step done"><span class="dot"></span>上传完成</div>
+                  <div class="step done"><span class="dot"></span>转码完成</div>
+                  <div class="step done"><span class="dot"></span>封面已生成</div>
+                  <div class="step done"><span class="dot"></span>字幕已识别</div>
+                  <div class="step done"><span class="dot"></span>可以使用</div>
+                </div>
+              </div>
+              <div class="upload-actions">
+                <button class="btn sm primary">+ 加入课时</button>
+                <button class="btn sm">▶ 预览</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧 -->
+        <aside>
+          <div class="side-card">
+            <h3>💾 存储使用情况</h3>
+            <div class="storage-usage">
+              <svg viewBox="0 0 100 100" class="ring">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#E2E8F0" stroke-width="8"/>
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#4F46E5" stroke-width="8"
+                        stroke-dasharray="251" stroke-dashoffset="89" stroke-linecap="round"
+                        transform="rotate(-90 50 50)"/>
+              </svg>
+              <div style="margin-top: -52px;" class="big">64%</div>
+              <div class="lbl" style="margin-top: 32px;">已用 840 GB / 1.3 TB</div>
+            </div>
+            <div style="font-size: 12px; color: var(--text-2); line-height: 1.9; margin-top: 12px;">
+              <div class="flex-between"><span>📦 视频</span><span>680 GB</span></div>
+              <div class="flex-between"><span>🖼 封面</span><span>12 GB</span></div>
+              <div class="flex-between"><span>📝 字幕</span><span>1.2 GB</span></div>
+              <div class="flex-between"><span>💾 源文件</span><span>147 GB</span></div>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <h3>⚙️ 上传设置</h3>
+            <div class="form-item">
+              <label>默认分辨率</label>
+              <select class="select" style="font-size: 12.5px;">
+                <option>全部 (480p/720p/1080p)</option>
+                <option>仅 720p + 1080p</option>
+                <option>仅 1080p</option>
+              </select>
+            </div>
+            <div class="form-item">
+              <label>字幕识别</label>
+              <select class="select" style="font-size: 12.5px;">
+                <option>中文（自动）</option>
+                <option>中英双语</option>
+                <option>不生成</option>
+              </select>
+            </div>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px;">
+              <input type="checkbox" checked> 上传后自动压缩源文件
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; margin-top: 6px;">
+              <input type="checkbox" checked> 完成后通过邮件通知
+            </label>
+          </div>
+
+          <div class="side-card">
+            <h3>📂 最近上传</h3>
+            <div class="video-list-item">
+              <div class="mini-thumb">🎬</div>
+              <div class="info">
+                <div class="t">什么是容器</div>
+                <div class="m">12:30 · 2 小时前</div>
+              </div>
+            </div>
+            <div class="video-list-item">
+              <div class="mini-thumb">🎬</div>
+              <div class="info">
+                <div class="t">容器 vs 虚拟机</div>
+                <div class="m">15:10 · 昨天</div>
+              </div>
+            </div>
+            <div class="video-list-item">
+              <div class="mini-thumb">🎬</div>
+              <div class="info">
+                <div class="t">Docker 架构概览</div>
+                <div class="m">18:05 · 2 天前</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

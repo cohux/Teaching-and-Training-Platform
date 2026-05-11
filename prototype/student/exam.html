@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>在线考试 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body { background: #F1F5F9; }
+  .exam-header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 12px 28px;
+    display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 10;
+    box-shadow: var(--shadow-sm);
+  }
+  .exam-header .title h2 { margin: 0; font-size: 16px; }
+  .exam-header .title .sub { font-size: 12px; color: var(--text-3); }
+  .exam-header .meta { display: flex; gap: 24px; align-items: center; }
+  .countdown {
+    background: var(--danger);
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 15px; font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .countdown.ok { background: var(--success); }
+  .save-hint { color: var(--text-3); font-size: 12px; display: flex; align-items: center; gap: 6px; }
+  .save-hint::before { content: "●"; color: var(--success); font-size: 10px; }
+
+  .exam-layout {
+    display: grid; grid-template-columns: 1fr 280px; gap: 20px;
+    max-width: 1200px; margin: 0 auto; padding: 24px 28px;
+  }
+  @media (max-width: 960px) { .exam-layout { grid-template-columns: 1fr; } }
+
+  .question-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    margin-bottom: 16px;
+  }
+  .q-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+    padding-bottom: 14px; border-bottom: 1px solid var(--border);
+  }
+  .q-num { font-size: 14px; color: var(--primary); font-weight: 600; }
+  .q-type { display: flex; gap: 8px; align-items: center; }
+  .q-stem { font-size: 15px; line-height: 1.8; margin-bottom: 20px; }
+  .q-stem code { background: var(--bg); padding: 2px 6px; border-radius: 3px; font-size: 13px; color: #DB2777; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    display: flex; gap: 12px; align-items: start;
+    transition: all 0.15s;
+  }
+  .option:hover { border-color: var(--primary); background: #FAFAFF; }
+  .option.selected { border-color: var(--primary); background: var(--primary-light); }
+  .option .letter {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 600;
+    flex-shrink: 0;
+    background: #fff;
+  }
+  .option.selected .letter { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .option .text { font-size: 14px; line-height: 1.6; flex: 1; }
+
+  .fill-blank {
+    font-size: 15px; line-height: 2;
+  }
+  .fill-blank input {
+    border: 0;
+    border-bottom: 2px solid var(--primary);
+    background: var(--primary-light);
+    padding: 2px 10px;
+    font-size: 14px;
+    min-width: 120px;
+    border-radius: 4px 4px 0 0;
+    font-family: inherit;
+  }
+  .fill-blank input:focus { outline: none; background: #fff; }
+
+  .code-editor {
+    background: #0F172A;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .code-editor .tab-bar {
+    background: #1E293B;
+    padding: 8px 14px;
+    color: #94A3B8;
+    font-size: 12px;
+    display: flex; gap: 12px;
+  }
+  .code-editor .tab-bar .filename { color: #E2E8F0; }
+  .code-editor pre {
+    margin: 0;
+    padding: 16px 20px;
+    color: #E2E8F0;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    overflow-x: auto;
+    min-height: 220px;
+  }
+  .code-editor pre textarea {
+    width: 100%;
+    min-height: 200px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    resize: vertical;
+  }
+  .code-editor pre textarea:focus { outline: none; }
+  .editor-actions {
+    background: #1E293B;
+    padding: 8px 14px;
+    border-top: 1px solid #334155;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .editor-actions .run-btn {
+    background: var(--success); color: #fff; border: 0;
+    padding: 6px 14px; border-radius: 6px; font-size: 12px; cursor: pointer;
+    font-family: inherit;
+  }
+
+  .exam-side {
+    position: sticky; top: 72px;
+    align-self: start;
+  }
+  .q-nav-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    margin-top: 14px;
+  }
+  .q-num-btn {
+    aspect-ratio: 1;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    background: #fff;
+    font-family: inherit;
+    position: relative;
+  }
+  .q-num-btn:hover { border-color: var(--primary); }
+  .q-num-btn.answered { background: var(--primary-light); border-color: var(--primary); color: var(--primary); font-weight: 500; }
+  .q-num-btn.current { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+  .q-num-btn.marked::after {
+    content: ""; position: absolute; top: 3px; right: 3px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--warning);
+  }
+  .legend {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    font-size: 11.5px; color: var(--text-2);
+    margin-top: 12px;
+  }
+  .legend .item { display: flex; align-items: center; gap: 4px; }
+  .legend .dot { width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); }
+  .legend .dot.a { background: var(--primary-light); border-color: var(--primary); }
+  .legend .dot.c { background: var(--primary); }
+  .legend .dot.m { background: #fff; position: relative; }
+  .legend .dot.m::after { content: ""; position: absolute; top: 1px; right: 1px; width: 4px; height: 4px; border-radius: 50%; background: var(--warning); }
+
+  .q-footer-nav { display: flex; justify-content: space-between; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="exam-header">
+  <div class="title">
+    <h2>Python 数据分析 · 期中考试</h2>
+    <div class="sub">共 20 题 · 总分 100 · 考试时长 90 分钟</div>
+  </div>
+  <div class="meta">
+    <div class="save-hint">答题进度已自动保存 · 14:28:35</div>
+    <a href="./my-exams.html" class="btn sm" style="text-decoration: none;">📊 考试记录</a>
+    <div class="countdown">⏱ 01:23:42</div>
+    <button class="btn primary" onclick="location.href='./score-report.html'">提交试卷</button>
+  </div>
+</div>
+
+<div class="exam-layout">
+  <div>
+    <!-- 第 3 题：选择题 -->
+    <div class="question-card">
+      <div class="q-meta">
+        <div class="q-num">第 3 题 / 共 20 题</div>
+        <div class="q-type">
+          <span class="tag primary">单选题</span>
+          <span class="muted text-sm">4 分</span>
+          <button class="btn sm ghost">🏷 标记</button>
+        </div>
+      </div>
+      <div class="q-stem">
+        以下哪个 pandas 方法用于<strong>按条件筛选</strong> DataFrame 的行？
+      </div>
+      <div class="options">
+        <div class="option">
+          <div class="letter">A</div>
+          <div class="text"><code>df.filter()</code></div>
+        </div>
+        <div class="option selected">
+          <div class="letter">B</div>
+          <div class="text"><code>df.loc[df['col'] > 10]</code></div>
+        </div>
+        <div class="option">
+          <div class="letter">C</div>
+          <div class="text"><code>df.select()</code></div>
+        </div>
+        <div class="option">
+          <div class="letter">D</div>
+          <div class="text"><code>df.where()</code></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 第 4 题：填空题 -->
+    <div class="question-card">
+      <div class="q-meta">
+        <div class="q-num">第 4 题 / 共 20 题</div>
+        <div class="q-type">
+          <span class="tag info">填空题</span>
+          <span class="muted text-sm">3 分</span>
+        </div>
+      </div>
+      <div class="q-stem fill-blank">
+        使用 pandas 读取 CSV 文件时，若文件第一行不是列名，应设置参数
+        <input value="header" /> = <input value="None" />，
+        并通过 <input placeholder="___" value="names" /> 参数手动指定列名。
+      </div>
+    </div>
+
+    <!-- 第 5 题：编程题 -->
+    <div class="question-card">
+      <div class="q-meta">
+        <div class="q-num">第 5 题 / 共 20 题</div>
+        <div class="q-type">
+          <span class="tag warning">编程题</span>
+          <span class="muted text-sm">15 分</span>
+        </div>
+      </div>
+      <div class="q-stem">
+        给定一个 DataFrame <code>df</code>（包含 <code>name</code>、<code>score</code> 两列），
+        请编写函数 <code>top_n(df, n)</code> 返回分数最高的 n 条记录，按分数降序排列。
+      </div>
+
+      <div class="code-editor">
+        <div class="tab-bar">
+          <span class="filename">solution.py</span>
+          <span style="margin-left:auto;">Python 3.11</span>
+        </div>
+        <pre><textarea>def top_n(df, n):
+    """
+    返回分数最高的 n 条记录
+    """
+    return df.sort_values('score', ascending=False).head(n)
+</textarea></pre>
+        <div class="editor-actions">
+          <div style="color: #94A3B8; font-size: 12px;">
+            <span>Ln 5, Col 42</span>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="run-btn">▶ 运行测试</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: 12px; padding: 12px; background: var(--bg); border-radius: 8px; font-size: 13px;">
+        <div style="font-weight: 500; margin-bottom: 6px;">🧪 测试结果</div>
+        <div style="color: var(--success);">✓ 测试用例 1: 通过</div>
+        <div style="color: var(--success);">✓ 测试用例 2: 通过</div>
+        <div style="color: var(--text-3);">⏸ 测试用例 3: 未运行</div>
+      </div>
+    </div>
+
+    <!-- 第 6 题：简答题 -->
+    <div class="question-card">
+      <div class="q-meta">
+        <div class="q-num">第 6 题 / 共 20 题</div>
+        <div class="q-type">
+          <span class="tag success">简答题</span>
+          <span class="muted text-sm">10 分</span>
+        </div>
+      </div>
+      <div class="q-stem">
+        简述 pandas 中 <code>merge</code> 与 <code>concat</code> 的区别与适用场景。
+      </div>
+      <textarea class="textarea" placeholder="请输入你的答案..." style="min-height: 140px;">merge 用于根据某一列或多列作为键进行表合并，类似 SQL 的 JOIN 操作，适合关系型数据拼接；concat 用于沿指定轴拼接多个 DataFrame，不需要共享键，适合同构数据堆叠…</textarea>
+      <div class="muted text-sm" style="text-align: right; margin-top: 6px;">已输入 68 / 2000 字</div>
+    </div>
+
+    <div class="q-footer-nav">
+      <button class="btn">← 上一题</button>
+      <button class="btn primary">下一题 →</button>
+    </div>
+  </div>
+
+  <aside class="exam-side">
+    <div class="card">
+      <h3>答题卡</h3>
+      <div class="muted text-sm">已答 14 / 20 题</div>
+      <div class="q-nav-grid">
+        <button class="q-num-btn answered">1</button>
+        <button class="q-num-btn answered">2</button>
+        <button class="q-num-btn current">3</button>
+        <button class="q-num-btn answered">4</button>
+        <button class="q-num-btn answered">5</button>
+        <button class="q-num-btn answered">6</button>
+        <button class="q-num-btn answered">7</button>
+        <button class="q-num-btn answered marked">8</button>
+        <button class="q-num-btn answered">9</button>
+        <button class="q-num-btn">10</button>
+        <button class="q-num-btn answered">11</button>
+        <button class="q-num-btn">12</button>
+        <button class="q-num-btn answered marked">13</button>
+        <button class="q-num-btn">14</button>
+        <button class="q-num-btn answered">15</button>
+        <button class="q-num-btn answered">16</button>
+        <button class="q-num-btn">17</button>
+        <button class="q-num-btn answered">18</button>
+        <button class="q-num-btn">19</button>
+        <button class="q-num-btn answered">20</button>
+      </div>
+      <div class="legend">
+        <div class="item"><span class="dot"></span>未答</div>
+        <div class="item"><span class="dot a"></span>已答</div>
+        <div class="item"><span class="dot c"></span>当前</div>
+        <div class="item"><span class="dot m"></span>标记</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 12px;">
+      <h3>分数构成</h3>
+      <div style="font-size: 13px; color: var(--text-2); line-height: 2;">
+        <div class="flex-between"><span>单选题 × 10</span><span>40 分</span></div>
+        <div class="flex-between"><span>填空题 × 5</span><span>15 分</span></div>
+        <div class="flex-between"><span>简答题 × 3</span><span>30 分</span></div>
+        <div class="flex-between"><span>编程题 × 2</span><span>15 分</span></div>
+      </div>
+    </div>
+  </aside>
+</div>
+</body>
+</html>

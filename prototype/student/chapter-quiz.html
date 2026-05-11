@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>章节测验 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .quiz-hero {
+    background: linear-gradient(135deg, #10B981 0%, #0891B2 100%);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px; color: #fff;
+    margin-bottom: 20px;
+    display: flex; gap: 24px; align-items: center;
+  }
+  .quiz-hero .emoji { font-size: 56px; }
+  .quiz-hero h1 { margin: 0 0 6px; font-size: 22px; }
+  .quiz-hero p { margin: 0 0 12px; opacity: 0.9; font-size: 13.5px; }
+  .quiz-hero .chips { display: flex; gap: 10px; }
+  .quiz-hero .chips .chip {
+    background: rgba(255,255,255,0.2); backdrop-filter: blur(6px);
+    padding: 4px 12px; border-radius: 14px;
+    font-size: 12px;
+  }
+  .quiz-hero .score-box {
+    margin-left: auto; text-align: center;
+    padding: 16px 28px;
+    background: rgba(255,255,255,0.15); backdrop-filter: blur(10px);
+    border-radius: 12px;
+  }
+  .quiz-hero .score-box .val { font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .quiz-hero .score-box .label { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+  .quiz-hero .score-box .tag-pass {
+    display: inline-block; background: #FBBF24; color: #0F172A;
+    padding: 2px 10px; border-radius: 10px;
+    font-size: 11px; font-weight: 600; margin-top: 6px;
+  }
+
+  .quiz-stats {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .quiz-layout { display: grid; grid-template-columns: 1fr 280px; gap: 16px; }
+  @media (max-width: 1100px) { .quiz-layout { grid-template-columns: 1fr; } }
+
+  .question-review {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px 28px; margin-bottom: 14px;
+  }
+  .q-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+  }
+  .q-head .num { font-size: 14px; font-weight: 600; color: var(--primary); }
+  .q-head .result {
+    padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .q-head .result.ok { background: #ECFDF5; color: #059669; }
+  .q-head .result.wrong { background: #FEF2F2; color: #DC2626; }
+
+  .q-stem-text { font-size: 15px; line-height: 1.7; margin-bottom: 14px; }
+  .q-stem-text code { background: var(--bg); padding: 2px 6px; border-radius: 3px; color: #DB2777; font-size: 13px; }
+
+  .opt-review {
+    padding: 10px 14px; border-radius: 8px;
+    margin-bottom: 8px; display: flex; gap: 10px; align-items: start;
+    font-size: 13.5px;
+    border: 1px solid var(--border);
+  }
+  .opt-review .letter {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    display: grid; place-items: center; font-size: 11px; font-weight: 600;
+    flex-shrink: 0;
+  }
+  .opt-review.correct { background: #ECFDF5; border-color: var(--success); }
+  .opt-review.correct .letter { background: var(--success); border-color: var(--success); color: #fff; }
+  .opt-review.wrong { background: #FEF2F2; border-color: var(--danger); }
+  .opt-review.wrong .letter { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .opt-review .my-choice {
+    font-size: 11px; background: var(--bg); padding: 1px 6px; border-radius: 3px;
+    margin-left: auto; color: var(--text-3);
+  }
+  .opt-review.correct .my-choice { background: var(--success); color: #fff; }
+  .opt-review.wrong .my-choice { background: var(--danger); color: #fff; }
+
+  .explanation {
+    background: var(--primary-light); border-radius: 8px;
+    padding: 12px 14px; margin-top: 12px;
+    font-size: 13.5px; line-height: 1.7;
+    border-left: 3px solid var(--primary);
+  }
+  .explanation .label { font-weight: 600; color: var(--primary); margin-bottom: 4px; }
+
+  .review-links {
+    margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .review-links a {
+    padding: 5px 10px; background: #fff; border: 1px solid var(--border);
+    border-radius: 14px; font-size: 12px; color: var(--text-2); text-decoration: none;
+  }
+  .review-links a:hover { border-color: var(--primary); color: var(--primary); }
+
+  .side-card { position: sticky; top: 80px; align-self: start; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>学生端</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./catalog.html">🌟 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html" class="active">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <div class="menu-group">其他</div>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./video.html" style="color: var(--text-3);">云原生与容器技术</a>
+        <span style="color: var(--text-3);"> / 第 3 章 / </span>
+        章节测验
+      </div>
+      <div class="actions">
+        <button class="btn">再测一次</button>
+        <button class="btn">查看历史</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="quiz-hero">
+        <div class="emoji">🎉</div>
+        <div>
+          <h1>恭喜完成章节测验</h1>
+          <p>第 3 章 · Docker 核心概念 · 用时 08:42 · 共 10 题</p>
+          <div class="chips">
+            <span class="chip">✅ 第 1 次尝试</span>
+            <span class="chip">🎯 答对 8 题</span>
+            <span class="chip">❌ 答错 2 题</span>
+          </div>
+        </div>
+        <div class="score-box">
+          <div class="val">85</div>
+          <div class="label">总分 100</div>
+          <div class="tag-pass">🏆 及格</div>
+        </div>
+      </div>
+
+      <div class="quiz-stats">
+        <div class="stat-card">
+          <div class="label">知识掌握度</div>
+          <div class="value" style="color: var(--success);">良好</div>
+          <div class="trend">已纳入学习画像</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">班级平均</div>
+          <div class="value">78.4</div>
+          <div class="trend">↑ 高于平均 6.6 分</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">班级排名</div>
+          <div class="value">12<span style="font-size: 14px; color: var(--text-3);"> / 60</span></div>
+          <div class="trend">前 20%</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">历史最高分</div>
+          <div class="value">85</div>
+          <div class="trend muted">本次即为最高</div>
+        </div>
+      </div>
+
+      <div class="quiz-layout">
+        <div>
+          <!-- 错题 1 -->
+          <div class="question-review">
+            <div class="q-head">
+              <div class="num">第 4 题 · 单选 · 4 分</div>
+              <div class="result wrong">✗ 错误</div>
+            </div>
+            <div class="q-stem-text">
+              Docker 容器对镜像的修改实际发生在哪一层？
+            </div>
+
+            <div class="opt-review">
+              <div class="letter">A</div>
+              <div>镜像的最底层</div>
+              <div class="my-choice">我的答案</div>
+            </div>
+            <div class="opt-review">
+              <div class="letter">B</div>
+              <div>镜像的最上层只读层</div>
+            </div>
+            <div class="opt-review correct">
+              <div class="letter">C</div>
+              <div>容器启动时自动叠加的可写层（Container Layer）</div>
+              <div class="my-choice">正确答案</div>
+            </div>
+            <div class="opt-review">
+              <div class="letter">D</div>
+              <div>宿主机文件系统</div>
+            </div>
+
+            <div class="explanation">
+              <div class="label">💡 解析</div>
+              Docker 容器在启动时会在镜像的只读层之上叠加一个可写层（Container Layer）。所有对容器文件系统的修改都发生在这一层，这就是 Copy-on-Write 机制的核心。镜像本身始终保持只读。
+            </div>
+
+            <div class="review-links">
+              <span class="muted text-sm">📚 相关资源：</span>
+              <a href="./video.html">🎬 视频 3.2 · 镜像分层机制 (12:35)</a>
+              <a href="./document.html">📄 文档 · Copy-on-Write 章节</a>
+            </div>
+          </div>
+
+          <!-- 错题 2 -->
+          <div class="question-review">
+            <div class="q-head">
+              <div class="num">第 7 题 · 多选 · 6 分</div>
+              <div class="result wrong">✗ 错误</div>
+            </div>
+            <div class="q-stem-text">
+              关于 Dockerfile 层缓存，以下说法正确的有（多选）
+            </div>
+
+            <div class="opt-review correct">
+              <div class="letter">A</div>
+              <div>把变化频率低的指令放在 Dockerfile 的前面可以最大化利用缓存</div>
+              <div class="my-choice">我的答案 ✓</div>
+            </div>
+            <div class="opt-review">
+              <div class="letter">B</div>
+              <div>只要 Dockerfile 内容完全一致，缓存就一定命中</div>
+              <div class="my-choice">我的答案 ✗</div>
+            </div>
+            <div class="opt-review correct">
+              <div class="letter">C</div>
+              <div>COPY 和 ADD 会检查文件内容而非时间戳来判断缓存是否失效</div>
+            </div>
+            <div class="opt-review correct">
+              <div class="letter">D</div>
+              <div>使用 --no-cache 参数可以强制重新构建所有层</div>
+              <div class="my-choice">漏选</div>
+            </div>
+
+            <div class="explanation">
+              <div class="label">💡 解析</div>
+              正确答案为 A、C、D。B 错误在于：即使 Dockerfile 一致，构建上下文（COPY 的文件）变化也会导致缓存失效。你选择了 A 但漏选了 C、D，注意多选题需选全才得满分。
+            </div>
+
+            <div class="review-links">
+              <span class="muted text-sm">📚 相关资源：</span>
+              <a href="./video.html">🎬 视频 3.3 · Dockerfile 编写 (18:20)</a>
+              <a href="./document.html">📄 文档 · 层缓存优化</a>
+            </div>
+          </div>
+
+          <!-- 对题示例 -->
+          <div class="question-review">
+            <div class="q-head">
+              <div class="num">第 1 题 · 单选 · 4 分</div>
+              <div class="result ok">✓ 正确</div>
+            </div>
+            <div class="q-stem-text">
+              Docker 使用的默认存储驱动是？
+            </div>
+
+            <div class="opt-review">
+              <div class="letter">A</div>
+              <div>aufs</div>
+            </div>
+            <div class="opt-review correct">
+              <div class="letter">B</div>
+              <div><code>overlay2</code></div>
+              <div class="my-choice">我的答案 ✓</div>
+            </div>
+            <div class="opt-review">
+              <div class="letter">C</div>
+              <div>devicemapper</div>
+            </div>
+            <div class="opt-review">
+              <div class="letter">D</div>
+              <div>btrfs</div>
+            </div>
+
+            <div class="explanation">
+              <div class="label">💡 解析</div>
+              overlay2 是当前主流 Linux 发行版上 Docker 的默认存储驱动，性能与兼容性最优。可通过 <code>docker info | grep "Storage Driver"</code> 查看。
+            </div>
+          </div>
+
+          <div style="padding: 20px; text-align: center; color: var(--text-3); font-size: 13px;">
+            —— 其余 7 题均已答对，完整答题详情可在「查看历史」中查阅 ——
+          </div>
+
+          <div style="display: flex; gap: 10px; justify-content: center; margin-top: 10px;">
+            <button class="btn" onclick="location.href='./video.html'">← 返回课程</button>
+            <button class="btn primary">重新测验</button>
+            <button class="btn" onclick="location.href='./video.html'">继续学习第 4 章 →</button>
+          </div>
+        </div>
+
+        <aside class="side-card">
+          <div class="card">
+            <h3>📊 答题统计</h3>
+            <div style="font-size: 13px; color: var(--text-2); line-height: 2;">
+              <div class="flex-between"><span>题型</span><span class="muted">正确率</span></div>
+              <div class="flex-between"><span>单选题（5）</span><span style="color: var(--success);">5/5 · 100%</span></div>
+              <div class="flex-between"><span>多选题（3）</span><span style="color: var(--warning);">2/3 · 67%</span></div>
+              <div class="flex-between"><span>判断题（2）</span><span style="color: var(--success);">1/2 · 50%</span></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🎯 薄弱知识点</h3>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <div style="padding: 10px; background: #FEF2F2; border-radius: 6px; border-left: 3px solid var(--danger);">
+                <div style="font-size: 13px; font-weight: 500;">Copy-on-Write 机制</div>
+                <div class="muted text-sm">建议复习视频 3.2</div>
+              </div>
+              <div style="padding: 10px; background: #FFFBEB; border-radius: 6px; border-left: 3px solid var(--warning);">
+                <div style="font-size: 13px; font-weight: 500;">Dockerfile 层缓存策略</div>
+                <div class="muted text-sm">建议复习视频 3.3</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="background: var(--primary-light); border-color: transparent;">
+            <h3 style="color: var(--primary);">📈 学习画像已更新</h3>
+            <div style="font-size: 12.5px; color: var(--text-2); line-height: 1.7; margin-bottom: 10px;">
+              本次成绩已纳入"知识掌握度"维度评分，当前该维度评分 <strong style="color: var(--primary);">92</strong>（较之前 +2）。
+            </div>
+            <button class="btn sm" style="width: 100%;" onclick="location.href='./profile.html'">查看学习画像 →</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

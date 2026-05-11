@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>管理员登录 · 在线教学视频平台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body {
+    min-height: 100vh;
+    background: #0F172A;
+    display: grid; place-items: center;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  body::before, body::after {
+    content: ""; position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: 0.5;
+  }
+  body::before {
+    width: 500px; height: 500px; background: #4F46E5;
+    top: -150px; left: -150px;
+  }
+  body::after {
+    width: 400px; height: 400px; background: #7C3AED;
+    bottom: -120px; right: -120px;
+  }
+  .login-box {
+    position: relative; z-index: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 48px;
+    width: 100%; max-width: 420px;
+    color: #fff;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+  }
+  .login-box .logo {
+    width: 52px; height: 52px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    display: grid; place-items: center;
+    font-weight: 700; color: #fff;
+    margin: 0 auto 20px;
+    box-shadow: 0 10px 25px rgba(79, 70, 229, 0.4);
+  }
+  .login-box h1 { text-align: center; margin: 0 0 8px; font-size: 22px; }
+  .login-box .sub { text-align: center; color: rgba(255,255,255,0.6); font-size: 13px; margin: 0 0 28px; }
+  .login-box label { color: rgba(255,255,255,0.8); }
+  .login-box .input {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.15);
+    color: #fff;
+  }
+  .login-box .input::placeholder { color: rgba(255,255,255,0.4); }
+  .login-box .input:focus {
+    border-color: var(--primary);
+    background: rgba(255,255,255,0.12);
+  }
+  .role-switch {
+    display: grid; grid-template-columns: 1fr 1fr;
+    background: rgba(255,255,255,0.08);
+    padding: 4px; border-radius: 8px; margin-bottom: 20px;
+  }
+  .role-switch button {
+    border: 0; background: transparent;
+    padding: 8px 10px; border-radius: 6px;
+    color: rgba(255,255,255,0.6);
+    font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .role-switch button.active {
+    background: rgba(255,255,255,0.15);
+    color: #fff;
+    font-weight: 500;
+  }
+  .twofa {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    margin-bottom: 16px;
+  }
+  .twofa input {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff; text-align: center;
+    height: 44px; border-radius: 8px;
+    font-size: 18px; font-weight: 600;
+  }
+  .twofa input:focus { outline: none; border-color: var(--primary); }
+  .captcha-row { display: flex; gap: 8px; }
+  .captcha-img {
+    background: linear-gradient(45deg, #4F46E5, #3B82F6);
+    border-radius: 6px;
+    width: 100px; display: grid; place-items: center;
+    font-family: monospace; letter-spacing: 3px; font-size: 16px;
+    color: #fff; cursor: pointer;
+  }
+  .footer-links {
+    text-align: center; margin-top: 20px;
+    font-size: 12px; color: rgba(255,255,255,0.5);
+  }
+  .footer-links a { color: rgba(255,255,255,0.8); }
+</style>
+</head>
+<body>
+  <div class="login-box">
+    <div class="logo">EDU</div>
+    <h1>管理后台</h1>
+    <p class="sub">请使用管理员账号登录</p>
+
+    <div class="role-switch">
+      <button onclick="location.href='../student/login.html'">学生</button>
+      <button class="active">管理员</button>
+    </div>
+
+    <div class="form-item">
+      <label>管理员账号</label>
+      <input class="input" placeholder="admin@edu.local" value="admin@edu.local">
+    </div>
+    <div class="form-item">
+      <label>密码</label>
+      <input class="input" type="password" value="••••••••••">
+    </div>
+    <div class="form-item">
+      <label>图形验证码</label>
+      <div class="captcha-row">
+        <input class="input" placeholder="输入右侧验证码" style="flex: 1;" value="A7X2">
+        <div class="captcha-img">A7X2</div>
+      </div>
+    </div>
+
+    <button class="btn primary lg" style="width: 100%;" onclick="location.href='./dashboard.html'">登录</button>
+
+    <div class="footer-links">
+      <a href="../auth/forgot.html">忘记密码</a> · <a href="#">联系运维</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>试卷管理 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .paper-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; transition: all 0.15s;
+  }
+  .paper-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+  .paper-card .ph {
+    display: flex; justify-content: space-between; align-items: start;
+    margin-bottom: 10px;
+  }
+  .paper-card h4 { margin: 0 0 4px; font-size: 15px; }
+  .paper-card .meta { font-size: 12px; color: var(--text-3); }
+  .paper-card .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    margin: 12px 0; padding: 10px 0;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .paper-card .stats .v { font-size: 16px; font-weight: 600; color: var(--text-1); }
+  .paper-card .stats .l { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .paper-card .distribution {
+    display: flex; height: 6px; border-radius: 3px; overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .paper-card .distribution .seg { height: 100%; }
+  .dist-legend {
+    display: flex; justify-content: space-between; font-size: 11px;
+    color: var(--text-3); margin-bottom: 12px;
+  }
+  .paper-card .actions-row { display: flex; gap: 6px; justify-content: end; }
+
+  .create-opts {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+    margin-top: 20px;
+  }
+  .create-opt {
+    padding: 20px; border: 1.5px solid var(--border); border-radius: 10px;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .create-opt:hover { border-color: var(--primary); background: var(--primary-light); }
+  .create-opt .ico {
+    width: 44px; height: 44px; border-radius: 10px;
+    background: var(--primary-light); color: var(--primary);
+    display: grid; place-items: center; font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .create-opt h4 { margin: 0 0 6px; font-size: 15px; }
+  .create-opt p { margin: 0; color: var(--text-3); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html" class="active">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">试卷管理</div>
+      <div class="actions">
+        <button class="btn primary">+ 新建试卷</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="card mb-20">
+        <h3>快速创建</h3>
+        <div class="create-opts">
+          <div class="create-opt">
+            <div class="ico">✍️</div>
+            <h4>手动组卷</h4>
+            <p>从题库逐题选择组合，精确控制试卷内容</p>
+          </div>
+          <div class="create-opt">
+            <div class="ico">🎲</div>
+            <h4>随机组卷</h4>
+            <p>按题型、难度、标签自动从题库抽取，支持预览调整</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card"><div class="label">试卷总数</div><div class="value">48</div></div>
+        <div class="stat-card"><div class="label">已被考试使用</div><div class="value">24</div></div>
+        <div class="stat-card"><div class="label">本月新增</div><div class="value" style="color: var(--success);">+6</div></div>
+        <div class="stat-card"><div class="label">草稿试卷</div><div class="value" style="color: var(--warning);">5</div></div>
+      </div>
+
+      <div class="flex-between mb-16">
+        <div class="flex-gap">
+          <input class="input" placeholder="🔍 搜索试卷..." style="width: 260px;">
+          <select class="select" style="width: 160px;">
+            <option>全部课程</option>
+            <option>云原生</option>
+            <option>Python</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid cols-3">
+        <div class="paper-card">
+          <div class="ph">
+            <div>
+              <h4>Python 数据分析 · 期中试卷 A</h4>
+              <div class="meta">李老师 · 更新于昨天</div>
+            </div>
+            <span class="tag success">已发布</span>
+          </div>
+          <div class="distribution">
+            <div class="seg" style="width: 40%; background: #10B981;"></div>
+            <div class="seg" style="width: 35%; background: #F59E0B;"></div>
+            <div class="seg" style="width: 25%; background: #EF4444;"></div>
+          </div>
+          <div class="dist-legend">
+            <span>🟢 简单 40%</span>
+            <span>🟡 中等 35%</span>
+            <span>🔴 困难 25%</span>
+          </div>
+          <div class="stats">
+            <div><div class="v">20</div><div class="l">题</div></div>
+            <div><div class="v">100</div><div class="l">总分</div></div>
+            <div><div class="v">90</div><div class="l">分钟</div></div>
+          </div>
+          <div class="actions-row">
+            <button class="btn sm">预览</button>
+            <button class="btn sm">编辑</button>
+            <button class="btn sm primary">发起考试</button>
+          </div>
+        </div>
+
+        <div class="paper-card">
+          <div class="ph">
+            <div>
+              <h4>云原生 · Docker 章节测验</h4>
+              <div class="meta">王教授 · 2 天前</div>
+            </div>
+            <span class="tag success">已发布</span>
+          </div>
+          <div class="distribution">
+            <div class="seg" style="width: 55%; background: #10B981;"></div>
+            <div class="seg" style="width: 35%; background: #F59E0B;"></div>
+            <div class="seg" style="width: 10%; background: #EF4444;"></div>
+          </div>
+          <div class="dist-legend">
+            <span>🟢 简单 55%</span>
+            <span>🟡 中等 35%</span>
+            <span>🔴 困难 10%</span>
+          </div>
+          <div class="stats">
+            <div><div class="v">15</div><div class="l">题</div></div>
+            <div><div class="v">50</div><div class="l">总分</div></div>
+            <div><div class="v">30</div><div class="l">分钟</div></div>
+          </div>
+          <div class="actions-row">
+            <button class="btn sm">预览</button>
+            <button class="btn sm">编辑</button>
+            <button class="btn sm primary">发起考试</button>
+          </div>
+        </div>
+
+        <div class="paper-card">
+          <div class="ph">
+            <div>
+              <h4>Java 微服务架构 · 期末试卷</h4>
+              <div class="meta">陈教授 · 1 周前 · 🎲 随机组卷</div>
+            </div>
+            <span class="tag success">已发布</span>
+          </div>
+          <div class="distribution">
+            <div class="seg" style="width: 20%; background: #10B981;"></div>
+            <div class="seg" style="width: 45%; background: #F59E0B;"></div>
+            <div class="seg" style="width: 35%; background: #EF4444;"></div>
+          </div>
+          <div class="dist-legend">
+            <span>🟢 简单 20%</span>
+            <span>🟡 中等 45%</span>
+            <span>🔴 困难 35%</span>
+          </div>
+          <div class="stats">
+            <div><div class="v">30</div><div class="l">题</div></div>
+            <div><div class="v">150</div><div class="l">总分</div></div>
+            <div><div class="v">120</div><div class="l">分钟</div></div>
+          </div>
+          <div class="actions-row">
+            <button class="btn sm">预览</button>
+            <button class="btn sm">编辑</button>
+            <button class="btn sm primary">发起考试</button>
+          </div>
+        </div>
+
+        <div class="paper-card">
+          <div class="ph">
+            <div>
+              <h4>网络安全 · 基础知识测验</h4>
+              <div class="meta">张教授 · 1 周前</div>
+            </div>
+            <span class="tag warning">草稿</span>
+          </div>
+          <div class="distribution">
+            <div class="seg" style="width: 60%; background: #10B981;"></div>
+            <div class="seg" style="width: 30%; background: #F59E0B;"></div>
+            <div class="seg" style="width: 10%; background: #EF4444;"></div>
+          </div>
+          <div class="dist-legend">
+            <span>🟢 简单 60%</span>
+            <span>🟡 中等 30%</span>
+            <span>🔴 困难 10%</span>
+          </div>
+          <div class="stats">
+            <div><div class="v">18</div><div class="l">题</div></div>
+            <div><div class="v">60</div><div class="l">总分</div></div>
+            <div><div class="v">40</div><div class="l">分钟</div></div>
+          </div>
+          <div class="actions-row">
+            <button class="btn sm">预览</button>
+            <button class="btn sm">编辑</button>
+            <button class="btn sm primary">发布</button>
+          </div>
+        </div>
+
+        <div class="paper-card">
+          <div class="ph">
+            <div>
+              <h4>pandas 高频面试题</h4>
+              <div class="meta">李老师 · 2 周前 · 🎲 随机组卷</div>
+            </div>
+            <span class="tag success">已发布</span>
+          </div>
+          <div class="distribution">
+            <div class="seg" style="width: 10%; background: #10B981;"></div>
+            <div class="seg" style="width: 40%; background: #F59E0B;"></div>
+            <div class="seg" style="width: 50%; background: #EF4444;"></div>
+          </div>
+          <div class="dist-legend">
+            <span>🟢 简单 10%</span>
+            <span>🟡 中等 40%</span>
+            <span>🔴 困难 50%</span>
+          </div>
+          <div class="stats">
+            <div><div class="v">25</div><div class="l">题</div></div>
+            <div><div class="v">100</div><div class="l">总分</div></div>
+            <div><div class="v">60</div><div class="l">分钟</div></div>
+          </div>
+          <div class="actions-row">
+            <button class="btn sm">预览</button>
+            <button class="btn sm">编辑</button>
+            <button class="btn sm primary">发起考试</button>
+          </div>
+        </div>
+
+        <div class="paper-card">
+          <div class="ph">
+            <div>
+              <h4>Linux 运维基础 · 单元 1</h4>
+              <div class="meta">刘老师 · 3 周前</div>
+            </div>
+            <span class="tag">已归档</span>
+          </div>
+          <div class="distribution">
+            <div class="seg" style="width: 50%; background: #10B981;"></div>
+            <div class="seg" style="width: 40%; background: #F59E0B;"></div>
+            <div class="seg" style="width: 10%; background: #EF4444;"></div>
+          </div>
+          <div class="dist-legend">
+            <span>🟢 简单 50%</span>
+            <span>🟡 中等 40%</span>
+            <span>🔴 困难 10%</span>
+          </div>
+          <div class="stats">
+            <div><div class="v">12</div><div class="l">题</div></div>
+            <div><div class="v">40</div><div class="l">总分</div></div>
+            <div><div class="v">30</div><div class="l">分钟</div></div>
+          </div>
+          <div class="actions-row">
+            <button class="btn sm">预览</button>
+            <button class="btn sm">复制</button>
+            <button class="btn sm">恢复</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

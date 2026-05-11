@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实训环境管理 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .tabs-pill {
+    display: inline-flex;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+  }
+  .tabs-pill button {
+    border: 0; background: transparent;
+    padding: 8px 16px; border-radius: 6px;
+    cursor: pointer; font-family: inherit; font-size: 13px;
+    color: var(--text-2);
+  }
+  .tabs-pill button.active { background: #fff; color: var(--primary); font-weight: 500; box-shadow: var(--shadow-sm); }
+
+  .template-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    transition: all 0.2s;
+  }
+  .template-card:hover { border-color: var(--primary); box-shadow: var(--shadow); }
+  .template-card .tpl-head {
+    display: flex; gap: 12px; margin-bottom: 12px;
+  }
+  .template-card .os-ico {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 22px;
+    background: #0F172A; color: #fff;
+    flex-shrink: 0;
+  }
+  .template-card h4 { margin: 0 0 2px; font-size: 14px; }
+  .template-card .tpl-sub { font-size: 12px; color: var(--text-3); }
+  .template-card .specs {
+    font-size: 12.5px; color: var(--text-2);
+    display: flex; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .template-card .specs span { display: flex; gap: 4px; align-items: center; }
+  .template-card .tpl-footer {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+  }
+
+  .usage-bar {
+    height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; width: 100px;
+  }
+  .usage-bar > div {
+    height: 100%; border-radius: 3px;
+    background: var(--success);
+  }
+  .usage-bar.warn > div { background: var(--warning); }
+  .usage-bar.danger > div { background: var(--danger); }
+
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    display: inline-block; margin-right: 6px;
+  }
+  .status-dot.running { background: var(--success); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+  .status-dot.stopped { background: var(--text-3); }
+  .status-dot.error { background: var(--danger); }
+  .status-dot.creating { background: var(--warning); animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: 0.4; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html" class="active">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">实训环境管理</div>
+      <div class="actions">
+        <button class="btn">🖥 节点管理</button>
+        <button class="btn" onclick="location.href='./ai-env.html'" style="background: linear-gradient(135deg, #0F172A, #4F46E5); border: 0; color: #fff;">🪄 AI 环境工坊</button>
+        <button class="btn primary" onclick="location.href='./env-template-edit.html'">+ 新建环境模板</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card">
+          <div class="label">运行中实例</div>
+          <div class="value" style="color: var(--success);">87</div>
+          <div class="trend">↑ 峰值 124</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">资源占用</div>
+          <div class="value">43<span style="font-size: 14px; color: var(--text-3);">%</span></div>
+          <div class="trend" style="color: var(--warning);">内存 68%</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">环境模板</div>
+          <div class="value">8</div>
+          <div class="trend">↑ 本月新增 2</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">今日告警</div>
+          <div class="value" style="color: var(--danger);">3</div>
+          <div class="trend" style="color: var(--text-3);">已处理 1</div>
+        </div>
+      </div>
+
+      <div class="tabs-pill">
+        <button>环境模板</button>
+        <button class="active">实例列表</button>
+        <button>节点资源</button>
+        <button>告警记录</button>
+      </div>
+
+      <div class="mb-20">
+        <h3 style="margin: 0 0 12px; font-size: 15px;">环境模板（节选）</h3>
+        <div class="grid cols-4">
+          <div class="template-card">
+            <div class="tpl-head">
+              <div class="os-ico">🐧</div>
+              <div>
+                <h4>ubuntu-22.04-dev</h4>
+                <div class="tpl-sub">通用 Linux 开发环境</div>
+              </div>
+            </div>
+            <div class="specs">
+              <span>🖥 2C</span>
+              <span>💾 4GB</span>
+              <span>📦 10GB</span>
+              <span>📥 Python · Node</span>
+            </div>
+            <div class="tpl-footer">
+              <span class="tag success">34 实例在用</span>
+              <div><button class="btn sm">编辑</button></div>
+            </div>
+          </div>
+
+          <div class="template-card">
+            <div class="tpl-head">
+              <div class="os-ico">🐳</div>
+              <div>
+                <h4>docker-sandbox</h4>
+                <div class="tpl-sub">Docker 实训专用</div>
+              </div>
+            </div>
+            <div class="specs">
+              <span>🖥 2C</span>
+              <span>💾 4GB</span>
+              <span>📦 20GB</span>
+              <span>📥 Docker · Compose</span>
+            </div>
+            <div class="tpl-footer">
+              <span class="tag success">28 实例在用</span>
+              <div><button class="btn sm">编辑</button></div>
+            </div>
+          </div>
+
+          <div class="template-card">
+            <div class="tpl-head">
+              <div class="os-ico">🐍</div>
+              <div>
+                <h4>python-datascience</h4>
+                <div class="tpl-sub">Jupyter + 数据分析全家桶</div>
+              </div>
+            </div>
+            <div class="specs">
+              <span>🖥 4C</span>
+              <span>💾 8GB</span>
+              <span>📦 20GB</span>
+              <span>📥 Jupyter · pandas</span>
+            </div>
+            <div class="tpl-footer">
+              <span class="tag success">18 实例在用</span>
+              <div><button class="btn sm">编辑</button></div>
+            </div>
+          </div>
+
+          <div class="template-card">
+            <div class="tpl-head">
+              <div class="os-ico">🔐</div>
+              <div>
+                <h4>kali-security</h4>
+                <div class="tpl-sub">渗透测试靶场</div>
+              </div>
+            </div>
+            <div class="specs">
+              <span>🖥 2C</span>
+              <span>💾 4GB</span>
+              <span>📦 30GB</span>
+              <span>📥 nmap · metasploit</span>
+            </div>
+            <div class="tpl-footer">
+              <span class="tag">7 实例在用</span>
+              <div><button class="btn sm">编辑</button></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="padding: 0;">
+        <div class="flex-between" style="padding: 14px 16px; border-bottom: 1px solid var(--border);">
+          <h3 style="margin: 0; font-size: 15px;">实例列表 · 87 个运行中</h3>
+          <div class="flex-gap">
+            <input class="input" placeholder="搜索实例 ID、学生..." style="width: 240px;">
+            <select class="select" style="width: 130px;">
+              <option>全部状态</option>
+              <option>运行中</option>
+              <option>已停止</option>
+              <option>异常</option>
+            </select>
+            <select class="select" style="width: 150px;">
+              <option>全部模板</option>
+              <option>ubuntu-22.04-dev</option>
+              <option>docker-sandbox</option>
+            </select>
+          </div>
+        </div>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>实例 ID</th>
+              <th>使用者</th>
+              <th>模板</th>
+              <th>关联任务</th>
+              <th>CPU</th>
+              <th>内存</th>
+              <th>磁盘</th>
+              <th>运行时长</th>
+              <th>状态</th>
+              <th style="width: 160px;">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>lab-3e9f2a</code></td>
+              <td>陈小明（2024001）</td>
+              <td>docker-sandbox</td>
+              <td>Lab · Docker 构建</td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 12%;"></div></div>
+                  <span style="font-size: 12px;">12%</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 34%;"></div></div>
+                  <span style="font-size: 12px;">1.3G</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 18%;"></div></div>
+                  <span style="font-size: 12px;">1.8G</span>
+                </div>
+              </td>
+              <td>18 分钟</td>
+              <td><span class="status-dot running"></span>运行中</td>
+              <td>
+                <button class="btn sm">查看</button>
+                <button class="btn sm">停止</button>
+              </td>
+            </tr>
+            <tr>
+              <td><code>lab-8a2b47</code></td>
+              <td>李小华（2024015）</td>
+              <td>python-datascience</td>
+              <td>Lab · pandas 数据清洗</td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar warn"><div style="width: 72%;"></div></div>
+                  <span style="font-size: 12px;">72%</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar warn"><div style="width: 78%;"></div></div>
+                  <span style="font-size: 12px;">6.2G</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 32%;"></div></div>
+                  <span style="font-size: 12px;">3.2G</span>
+                </div>
+              </td>
+              <td>45 分钟</td>
+              <td><span class="status-dot running"></span>运行中</td>
+              <td>
+                <button class="btn sm">查看</button>
+                <button class="btn sm">停止</button>
+              </td>
+            </tr>
+            <tr style="background: #FEF2F2;">
+              <td><code>lab-c7d914</code></td>
+              <td>王小强（2024023）</td>
+              <td>ubuntu-22.04-dev</td>
+              <td>Lab · Nginx 配置</td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar danger"><div style="width: 92%;"></div></div>
+                  <span style="font-size: 12px; color: var(--danger); font-weight: 600;">92%</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar danger"><div style="width: 88%;"></div></div>
+                  <span style="font-size: 12px;">3.5G</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 42%;"></div></div>
+                  <span style="font-size: 12px;">4.2G</span>
+                </div>
+              </td>
+              <td>2h 8m</td>
+              <td><span class="status-dot error"></span><span style="color: var(--danger);">资源告警</span></td>
+              <td>
+                <button class="btn sm">查看</button>
+                <button class="btn sm" style="color: var(--danger);">处理</button>
+              </td>
+            </tr>
+            <tr>
+              <td><code>lab-1f8e63</code></td>
+              <td>赵小丽（2024007）</td>
+              <td>docker-sandbox</td>
+              <td>Lab · Compose 编排</td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 22%;"></div></div>
+                  <span style="font-size: 12px;">22%</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 48%;"></div></div>
+                  <span style="font-size: 12px;">1.9G</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 28%;"></div></div>
+                  <span style="font-size: 12px;">2.8G</span>
+                </div>
+              </td>
+              <td>32 分钟</td>
+              <td><span class="status-dot running"></span>运行中</td>
+              <td>
+                <button class="btn sm">查看</button>
+                <button class="btn sm">停止</button>
+              </td>
+            </tr>
+            <tr>
+              <td><code>lab-5b3a20</code></td>
+              <td>周小凡（2024019）</td>
+              <td>kali-security</td>
+              <td>Lab · Web 漏洞扫描</td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 8%;"></div></div>
+                  <span style="font-size: 12px;">8%</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 28%;"></div></div>
+                  <span style="font-size: 12px;">1.1G</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 15%;"></div></div>
+                  <span style="font-size: 12px;">4.5G</span>
+                </div>
+              </td>
+              <td>6 分钟</td>
+              <td><span class="status-dot creating"></span>启动中</td>
+              <td>
+                <button class="btn sm" disabled>查看</button>
+                <button class="btn sm">取消</button>
+              </td>
+            </tr>
+            <tr>
+              <td><code>lab-9d6f52</code></td>
+              <td>刘小龙（2024034）</td>
+              <td>ubuntu-22.04-dev</td>
+              <td>Lab · Git 协作</td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 5%;"></div></div>
+                  <span style="font-size: 12px;">5%</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 22%;"></div></div>
+                  <span style="font-size: 12px;">0.9G</span>
+                </div>
+              </td>
+              <td>
+                <div class="flex-gap" style="gap: 6px;">
+                  <div class="usage-bar"><div style="width: 12%;"></div></div>
+                  <span style="font-size: 12px;">1.2G</span>
+                </div>
+              </td>
+              <td>1h 15m · 空闲</td>
+              <td><span class="status-dot stopped"></span>待释放</td>
+              <td>
+                <button class="btn sm">查看</button>
+                <button class="btn sm">释放</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

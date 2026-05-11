@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>考试管理 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .exam-status-tabs {
+    display: flex; gap: 2px; border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+  }
+  .exam-status-tabs button {
+    background: transparent; border: 0; padding: 10px 16px;
+    cursor: pointer; font-family: inherit; font-size: 13.5px;
+    color: var(--text-2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    position: relative;
+  }
+  .exam-status-tabs button.active {
+    color: var(--primary); border-bottom-color: var(--primary); font-weight: 500;
+  }
+  .exam-status-tabs button .cnt {
+    background: var(--bg); padding: 1px 7px; border-radius: 10px;
+    font-size: 11px; color: var(--text-3); margin-left: 6px;
+  }
+  .exam-status-tabs button.active .cnt { background: var(--primary-light); color: var(--primary); }
+
+  .exam-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0; margin-bottom: 14px; overflow: hidden;
+    display: grid; grid-template-columns: 6px 1fr auto;
+  }
+  .exam-card .bar { background: var(--border); }
+  .exam-card.ongoing .bar { background: var(--success); }
+  .exam-card.upcoming .bar { background: var(--info); }
+  .exam-card.ended .bar { background: var(--text-3); }
+
+  .exam-body { padding: 16px 20px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; align-items: center; }
+  @media (max-width: 1024px) { .exam-body { grid-template-columns: 1fr; } }
+  .exam-card h4 { margin: 0 0 4px; font-size: 15px; }
+  .exam-card .sub { color: var(--text-3); font-size: 12.5px; }
+
+  .exam-schedule { font-size: 13px; color: var(--text-2); line-height: 1.9; }
+  .exam-schedule .t-row { display: flex; gap: 8px; }
+  .exam-schedule .t-row .lbl { color: var(--text-3); min-width: 60px; }
+
+  .exam-progress {
+    display: flex; gap: 20px; align-items: center;
+  }
+  .progress-ring {
+    width: 64px; height: 64px; position: relative;
+    flex-shrink: 0;
+  }
+  .progress-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .progress-ring .v {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    font-size: 14px; font-weight: 600;
+  }
+
+  .exam-actions {
+    padding: 16px 20px;
+    display: flex; flex-direction: column; gap: 6px;
+    border-left: 1px solid var(--border);
+    min-width: 140px;
+  }
+
+  .pulse {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--success);
+    font-weight: 500;
+  }
+  .pulse::before {
+    content: ""; width: 8px; height: 8px;
+    border-radius: 50%; background: var(--success);
+    animation: pulse-dot 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+    50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html" class="active">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">考试管理</div>
+      <div class="actions">
+        <button class="btn">📤 导出成绩</button>
+        <button class="btn primary" onclick="location.href='./exam-create.html'">+ 创建考试</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card"><div class="label">进行中考试</div><div class="value" style="color: var(--success);">3</div><div class="trend">实时监控中</div></div>
+        <div class="stat-card"><div class="label">即将开始</div><div class="value" style="color: var(--info);">5</div></div>
+        <div class="stat-card"><div class="label">本月已完成</div><div class="value">18</div></div>
+        <div class="stat-card"><div class="label">待批阅答卷</div><div class="value" style="color: var(--warning);">128</div></div>
+      </div>
+
+      <div class="exam-status-tabs">
+        <button class="active">全部 <span class="cnt">42</span></button>
+        <button>进行中 <span class="cnt">3</span></button>
+        <button>即将开始 <span class="cnt">5</span></button>
+        <button>已结束 <span class="cnt">32</span></button>
+        <button>草稿 <span class="cnt">2</span></button>
+      </div>
+
+      <!-- 进行中考试 -->
+      <div class="exam-card ongoing">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>Python 数据分析 · 期中考试</h4>
+            <div class="sub">试卷：Python 期中试卷 A · 李老师 · 2024 级 1 班、2 班</div>
+            <div style="margin-top: 6px;">
+              <span class="pulse">进行中</span>
+              <span class="tag" style="margin-left: 10px;">120 人参考</span>
+              <span class="tag">20 题 · 100 分</span>
+            </div>
+          </div>
+          <div class="exam-schedule">
+            <div class="t-row"><span class="lbl">开始</span><span>今天 14:00</span></div>
+            <div class="t-row"><span class="lbl">结束</span><span>今天 15:30 <strong style="color: var(--danger);">剩 42:18</strong></span></div>
+            <div class="t-row"><span class="lbl">时长</span><span>90 分钟</span></div>
+          </div>
+          <div class="exam-progress">
+            <div class="progress-ring">
+              <svg viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#E2E8F0" stroke-width="6" />
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#10B981" stroke-width="6"
+                        stroke-dasharray="163" stroke-dashoffset="44" stroke-linecap="round" />
+              </svg>
+              <div class="v">73%</div>
+            </div>
+            <div style="font-size: 12.5px; line-height: 1.8;">
+              <div>已进入 <strong>120</strong> 人</div>
+              <div>已提交 <strong style="color: var(--success);">88</strong> 人</div>
+              <div>答题中 <strong style="color: var(--info);">32</strong> 人</div>
+            </div>
+          </div>
+        </div>
+        <div class="exam-actions">
+          <button class="btn primary">📊 实时监控</button>
+          <button class="btn">查看详情</button>
+          <button class="btn" style="color: var(--danger);">结束考试</button>
+        </div>
+      </div>
+
+      <div class="exam-card ongoing">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>云原生 · Docker 章节测验</h4>
+            <div class="sub">试卷：Docker 章节测验 · 王教授 · 2024 级 1 班</div>
+            <div style="margin-top: 6px;">
+              <span class="pulse">进行中</span>
+              <span class="tag" style="margin-left: 10px;">60 人参考</span>
+              <span class="tag">15 题 · 50 分</span>
+            </div>
+          </div>
+          <div class="exam-schedule">
+            <div class="t-row"><span class="lbl">开始</span><span>今天 14:30</span></div>
+            <div class="t-row"><span class="lbl">结束</span><span>今天 15:00 <strong style="color: var(--warning);">剩 12:45</strong></span></div>
+            <div class="t-row"><span class="lbl">时长</span><span>30 分钟</span></div>
+          </div>
+          <div class="exam-progress">
+            <div class="progress-ring">
+              <svg viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#E2E8F0" stroke-width="6" />
+                <circle cx="32" cy="32" r="26" fill="none" stroke="#10B981" stroke-width="6"
+                        stroke-dasharray="163" stroke-dashoffset="33" stroke-linecap="round" />
+              </svg>
+              <div class="v">80%</div>
+            </div>
+            <div style="font-size: 12.5px; line-height: 1.8;">
+              <div>已进入 <strong>60</strong> 人</div>
+              <div>已提交 <strong style="color: var(--success);">48</strong> 人</div>
+              <div>答题中 <strong style="color: var(--info);">12</strong> 人</div>
+            </div>
+          </div>
+        </div>
+        <div class="exam-actions">
+          <button class="btn primary">📊 实时监控</button>
+          <button class="btn">查看详情</button>
+          <button class="btn" style="color: var(--danger);">结束考试</button>
+        </div>
+      </div>
+
+      <!-- 即将开始 -->
+      <div class="exam-card upcoming">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>Java 微服务架构 · 期末考试</h4>
+            <div class="sub">试卷：Java 期末试卷 · 陈教授 · 2024 级 3 班、4 班</div>
+            <div style="margin-top: 6px;">
+              <span class="tag info">即将开始</span>
+              <span class="tag" style="margin-left: 10px;">150 人参考</span>
+              <span class="tag">30 题 · 150 分</span>
+              <span class="tag warning">🔒 防作弊</span>
+            </div>
+          </div>
+          <div class="exam-schedule">
+            <div class="t-row"><span class="lbl">开始</span><span>明天 09:00</span></div>
+            <div class="t-row"><span class="lbl">结束</span><span>明天 11:00</span></div>
+            <div class="t-row"><span class="lbl">倒计时</span><span style="color: var(--info); font-weight: 500;">18 小时 27 分</span></div>
+          </div>
+          <div class="exam-progress">
+            <div style="font-size: 12.5px; line-height: 1.8;">
+              <div>试卷：<strong>已锁定</strong></div>
+              <div>学生范围：<strong>已同步</strong></div>
+              <div>防作弊配置：<strong>已启用</strong></div>
+              <div>通知：<strong style="color: var(--success);">已发送</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="exam-actions">
+          <button class="btn">编辑配置</button>
+          <button class="btn">查看学生</button>
+          <button class="btn" style="color: var(--danger);">取消考试</button>
+        </div>
+      </div>
+
+      <!-- 已结束 -->
+      <div class="exam-card ended">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>网络安全 · 基础知识测验</h4>
+            <div class="sub">试卷：网络安全 · 基础测验 · 张教授 · 2024 级 2 班</div>
+            <div style="margin-top: 6px;">
+              <span class="tag">已结束</span>
+              <span class="tag" style="margin-left: 10px;">80 人参考</span>
+              <span class="tag">18 题 · 60 分</span>
+            </div>
+          </div>
+          <div class="exam-schedule">
+            <div class="t-row"><span class="lbl">开始</span><span>昨天 14:00</span></div>
+            <div class="t-row"><span class="lbl">结束</span><span>昨天 14:40</span></div>
+            <div class="t-row"><span class="lbl">时长</span><span>40 分钟</span></div>
+          </div>
+          <div class="exam-progress">
+            <div style="font-size: 12.5px; line-height: 1.8;">
+              <div>参考率 <strong style="color: var(--success);">97.5%</strong></div>
+              <div>平均分 <strong>76.3</strong></div>
+              <div>及格率 <strong>88%</strong></div>
+              <div>待批阅 <strong style="color: var(--warning);">12 份</strong>（主观题）</div>
+            </div>
+          </div>
+        </div>
+        <div class="exam-actions">
+          <button class="btn">成绩单</button>
+          <button class="btn">📊 分析报告</button>
+          <button class="btn">📤 导出 Excel</button>
+        </div>
+      </div>
+
+      <div class="exam-card ended">
+        <div class="bar"></div>
+        <div class="exam-body">
+          <div>
+            <h4>云原生 · 第 1 章测验</h4>
+            <div class="sub">试卷：容器化基础测验 · 王教授 · 2024 级 1 班</div>
+            <div style="margin-top: 6px;">
+              <span class="tag">已结束</span>
+              <span class="tag" style="margin-left: 10px;">32 人参考</span>
+              <span class="tag">10 题 · 30 分</span>
+              <span class="tag info">章节测验</span>
+            </div>
+          </div>
+          <div class="exam-schedule">
+            <div class="t-row"><span class="lbl">开始</span><span>3 天前</span></div>
+            <div class="t-row"><span class="lbl">结束</span><span>3 天前</span></div>
+            <div class="t-row"><span class="lbl">时长</span><span>20 分钟</span></div>
+          </div>
+          <div class="exam-progress">
+            <div style="font-size: 12.5px; line-height: 1.8;">
+              <div>参考率 <strong style="color: var(--success);">100%</strong></div>
+              <div>平均分 <strong>85.4</strong></div>
+              <div>及格率 <strong>96.9%</strong></div>
+              <div>已全部自动阅卷</div>
+            </div>
+          </div>
+        </div>
+        <div class="exam-actions">
+          <button class="btn">成绩单</button>
+          <button class="btn">📊 分析报告</button>
+          <button class="btn">📤 导出 Excel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

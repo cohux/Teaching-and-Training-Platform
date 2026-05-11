@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>环境模板编辑 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+  @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+
+  .section {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 22px 26px; margin-bottom: 14px;
+  }
+  .section h3 {
+    margin: 0 0 4px; font-size: 15px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section .desc { font-size: 12.5px; color: var(--text-3); margin-bottom: 18px; }
+
+  /* 基础镜像选择 */
+  .base-picker {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+  }
+  .base-card {
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 14px; cursor: pointer; position: relative;
+    text-align: center; transition: all 0.15s;
+  }
+  .base-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+  .base-card.on { border-color: var(--primary); background: var(--primary-light); }
+  .base-card .ic { font-size: 28px; margin-bottom: 6px; }
+  .base-card .n { font-weight: 500; font-size: 13px; }
+  .base-card .sz { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+  .base-card .on-mark {
+    position: absolute; top: 6px; right: 6px;
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--primary); color: #fff;
+    display: grid; place-items: center; font-size: 11px;
+  }
+
+  /* 资源配额 */
+  .quota-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .quota-card {
+    padding: 16px; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg);
+  }
+  .quota-card label {
+    font-size: 11px; color: var(--text-3); text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .quota-card .ic { font-size: 20px; margin: 6px 0; }
+  .quota-card .input-row { display: flex; align-items: center; gap: 8px; }
+  .quota-card input {
+    flex: 1; border: 1px solid var(--border-strong); border-radius: 6px;
+    padding: 7px 10px; font-size: 14px; font-weight: 600;
+    font-family: inherit; text-align: center;
+  }
+  .quota-card .unit { color: var(--text-3); font-size: 12px; }
+
+  /* 预装软件列表 */
+  .software-list {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    padding: 10px 12px; border: 1px solid var(--border-strong);
+    border-radius: 8px; background: #fff; min-height: 50px;
+  }
+  .software-list .tag {
+    background: var(--primary-light); color: var(--primary); border: 0;
+    padding: 4px 8px 4px 12px;
+    display: flex; align-items: center; gap: 4px;
+    font-size: 12.5px;
+  }
+  .software-list .tag .x { cursor: pointer; font-size: 14px; line-height: 1; opacity: 0.7; }
+  .software-list input {
+    border: 0; outline: 0; flex: 1; min-width: 120px;
+    font-family: inherit; font-size: 13px;
+  }
+
+  .sw-suggestions {
+    margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap;
+  }
+  .sw-suggestions span {
+    background: var(--bg); color: var(--text-2);
+    padding: 3px 10px; border-radius: 12px; font-size: 11.5px; cursor: pointer;
+  }
+  .sw-suggestions span:hover { background: var(--primary-light); color: var(--primary); }
+
+  /* Dockerfile 编辑器 */
+  .code-editor {
+    background: #0F172A; color: #E2E8F0; border-radius: 8px;
+    overflow: hidden;
+  }
+  .code-head {
+    background: #1E293B; padding: 8px 14px;
+    color: #94A3B8; font-size: 12px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .code-head .lang { color: #E2E8F0; font-weight: 500; }
+  .code-editor pre {
+    margin: 0; padding: 14px 18px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 13px; line-height: 1.7;
+    white-space: pre; overflow-x: auto; min-height: 200px;
+  }
+  .kw { color: #F472B6; }
+  .str { color: #34D399; }
+  .cmt { color: #64748B; font-style: italic; }
+  .num { color: #FBBF24; }
+
+  /* 启动脚本 */
+  .startup-area {
+    background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; font-family: monospace; font-size: 13px; line-height: 1.75;
+    min-height: 100px; white-space: pre; color: var(--text-1);
+  }
+
+  /* 侧栏 */
+  .summary {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; position: sticky; top: 80px; align-self: start;
+  }
+  .summary h3 { margin: 0 0 14px; font-size: 15px; }
+
+  .stat-row {
+    display: flex; justify-content: space-between; padding: 8px 0;
+    font-size: 13px; border-bottom: 1px dashed var(--border);
+  }
+  .stat-row:last-child { border-bottom: 0; }
+  .stat-row .v { font-weight: 500; color: var(--text-1); }
+
+  .cost-estimate {
+    background: linear-gradient(135deg, #EEF2FF, #F5F3FF);
+    border-radius: 8px; padding: 14px; margin-top: 14px;
+  }
+  .cost-estimate h4 { margin: 0 0 6px; font-size: 13px; color: var(--primary); }
+  .cost-estimate .big {
+    font-size: 22px; font-weight: 700; color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .cost-estimate .d { font-size: 12px; color: var(--text-2); margin-top: 6px; }
+
+  .test-result {
+    margin-top: 12px; padding: 10px 12px; border-radius: 8px;
+    background: #ECFDF5; color: #065F46;
+    font-size: 12.5px; display: flex; gap: 8px; align-items: start;
+  }
+  .test-result.pending { background: #FEF3C7; color: #92400E; }
+  .test-result.error { background: #FEE2E2; color: #991B1B; }
+
+  .type-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 20px;
+    font-size: 13px; cursor: pointer; background: var(--bg); color: var(--text-2);
+  }
+  .type-pill.on { background: var(--primary); color: #fff; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">E</div><div class="name">EDU Platform<small>管理后台</small></div></div>
+    <ul class="menu">
+      <li><a href="./lab-env.html" class="active">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+    </ul>
+    <ul class="menu"><li><a href="../index.html">↩️ 返回原型首页</a></li></ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./lab-env.html" style="color: var(--text-3);">实训环境</a>
+        <span style="color: var(--text-3);"> / </span>
+        新建环境模板
+      </div>
+      <div class="actions">
+        <span class="muted text-sm">● 已自动保存</span>
+        <button class="btn">👁 预览 Dockerfile</button>
+        <button class="btn" onclick="location.href='./ai-env.html'" style="background: linear-gradient(135deg, #0F172A, #4F46E5); border: 0; color: #fff;">🪄 AI 辅助</button>
+        <button class="btn primary">保存模板</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="layout">
+        <div>
+          <!-- 基础信息 -->
+          <div class="section">
+            <h3>📋 基础信息</h3>
+            <div class="desc">模板名称将在拓扑编辑器和课程设计中作为标识显示</div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px;">
+              <div class="form-item">
+                <label>模板名称 *</label>
+                <input class="input" value="python-datascience-v2">
+              </div>
+              <div class="form-item">
+                <label>分类</label>
+                <select class="select">
+                  <option>数据分析</option>
+                  <option>Web 开发</option>
+                  <option>云原生</option>
+                  <option>网络安全</option>
+                  <option>通用 Linux</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>模板描述</label>
+              <textarea class="textarea" style="min-height: 70px;">Jupyter + pandas + scikit-learn 数据分析实训环境，预装常用的数据可视化和机器学习库，适合数据分析课程的实训任务。</textarea>
+            </div>
+
+            <div class="form-item">
+              <label>可见性</label>
+              <div style="display: flex; gap: 8px;">
+                <div class="type-pill on">🔓 全平台共享</div>
+                <div class="type-pill">🔒 仅本学院</div>
+                <div class="type-pill">👤 私有（仅自己）</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 基础镜像 -->
+          <div class="section">
+            <h3>🐳 基础镜像</h3>
+            <div class="desc">选择一个基础镜像作为模板起点</div>
+
+            <div class="base-picker">
+              <div class="base-card on">
+                <div class="on-mark">✓</div>
+                <div class="ic">🐍</div>
+                <div class="n">python:3.11-slim</div>
+                <div class="sz">124 MB · 官方镜像</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">🐧</div>
+                <div class="n">ubuntu:22.04</div>
+                <div class="sz">77 MB · 通用 Linux</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">🐳</div>
+                <div class="n">alpine:3.19</div>
+                <div class="sz">7 MB · 极简镜像</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">📓</div>
+                <div class="n">jupyter/scipy</div>
+                <div class="sz">1.2 GB · 数据分析全家桶</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">☕</div>
+                <div class="n">openjdk:17-slim</div>
+                <div class="sz">224 MB · Java 运行环境</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">📦</div>
+                <div class="n">node:20-alpine</div>
+                <div class="sz">52 MB · Node.js</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">🔥</div>
+                <div class="n">pytorch/pytorch</div>
+                <div class="sz">5.8 GB · 含 CUDA</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">＋</div>
+                <div class="n">自定义镜像</div>
+                <div class="sz">从私有仓库拉取</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 资源配额 -->
+          <div class="section">
+            <h3>🎛 资源配额</h3>
+            <div class="desc">每个学生启动此模板时分配的资源上限</div>
+
+            <div class="quota-grid">
+              <div class="quota-card">
+                <label>CPU</label>
+                <div class="ic">🖥</div>
+                <div class="input-row">
+                  <input value="4" type="number">
+                  <span class="unit">核</span>
+                </div>
+              </div>
+              <div class="quota-card">
+                <label>内存</label>
+                <div class="ic">💾</div>
+                <div class="input-row">
+                  <input value="8" type="number">
+                  <span class="unit">GB</span>
+                </div>
+              </div>
+              <div class="quota-card">
+                <label>磁盘</label>
+                <div class="ic">📦</div>
+                <div class="input-row">
+                  <input value="20" type="number">
+                  <span class="unit">GB</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <label style="display: flex; gap: 8px; font-size: 13px; color: var(--text-2);">
+                <input type="checkbox"> 启用 GPU（从节点池中挑选可用 GPU 卡）
+              </label>
+              <label style="display: flex; gap: 8px; font-size: 13px; color: var(--text-2); margin-top: 6px;">
+                <input type="checkbox" checked> 允许访问公网（用于 pip / npm 下载依赖）
+              </label>
+              <label style="display: flex; gap: 8px; font-size: 13px; color: var(--text-2); margin-top: 6px;">
+                <input type="checkbox"> 启用持久化工作区（保留 7 天）
+              </label>
+            </div>
+          </div>
+
+          <!-- 预装软件 -->
+          <div class="section">
+            <h3>📦 预装软件（最多 50 项）</h3>
+            <div class="desc">容器启动后预先安装的 pip / apt / npm 包；Dockerfile 会据此自动生成</div>
+
+            <div class="software-list">
+              <span class="tag">pandas <span class="x">×</span></span>
+              <span class="tag">numpy <span class="x">×</span></span>
+              <span class="tag">matplotlib <span class="x">×</span></span>
+              <span class="tag">seaborn <span class="x">×</span></span>
+              <span class="tag">scikit-learn <span class="x">×</span></span>
+              <span class="tag">jupyter <span class="x">×</span></span>
+              <span class="tag">plotly <span class="x">×</span></span>
+              <span class="tag">vim <span class="x">×</span></span>
+              <span class="tag">curl <span class="x">×</span></span>
+              <input placeholder="输入包名回车">
+            </div>
+            <div class="sw-suggestions">
+              <span style="color: var(--text-3); font-size: 11.5px;">推荐：</span>
+              <span>tensorflow</span>
+              <span>pytorch</span>
+              <span>opencv-python</span>
+              <span>requests</span>
+              <span>fastapi</span>
+              <span>redis</span>
+              <span>pymysql</span>
+              <span>sqlalchemy</span>
+            </div>
+          </div>
+
+          <!-- Dockerfile -->
+          <div class="section">
+            <h3>📄 Dockerfile（自动生成，可手动调整）</h3>
+            <div class="desc">系统根据上方配置自动生成 Dockerfile，你也可以切换到手动模式精细控制</div>
+
+            <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+              <div class="type-pill on">🪄 自动生成</div>
+              <div class="type-pill">✍️ 手动编辑</div>
+              <div class="type-pill">📄 从文件导入</div>
+            </div>
+
+            <div class="code-editor">
+              <div class="code-head">
+                <span class="lang">Dockerfile · 自动生成</span>
+                <span style="color: #34D399;">✓ 语法校验通过</span>
+              </div>
+              <pre><span class="cmt"># 自动生成 · python-datascience-v2</span>
+<span class="kw">FROM</span> python:3.11-slim
+
+<span class="cmt"># 系统软件</span>
+<span class="kw">RUN</span> apt-get update <span class="kw">&&</span> \
+    apt-get install -y --no-install-recommends vim curl git <span class="kw">&&</span> \
+    rm -rf /var/lib/apt/lists/*
+
+<span class="cmt"># Python 数据分析库</span>
+<span class="kw">RUN</span> pip install --no-cache-dir \
+    pandas numpy matplotlib seaborn \
+    scikit-learn jupyter plotly
+
+<span class="kw">WORKDIR</span> /workspace
+
+<span class="kw">EXPOSE</span> <span class="num">8888</span>
+
+<span class="kw">CMD</span> [<span class="str">"jupyter"</span>, <span class="str">"lab"</span>, <span class="str">"--ip=0.0.0.0"</span>, <span class="str">"--allow-root"</span>]</pre>
+            </div>
+          </div>
+
+          <!-- 启动脚本 -->
+          <div class="section">
+            <h3>🚀 启动脚本（可选）</h3>
+            <div class="desc">容器启动后自动执行的初始化命令</div>
+
+            <div class="startup-area">#!/bin/bash
+# 生成默认的 Jupyter 配置
+jupyter lab --generate-config
+echo "c.ServerApp.token = ''" >> ~/.jupyter/jupyter_lab_config.py
+echo "c.ServerApp.password = ''" >> ~/.jupyter/jupyter_lab_config.py
+
+# 创建欢迎 Notebook
+cp /opt/welcome.ipynb /workspace/
+
+echo "✓ 环境已就绪"</div>
+          </div>
+
+          <!-- 连接方式 -->
+          <div class="section">
+            <h3>🔗 支持的连接方式</h3>
+            <div class="desc">学生连接到此模板实例时可用的方式</div>
+
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+              <label style="padding: 12px; border: 1.5px solid var(--primary); background: var(--primary-light); border-radius: 8px; cursor: pointer; text-align: center; color: var(--primary); font-weight: 500;">
+                <input type="checkbox" checked style="display: none;">
+                <div style="font-size: 22px;">📓</div>
+                <div style="font-size: 12.5px;">Jupyter</div>
+              </label>
+              <label style="padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; text-align: center;">
+                <input type="checkbox" checked style="display: none;">
+                <div style="font-size: 22px;">⌨</div>
+                <div style="font-size: 12.5px;">Web 终端</div>
+              </label>
+              <label style="padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; text-align: center;">
+                <input type="checkbox" style="display: none;">
+                <div style="font-size: 22px;">🖼</div>
+                <div style="font-size: 12.5px;">VNC</div>
+              </label>
+              <label style="padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; text-align: center;">
+                <input type="checkbox" checked style="display: none;">
+                <div style="font-size: 22px;">🌐</div>
+                <div style="font-size: 12.5px;">Web 浏览器</div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧摘要 -->
+        <aside class="summary">
+          <h3>📊 模板摘要</h3>
+          <div class="stat-row"><span>基础镜像</span><span class="v">python:3.11-slim</span></div>
+          <div class="stat-row"><span>预装软件</span><span class="v">9 项</span></div>
+          <div class="stat-row"><span>资源配额</span><span class="v">4C / 8GB / 20GB</span></div>
+          <div class="stat-row"><span>GPU 支持</span><span class="v">否</span></div>
+          <div class="stat-row"><span>连接方式</span><span class="v">3 种</span></div>
+          <div class="stat-row"><span>预估镜像大小</span><span class="v">~ 1.8 GB</span></div>
+          <div class="stat-row"><span>预估构建时间</span><span class="v">~ 3 分钟</span></div>
+
+          <div class="cost-estimate">
+            <h4>💰 资源成本估算</h4>
+            <div class="big">0.12 <span style="font-size: 13px; color: var(--text-2); font-weight: 400;">¥ / 小时 / 实例</span></div>
+            <div class="d">按学生使用量估算。100 学生每人 2 小时 ≈ 24 元</div>
+          </div>
+
+          <button class="btn" style="width: 100%; margin-top: 14px;">🧪 试构建</button>
+
+          <div class="test-result">
+            <span>✓</span>
+            <div>
+              <strong>上次构建成功</strong><br>
+              耗时 2m 48s · 镜像 1.75 GB · 11 层
+            </div>
+          </div>
+
+          <hr style="border: 0; border-top: 1px solid var(--border); margin: 16px 0;">
+
+          <h3 style="margin-bottom: 10px;">🔗 使用情况</h3>
+          <div style="font-size: 12.5px; color: var(--text-2); line-height: 2;">
+            <div class="flex-between"><span>引用课时</span><span style="color: var(--primary); font-weight: 500;">8 个</span></div>
+            <div class="flex-between"><span>当前运行实例</span><span style="color: var(--success); font-weight: 500;">18 个</span></div>
+            <div class="flex-between"><span>累计启动次数</span><span>1,245 次</span></div>
+          </div>
+
+          <div style="margin-top: 14px; padding: 10px 12px; background: #FEF3C7; border-radius: 6px; font-size: 12px; color: #92400E; line-height: 1.7;">
+            ⚠ 此模板已被 8 个课时引用。修改配置后，已启动的实例将继续使用旧配置，新启动的实例使用新配置。
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

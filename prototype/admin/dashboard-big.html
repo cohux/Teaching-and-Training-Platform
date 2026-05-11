@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实验大屏 · 在线教学视频平台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100vh; overflow: hidden;
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #E2E8F0;
+    background: #020617;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(99,102,241,0.25) 0%, transparent 40%),
+      radial-gradient(circle at 85% 85%, rgba(6,182,212,0.2) 0%, transparent 45%),
+      radial-gradient(circle at 50% 50%, rgba(236,72,153,0.1) 0%, transparent 60%);
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(99,102,241,0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(99,102,241,0.08) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.9), transparent 70%);
+  }
+
+  .screen {
+    position: relative; z-index: 1;
+    width: 100%; height: 100vh;
+    display: grid;
+    grid-template-rows: 80px 1fr 60px;
+    grid-template-columns: 1fr 1.6fr 1fr;
+    grid-template-areas:
+      "header header header"
+      "left   center right"
+      "ticker ticker ticker";
+    gap: 14px;
+    padding: 14px 20px 10px;
+  }
+
+  /* 顶部标题 */
+  .header {
+    grid-area: header;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 0 10px;
+  }
+  .title-block {
+    text-align: center; grid-column: 2;
+    background: linear-gradient(180deg, rgba(99,102,241,0.15), transparent);
+    padding: 10px 40px; border-radius: 12px;
+    position: relative;
+  }
+  .title-block h1 {
+    font-size: 28px; font-weight: 700; letter-spacing: 4px;
+    background: linear-gradient(90deg, #67E8F9 0%, #A5B4FC 50%, #F0ABFC 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: 0 0 20px rgba(165,180,252,0.3);
+  }
+  .title-block::before,
+  .title-block::after {
+    content: ""; position: absolute; top: 50%; width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(165,180,252,0.5), transparent);
+  }
+  .title-block::before { right: 100%; margin-right: 12px; }
+  .title-block::after { left: 100%; margin-left: 12px; transform: scaleX(-1); }
+
+  .left-info, .right-info {
+    display: flex; gap: 16px; align-items: center;
+    font-size: 13px; color: #94A3B8;
+  }
+  .right-info { justify-content: flex-end; }
+  .right-info .alert {
+    background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.4);
+    color: #FCA5A5; padding: 4px 10px; border-radius: 6px;
+    font-size: 12px; display: flex; align-items: center; gap: 4px;
+    animation: alertPulse 2s infinite;
+  }
+  @keyframes alertPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.3); }
+    50% { box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+  }
+  .clock {
+    font-family: "SF Mono", monospace;
+    font-size: 18px; color: #67E8F9; font-variant-numeric: tabular-nums;
+    background: rgba(103,232,249,0.08); padding: 6px 14px;
+    border-radius: 6px; border: 1px solid rgba(103,232,249,0.2);
+  }
+
+  /* 三栏主体 */
+  .panel {
+    background: rgba(15,23,42,0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 8px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .panel::before {
+    content: ""; position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #67E8F9, transparent);
+  }
+  .panel .corner {
+    position: absolute; width: 12px; height: 12px;
+    border: 2px solid #67E8F9;
+  }
+  .panel .c-tl { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+  .panel .c-tr { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+  .panel .c-bl { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+  .panel .c-br { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+  .panel-title {
+    font-size: 13px; font-weight: 500; letter-spacing: 2px;
+    color: #E2E8F0; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(99,102,241,0.15);
+  }
+  .panel-title::before {
+    content: ""; width: 3px; height: 14px;
+    background: linear-gradient(180deg, #67E8F9, #818CF8);
+    border-radius: 2px;
+  }
+
+  .left   { grid-area: left; display: flex; flex-direction: column; gap: 14px; }
+  .center { grid-area: center; display: flex; flex-direction: column; gap: 14px; }
+  .right  { grid-area: right; display: flex; flex-direction: column; gap: 14px; }
+  .left .panel, .center .panel, .right .panel { flex: 1; }
+
+  /* 核心指标卡片 */
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .kpi-card {
+    background: linear-gradient(135deg, rgba(30,41,59,0.7), rgba(15,23,42,0.4));
+    border: 1px solid rgba(99,102,241,0.3);
+    border-radius: 8px;
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .kpi-card::after {
+    content: ""; position: absolute;
+    right: -20px; top: -20px; width: 90px; height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(103,232,249,0.15), transparent 70%);
+  }
+  .kpi-card.v1 { border-color: rgba(103,232,249,0.4); }
+  .kpi-card.v2 { border-color: rgba(52,211,153,0.4); }
+  .kpi-card.v3 { border-color: rgba(251,191,36,0.4); }
+  .kpi-card.v4 { border-color: rgba(236,72,153,0.4); }
+
+  .kpi-label { font-size: 12px; color: #94A3B8; margin-bottom: 4px; }
+  .kpi-value {
+    font-size: 36px; font-weight: 700; letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1; margin-bottom: 4px;
+  }
+  .v1 .kpi-value { color: #67E8F9; text-shadow: 0 0 20px rgba(103,232,249,0.4); }
+  .v2 .kpi-value { color: #34D399; text-shadow: 0 0 20px rgba(52,211,153,0.4); }
+  .v3 .kpi-value { color: #FBBF24; text-shadow: 0 0 20px rgba(251,191,36,0.4); }
+  .v4 .kpi-value { color: #F0ABFC; text-shadow: 0 0 20px rgba(236,72,153,0.4); }
+
+  .kpi-trend { font-size: 11px; color: #94A3B8; display: flex; align-items: center; gap: 4px; }
+  .kpi-trend.up { color: #34D399; }
+  .kpi-trend.down { color: #F87171; }
+
+  /* 柱状图（班级分布） */
+  .bar-chart { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 10px; padding: 4px 0; }
+  .bar-row { font-size: 12px; }
+  .bar-row .bar-top {
+    display: flex; justify-content: space-between; margin-bottom: 5px;
+    color: #CBD5E1;
+  }
+  .bar-row .bar-top .v { color: #67E8F9; font-weight: 600; }
+  .bar-track {
+    height: 6px; background: rgba(99,102,241,0.15); border-radius: 3px; overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #67E8F9, #A78BFA);
+    position: relative;
+    box-shadow: 0 0 8px rgba(103,232,249,0.5);
+  }
+  .bar-fill::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  /* 趋势折线 */
+  .trend-chart { padding: 10px 0 0; }
+  .trend-chart svg { width: 100%; height: 150px; }
+
+  /* 实时会话列表 */
+  .session-list {
+    height: 100%; overflow: hidden; position: relative;
+  }
+  .session-scroll {
+    display: flex; flex-direction: column; gap: 6px;
+    animation: scrollUp 25s linear infinite;
+  }
+  @keyframes scrollUp {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+  }
+  .session-item {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 10px;
+    padding: 8px 10px; font-size: 12px;
+    background: rgba(30,41,59,0.4); border-radius: 6px;
+    border-left: 2px solid transparent;
+  }
+  .session-item.new { border-left-color: #34D399; animation: flashIn 1s; }
+  @keyframes flashIn {
+    0% { background: rgba(52,211,153,0.3); }
+    100% { background: rgba(30,41,59,0.4); }
+  }
+  .session-item .avatar {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff; font-size: 10px; font-weight: 600;
+  }
+  .a1 { background: linear-gradient(135deg, #6366F1, #A855F7); }
+  .a2 { background: linear-gradient(135deg, #06B6D4, #3B82F6); }
+  .a3 { background: linear-gradient(135deg, #10B981, #06B6D4); }
+  .a4 { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .a5 { background: linear-gradient(135deg, #EC4899, #8B5CF6); }
+  .session-item .info .name { color: #E2E8F0; font-weight: 500; }
+  .session-item .info .desc { color: #94A3B8; font-size: 11px; margin-top: 1px; }
+  .session-item .conn {
+    display: flex; align-items: center; gap: 4px; font-size: 11px;
+  }
+  .conn-term { color: #34D399; }
+  .conn-vnc { color: #F0ABFC; }
+  .conn-web { color: #60A5FA; }
+  .conn-jpy { color: #FBBF24; }
+
+  /* AI 调用时序 */
+  .ai-chart { padding: 6px 0; }
+  .ai-chart svg { width: 100%; height: 130px; }
+
+  /* 课程排行 */
+  .rank-list { display: flex; flex-direction: column; gap: 4px; }
+  .rank-item {
+    display: grid; grid-template-columns: 24px 1fr auto; gap: 10px;
+    padding: 7px 10px; border-radius: 6px; align-items: center;
+    background: rgba(30,41,59,0.3);
+    font-size: 12.5px;
+  }
+  .rank-item .num {
+    display: grid; place-items: center;
+    width: 22px; height: 22px; border-radius: 4px;
+    font-weight: 700; font-size: 11px; color: #94A3B8;
+    background: rgba(99,102,241,0.1);
+  }
+  .rank-item.top1 .num { background: linear-gradient(135deg, #F59E0B, #EF4444); color: #fff; box-shadow: 0 0 8px rgba(245,158,11,0.4); }
+  .rank-item.top2 .num { background: linear-gradient(135deg, #94A3B8, #64748B); color: #fff; }
+  .rank-item.top3 .num { background: linear-gradient(135deg, #B45309, #92400E); color: #fff; }
+  .rank-item .rname { color: #E2E8F0; }
+  .rank-item .rval { color: #67E8F9; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rank-item .mini-bar {
+    grid-column: 1 / -1;
+    height: 2px; background: rgba(99,102,241,0.1); border-radius: 1px;
+    margin-top: 4px; overflow: hidden;
+  }
+  .rank-item .mini-bar > div {
+    height: 100%; background: linear-gradient(90deg, #06B6D4, #8B5CF6);
+    border-radius: 1px;
+  }
+
+  /* 告警列表 */
+  .alert-list { display: flex; flex-direction: column; gap: 6px; }
+  .alert-row {
+    display: grid; grid-template-columns: 22px 1fr auto; gap: 8px;
+    padding: 7px 10px; border-radius: 6px;
+    font-size: 12px; background: rgba(30,41,59,0.35);
+  }
+  .alert-row.high { border-left: 3px solid #EF4444; }
+  .alert-row.mid { border-left: 3px solid #F59E0B; }
+  .alert-row.low { border-left: 3px solid #3B82F6; }
+  .alert-row .lv {
+    font-size: 10px; padding: 1px 4px; border-radius: 3px;
+  }
+  .alert-row.high .lv { background: rgba(239,68,68,0.2); color: #FCA5A5; }
+  .alert-row.mid .lv { background: rgba(245,158,11,0.2); color: #FCD34D; }
+  .alert-row.low .lv { background: rgba(59,130,246,0.2); color: #93C5FD; }
+  .alert-row .desc { color: #CBD5E1; }
+  .alert-row .time { color: #64748B; font-size: 11px; }
+
+  /* 环形进度 */
+  .ring-group { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .ring {
+    text-align: center;
+    padding: 10px;
+  }
+  .ring svg { width: 90px; height: 90px; }
+  .ring .r-val {
+    font-size: 22px; font-weight: 700; color: #67E8F9;
+    margin-top: -58px; position: relative; z-index: 1;
+  }
+  .ring .r-label { font-size: 11px; color: #94A3B8; margin-top: 38px; }
+
+  /* 中部主图：学生地理分布示意 */
+  .map-area {
+    position: relative; height: 280px;
+    background: radial-gradient(ellipse at center, rgba(99,102,241,0.2), transparent 70%);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .map-area svg { width: 100%; height: 100%; }
+  .map-dot {
+    position: absolute; width: 8px; height: 8px; border-radius: 50%;
+    background: #67E8F9; box-shadow: 0 0 10px #67E8F9;
+    animation: mapPulse 2s ease-in-out infinite;
+  }
+  .map-dot.hot {
+    width: 14px; height: 14px; background: #F472B6;
+    box-shadow: 0 0 16px #F472B6;
+  }
+  @keyframes mapPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.6; }
+  }
+
+  /* 底部跑马灯 */
+  .ticker {
+    grid-area: ticker;
+    background: rgba(15,23,42,0.6);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(99,102,241,0.2);
+    border-radius: 8px;
+    padding: 0 20px;
+    display: flex; align-items: center; gap: 18px;
+    overflow: hidden;
+  }
+  .ticker-label {
+    background: linear-gradient(90deg, #6366F1, #EC4899);
+    padding: 4px 12px; border-radius: 4px; font-size: 12px; font-weight: 500;
+    color: #fff; flex-shrink: 0;
+  }
+  .ticker-track {
+    display: flex; gap: 28px;
+    animation: tickerRoll 40s linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes tickerRoll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .ticker-item {
+    font-size: 13px; display: flex; align-items: center; gap: 6px;
+    color: #CBD5E1;
+  }
+  .ticker-item.c-ok { color: #6EE7B7; }
+  .ticker-item.c-new { color: #FCD34D; }
+  .ticker-item.c-exam { color: #93C5FD; }
+  .ticker-item.c-cert { color: #F0ABFC; }
+  .ticker-item strong { color: #fff; font-weight: 600; }
+
+  /* 顶部返回按钮 */
+  .back-btn {
+    position: fixed; top: 12px; left: 14px; z-index: 100;
+    background: rgba(15,23,42,0.7); backdrop-filter: blur(10px);
+    border: 1px solid rgba(99,102,241,0.3);
+    color: #E2E8F0; padding: 6px 12px; border-radius: 6px;
+    font-size: 12px; text-decoration: none;
+  }
+  .back-btn:hover { border-color: #67E8F9; color: #67E8F9; }
+</style>
+</head>
+<body>
+<a href="../index.html" class="back-btn">← 返回原型</a>
+
+<div class="screen">
+  <!-- 标题栏 -->
+  <div class="header">
+    <div class="left-info">
+      <span>📅 2026-05-11</span>
+      <span>·</span>
+      <span>周一</span>
+      <span>·</span>
+      <span>春季学期第 12 周</span>
+    </div>
+    <div class="title-block">
+      <h1>某某大学 · 在线教学实训平台</h1>
+      <div style="font-size: 12px; color: #A5B4FC; letter-spacing: 6px; margin-top: 4px;">
+        REAL-TIME OPERATIONS DASHBOARD
+      </div>
+    </div>
+    <div class="right-info">
+      <span class="alert">● 3 条告警</span>
+      <span class="clock" id="clock">14:32:18</span>
+    </div>
+  </div>
+
+  <!-- 左栏 -->
+  <div class="left">
+    <div class="panel">
+      <span class="corner c-tl"></span><span class="corner c-tr"></span>
+      <span class="corner c-bl"></span><span class="corner c-br"></span>
+      <div class="panel-title">🏫 学院在线分布</div>
+      <div class="bar-chart">
+        <div class="bar-row">
+          <div class="bar-top"><span>计算机学院</span><span class="v">428</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 90%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span>电子信息学院</span><span class="v">312</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 68%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span>软件学院</span><span class="v">276</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 60%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span>数学学院</span><span class="v">189</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 42%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span>自动化学院</span><span class="v">156</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 34%;"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-top"><span>外国语学院</span><span class="v">98</span></div>
+          <div class="bar-track"><div class="bar-fill" style="width: 22%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="corner c-tl"></span><span class="corner c-tr"></span>
+      <span class="corner c-bl"></span><span class="corner c-br"></span>
+      <div class="panel-title">📈 本周学习时长趋势</div>
+      <div class="trend-chart">
+        <svg viewBox="0 0 320 150" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="trendGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#67E8F9" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <g stroke="rgba(99,102,241,0.15)" stroke-width="1" fill="none">
+            <line x1="0" y1="30" x2="320" y2="30"/>
+            <line x1="0" y1="70" x2="320" y2="70"/>
+            <line x1="0" y1="110" x2="320" y2="110"/>
+          </g>
+          <path d="M0,110 L45,80 L90,100 L135,60 L180,75 L225,40 L270,55 L320,25 L320,150 L0,150 Z"
+                fill="url(#trendGrad)"/>
+          <path d="M0,110 L45,80 L90,100 L135,60 L180,75 L225,40 L270,55 L320,25"
+                stroke="#67E8F9" stroke-width="2" fill="none" stroke-linejoin="round"
+                style="filter: drop-shadow(0 0 4px #67E8F9);"/>
+          <g fill="#67E8F9">
+            <circle cx="0" cy="110" r="3"/>
+            <circle cx="45" cy="80" r="3"/>
+            <circle cx="90" cy="100" r="3"/>
+            <circle cx="135" cy="60" r="3"/>
+            <circle cx="180" cy="75" r="3"/>
+            <circle cx="225" cy="40" r="3"/>
+            <circle cx="270" cy="55" r="3"/>
+            <circle cx="320" cy="25" r="4" style="filter: drop-shadow(0 0 6px #67E8F9);"/>
+          </g>
+        </svg>
+        <div style="display: flex; justify-content: space-between; color: #64748B; font-size: 10px; padding: 0 2px;">
+          <span>周一</span><span>周二</span><span>周三</span><span>周四</span>
+          <span>周五</span><span>周六</span><span>周日</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="corner c-tl"></span><span class="corner c-tr"></span>
+      <span class="corner c-bl"></span><span class="corner c-br"></span>
+      <div class="panel-title">🎯 资源利用率</div>
+      <div class="ring-group">
+        <div class="ring">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(99,102,241,0.15)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#67E8F9" stroke-width="8"
+                    stroke-dasharray="251" stroke-dashoffset="65" stroke-linecap="round"
+                    transform="rotate(-90 50 50)"
+                    style="filter: drop-shadow(0 0 4px #67E8F9);"/>
+          </svg>
+          <div class="r-val">74%</div>
+          <div class="r-label">实训实例</div>
+        </div>
+        <div class="ring">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(99,102,241,0.15)" stroke-width="8"/>
+            <circle cx="50" cy="50" r="40" fill="none" stroke="#F0ABFC" stroke-width="8"
+                    stroke-dasharray="251" stroke-dashoffset="113" stroke-linecap="round"
+                    transform="rotate(-90 50 50)"
+                    style="filter: drop-shadow(0 0 4px #F0ABFC);"/>
+          </svg>
+          <div class="r-val" style="color: #F0ABFC;">55%</div>
+          <div class="r-label">GPU 算力</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 中栏 -->
+  <div class="center">
+    <!-- 核心指标 -->
+    <div class="kpi-row" style="flex: 0 0 auto;">
+      <div class="kpi-card v1">
+        <div class="kpi-label">当前在线学生</div>
+        <div class="kpi-value">1,459</div>
+        <div class="kpi-trend up">▲ 较昨日 +12.4%</div>
+      </div>
+      <div class="kpi-card v2">
+        <div class="kpi-label">进行中实训</div>
+        <div class="kpi-value">387</div>
+        <div class="kpi-trend up">▲ 实时增长 +6</div>
+      </div>
+      <div class="kpi-card v3">
+        <div class="kpi-label">今日 AI 调用</div>
+        <div class="kpi-value">12,856</div>
+        <div class="kpi-trend up">▲ 较昨日 +28.5%</div>
+      </div>
+      <div class="kpi-card v4">
+        <div class="kpi-label">今日完成课时</div>
+        <div class="kpi-value">4,263</div>
+        <div class="kpi-trend up">▲ 达成率 92%</div>
+      </div>
+    </div>
+
+    <!-- 学生分布地图 -->
+    <div class="panel">
+      <span class="corner c-tl"></span><span class="corner c-tr"></span>
+      <span class="corner c-bl"></span><span class="corner c-br"></span>
+      <div class="panel-title">🌏 学生在线分布 · 实时 <span style="font-size: 11px; color: #94A3B8; letter-spacing: 0; margin-left: auto;">在线 <strong style="color:#67E8F9;">1,459</strong> 人 · 23 省 · 156 城市</span></div>
+      <div class="map-area">
+        <svg viewBox="0 0 600 280" preserveAspectRatio="xMidYMid meet">
+          <!-- 简化的中国轮廓 -->
+          <path d="M120,80 Q180,60 250,70 L320,60 Q400,50 460,75 Q510,95 520,130 Q530,175 500,210 Q460,240 400,235 L310,230 Q250,225 200,220 Q140,210 110,180 Q90,140 120,80 Z"
+                fill="rgba(99,102,241,0.08)" stroke="rgba(103,232,249,0.3)" stroke-width="1.5"/>
+          <!-- 海南 -->
+          <path d="M350,240 Q370,245 380,255 Q375,265 355,262 Q345,255 350,240 Z"
+                fill="rgba(99,102,241,0.08)" stroke="rgba(103,232,249,0.3)" stroke-width="1.5"/>
+          <!-- 扫描线 -->
+          <line x1="0" y1="140" x2="600" y2="140" stroke="rgba(103,232,249,0.25)" stroke-width="1" stroke-dasharray="4 4">
+            <animate attributeName="y1" values="40;240;40" dur="6s" repeatCount="indefinite"/>
+            <animate attributeName="y2" values="40;240;40" dur="6s" repeatCount="indefinite"/>
+          </line>
+        </svg>
+        <!-- 热力点 -->
+        <div class="map-dot hot" style="left: 48%; top: 55%;"></div>
+        <div class="map-dot hot" style="left: 52%; top: 48%;"></div>
+        <div class="map-dot hot" style="left: 60%; top: 60%;"></div>
+        <div class="map-dot" style="left: 35%; top: 45%;"></div>
+        <div class="map-dot" style="left: 42%; top: 30%;"></div>
+        <div class="map-dot" style="left: 65%; top: 35%;"></div>
+        <div class="map-dot" style="left: 28%; top: 65%;"></div>
+        <div class="map-dot" style="left: 55%; top: 68%;"></div>
+        <div class="map-dot" style="left: 45%; top: 78%;"></div>
+        <div class="map-dot" style="left: 72%; top: 55%;"></div>
+        <div class="map-dot" style="left: 38%; top: 72%;"></div>
+        <div class="map-dot" style="left: 50%; top: 38%;"></div>
+      </div>
+    </div>
+
+    <!-- AI 调用时序 -->
+    <div class="panel">
+      <span class="corner c-tl"></span><span class="corner c-tr"></span>
+      <span class="corner c-bl"></span><span class="corner c-br"></span>
+      <div class="panel-title">🤖 AI 调用时序分布（按小时）<span style="font-size: 11px; color: #94A3B8; letter-spacing: 0; margin-left: auto;">今日 12,856 次 · 峰值 1,240/h</span></div>
+      <div class="ai-chart">
+        <svg viewBox="0 0 600 130" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="barGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.1"/>
+              <stop offset="100%" stop-color="#FBBF24" stop-opacity="0.95"/>
+            </linearGradient>
+          </defs>
+          <g>
+            <!-- 24 小时柱子 -->
+            <rect x="10" y="110" width="16" height="10" fill="url(#barGrad)" rx="2"/>
+            <rect x="35" y="113" width="16" height="7" fill="url(#barGrad)" rx="2"/>
+            <rect x="60" y="115" width="16" height="5" fill="url(#barGrad)" rx="2"/>
+            <rect x="85" y="117" width="16" height="3" fill="url(#barGrad)" rx="2"/>
+            <rect x="110" y="117" width="16" height="3" fill="url(#barGrad)" rx="2"/>
+            <rect x="135" y="114" width="16" height="6" fill="url(#barGrad)" rx="2"/>
+            <rect x="160" y="100" width="16" height="20" fill="url(#barGrad)" rx="2"/>
+            <rect x="185" y="75" width="16" height="45" fill="url(#barGrad)" rx="2"/>
+            <rect x="210" y="50" width="16" height="70" fill="url(#barGrad)" rx="2"/>
+            <rect x="235" y="35" width="16" height="85" fill="url(#barGrad)" rx="2"/>
+            <rect x="260" y="30" width="16" height="90" fill="url(#barGrad)" rx="2"/>
+            <rect x="285" y="55" width="16" height="65" fill="url(#barGrad)" rx="2"/>
+            <rect x="310" y="45" width="16" height="75" fill="url(#barGrad)" rx="2"/>
+            <rect x="335" y="25" width="16" height="95" fill="url(#barGrad)" rx="2"/>
+            <rect x="360" y="15" width="16" height="105" fill="url(#barGrad)" rx="2" style="filter: drop-shadow(0 0 6px #FBBF24);"/>
+            <rect x="385" y="40" width="16" height="80" fill="url(#barGrad)" rx="2"/>
+            <rect x="410" y="50" width="16" height="70" fill="url(#barGrad)" rx="2"/>
+            <rect x="435" y="65" width="16" height="55" fill="url(#barGrad)" rx="2"/>
+            <rect x="460" y="80" width="16" height="40" fill="url(#barGrad)" rx="2"/>
+            <rect x="485" y="90" width="16" height="30" fill="url(#barGrad)" rx="2"/>
+            <rect x="510" y="95" width="16" height="25" fill="url(#barGrad)" rx="2"/>
+            <rect x="535" y="105" width="16" height="15" fill="url(#barGrad)" rx="2"/>
+            <rect x="560" y="108" width="16" height="12" fill="url(#barGrad)" rx="2"/>
+            <rect x="585" y="114" width="16" height="6" fill="url(#barGrad)" rx="2"/>
+          </g>
+        </svg>
+        <div style="display: flex; justify-content: space-between; color: #64748B; font-size: 10px; padding: 0 2px;">
+          <span>0:00</span><span>4:00</span><span>8:00</span><span>12:00</span>
+          <span>16:00</span><span>20:00</span><span>24:00</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 14px; margin-top: 8px; padding-top: 10px; border-top: 1px solid rgba(99,102,241,0.15); font-size: 11.5px;">
+        <span style="color: #94A3B8;">调用分布:</span>
+        <span style="color: #FBBF24;">● AI 助手 58%</span>
+        <span style="color: #F0ABFC;">● AI 出题 22%</span>
+        <span style="color: #67E8F9;">● 环境工坊 12%</span>
+        <span style="color: #A7F3D0;">● 教研助手 8%</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右栏 -->
+  <div class="right">
+    <div class="panel" style="flex: 0 0 auto;">
+      <span class="corner c-tl"></span><span class="corner c-tr"></span>
+      <span class="corner c-bl"></span><span class="corner c-br"></span>
+      <div class="panel-title">🚨 实时告警</div>
+      <div class="alert-list">
+        <div class="alert-row high">
+          <span class="lv">高</span>
+          <div class="desc">lab-node-03 CPU 92%</div>
+          <span class="time">3 分钟前</span>
+        </div>
+        <div class="alert-row mid">
+          <span class="lv">中</span>
+          <div class="desc">实训调度延迟升高</div>
+          <span class="time">12 分钟前</span>
+        </div>
+        <div class="alert-row low">
+          <span class="lv">低</span>
+          <div class="desc">AI API 队列积压 24</div>
+          <span class="time">1 小时前</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <span class="corner c-tl"></span><span class="corner c-tr"></span>
+      <span class="corner c-bl"></span><span class="corner c-br"></span>
+      <div class="panel-title">🏆 课程学习热度 Top 6</div>
+      <div class="rank-list">
+        <div class="rank-item top1">
+          <span class="num">1</span>
+          <span class="rname">云原生与容器技术</span>
+          <span class="rval">12.4k</span>
+          <div class="mini-bar"><div style="width: 100%;"></div></div>
+        </div>
+        <div class="rank-item top2">
+          <span class="num">2</span>
+          <span class="rname">Python 数据分析</span>
+          <span class="rval">10.8k</span>
+          <div class="mini-bar"><div style="width: 87%;"></div></div>
+        </div>
+        <div class="rank-item top3">
+          <span class="num">3</span>
+          <span class="rname">Java 微服务架构</span>
+          <span class="rval">9.5k</span>
+          <div class="mini-bar"><div style="width: 76%;"></div></div>
+        </div>
+        <div class="rank-item">
+          <span class="num">4</span>
+          <span class="rname">机器学习入门</span>
+          <span class="rval">8.2k</span>
+          <div class="mini-bar"><div style="width: 66%;"></div></div>
+        </div>
+        <div class="rank-item">
+          <span class="num">5</span>
+          <span class="rname">网络安全基础</span>
+          <span class="rval">6.4k</span>
+          <div class="mini-bar"><div style="width: 52%;"></div></div>
+        </div>
+        <div class="rank-item">
+          <span class="num">6</span>
+          <span class="rname">React 前端工程</span>
+          <span class="rval">5.1k</span>
+          <div class="mini-bar"><div style="width: 41%;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="overflow: hidden;">
+      <span class="corner c-tl"></span><span class="corner c-tr"></span>
+      <span class="corner c-bl"></span><span class="corner c-br"></span>
+      <div class="panel-title">⚡ 实时实训会话</div>
+      <div class="session-list">
+        <div class="session-scroll">
+          <!-- 循环滚动，重复一组 -->
+          <div class="session-item new">
+            <div class="avatar a1">陈</div>
+            <div class="info">
+              <div class="name">陈小明 · 2024001</div>
+              <div class="desc">🕸 Docker 拓扑 · 08:32</div>
+            </div>
+            <div class="conn conn-term">⌨ 终端</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a2">李</div>
+            <div class="info">
+              <div class="name">李小华 · 2024015</div>
+              <div class="desc">🔬 Jupyter · pandas 清洗</div>
+            </div>
+            <div class="conn conn-jpy">📊 Jupyter</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a3">王</div>
+            <div class="info">
+              <div class="name">王小强 · 2024023</div>
+              <div class="desc">🎯 DVWA 靶场</div>
+            </div>
+            <div class="conn conn-vnc">🖼 VNC</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a4">赵</div>
+            <div class="info">
+              <div class="name">赵小丽 · 2024007</div>
+              <div class="desc">🤖 人脸识别实验</div>
+            </div>
+            <div class="conn conn-jpy">📷 摄像头</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a5">孙</div>
+            <div class="info">
+              <div class="name">孙小月 · 2024042</div>
+              <div class="desc">🌐 Flask + Redis</div>
+            </div>
+            <div class="conn conn-web">🌐 浏览器</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a1">刘</div>
+            <div class="info">
+              <div class="name">刘小龙 · 2024034</div>
+              <div class="desc">☕ Spring Cloud 微服务</div>
+            </div>
+            <div class="conn conn-term">⌨ 终端</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a2">周</div>
+            <div class="info">
+              <div class="name">周小凡 · 2024019</div>
+              <div class="desc">🔬 语音识别 · ASR</div>
+            </div>
+            <div class="conn conn-jpy">🎤 麦克风</div>
+          </div>
+          <!-- 复制一份实现无缝滚动 -->
+          <div class="session-item">
+            <div class="avatar a1">陈</div>
+            <div class="info">
+              <div class="name">陈小明 · 2024001</div>
+              <div class="desc">🕸 Docker 拓扑 · 08:45</div>
+            </div>
+            <div class="conn conn-term">⌨ 终端</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a2">李</div>
+            <div class="info">
+              <div class="name">李小华 · 2024015</div>
+              <div class="desc">🔬 Jupyter · pandas 清洗</div>
+            </div>
+            <div class="conn conn-jpy">📊 Jupyter</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a3">王</div>
+            <div class="info">
+              <div class="name">王小强 · 2024023</div>
+              <div class="desc">🎯 DVWA 靶场</div>
+            </div>
+            <div class="conn conn-vnc">🖼 VNC</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a4">赵</div>
+            <div class="info">
+              <div class="name">赵小丽 · 2024007</div>
+              <div class="desc">🤖 人脸识别实验</div>
+            </div>
+            <div class="conn conn-jpy">📷 摄像头</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a5">孙</div>
+            <div class="info">
+              <div class="name">孙小月 · 2024042</div>
+              <div class="desc">🌐 Flask + Redis</div>
+            </div>
+            <div class="conn conn-web">🌐 浏览器</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a1">刘</div>
+            <div class="info">
+              <div class="name">刘小龙 · 2024034</div>
+              <div class="desc">☕ Spring Cloud 微服务</div>
+            </div>
+            <div class="conn conn-term">⌨ 终端</div>
+          </div>
+          <div class="session-item">
+            <div class="avatar a2">周</div>
+            <div class="info">
+              <div class="name">周小凡 · 2024019</div>
+              <div class="desc">🔬 语音识别 · ASR</div>
+            </div>
+            <div class="conn conn-jpy">🎤 麦克风</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部跑马灯 -->
+  <div class="ticker">
+    <div class="ticker-label">📢 学习动态</div>
+    <div class="ticker-track">
+      <span class="ticker-item c-ok">✓ <strong>陈小明</strong> 完成「Docker 镜像构建」实训</span>
+      <span class="ticker-item c-cert">🏅 <strong>李小华</strong> 获得「省级一等奖」认证</span>
+      <span class="ticker-item c-new">✨ <strong>王教授</strong> 发布新课程「Kubernetes 实战」</span>
+      <span class="ticker-item c-exam">📝 <strong>2024 级 1 班</strong> 完成 Python 期中考试 · 平均 86.3 分</span>
+      <span class="ticker-item c-ok">✓ <strong>赵小丽</strong> 通过「人脸识别实验」自动评测 · 95 分</span>
+      <span class="ticker-item c-cert">🏅 <strong>孙小月</strong> 获得「AWS Cloud Practitioner」认证</span>
+      <span class="ticker-item c-new">🕸 <strong>张教授</strong> 新建拓扑「Web 渗透靶场 V2」</span>
+      <span class="ticker-item c-ok">✓ <strong>刘小龙</strong> 连续 30 天学习打卡</span>
+      <span class="ticker-item c-exam">📝 <strong>计算机学院</strong> 累计完成实训 4,263 次</span>
+      <!-- 重复一份 -->
+      <span class="ticker-item c-ok">✓ <strong>陈小明</strong> 完成「Docker 镜像构建」实训</span>
+      <span class="ticker-item c-cert">🏅 <strong>李小华</strong> 获得「省级一等奖」认证</span>
+      <span class="ticker-item c-new">✨ <strong>王教授</strong> 发布新课程「Kubernetes 实战」</span>
+      <span class="ticker-item c-exam">📝 <strong>2024 级 1 班</strong> 完成 Python 期中考试 · 平均 86.3 分</span>
+      <span class="ticker-item c-ok">✓ <strong>赵小丽</strong> 通过「人脸识别实验」自动评测 · 95 分</span>
+      <span class="ticker-item c-cert">🏅 <strong>孙小月</strong> 获得「AWS Cloud Practitioner」认证</span>
+      <span class="ticker-item c-new">🕸 <strong>张教授</strong> 新建拓扑「Web 渗透靶场 V2」</span>
+      <span class="ticker-item c-ok">✓ <strong>刘小龙</strong> 连续 30 天学习打卡</span>
+      <span class="ticker-item c-exam">📝 <strong>计算机学院</strong> 累计完成实训 4,263 次</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 实时时钟
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getHours()).padStart(2, '0');
+    const m = String(now.getMinutes()).padStart(2, '0');
+    const s = String(now.getSeconds()).padStart(2, '0');
+    const el = document.getElementById('clock');
+    if (el) el.textContent = `${h}:${m}:${s}`;
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // KPI 数字轻微抖动模拟实时变化
+  const kpis = document.querySelectorAll('.kpi-value');
+  setInterval(() => {
+    kpis.forEach(el => {
+      const n = parseInt(el.textContent.replace(/[,.]/g, ''));
+      if (!isNaN(n)) {
+        const delta = Math.floor(Math.random() * 5) - 1;
+        const val = n + delta;
+        el.textContent = val.toLocaleString();
+      }
+    });
+  }, 3000);
+</script>
+</body>
+</html>

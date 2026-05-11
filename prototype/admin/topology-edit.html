@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>拓扑编辑器 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .editor-layout {
+    display: grid;
+    grid-template-columns: 240px 1fr 320px;
+    gap: 12px;
+    height: calc(100vh - 105px);
+  }
+  @media (max-width: 1200px) { .editor-layout { grid-template-columns: 1fr; height: auto; } }
+
+  /* 左侧：节点面板 */
+  .node-palette {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow-y: auto;
+    padding: 14px;
+  }
+  .palette-group h5 {
+    font-size: 11px; color: var(--text-3); text-transform: uppercase;
+    letter-spacing: 0.08em; margin: 12px 4px 8px;
+  }
+  .palette-group h5:first-child { margin-top: 0; }
+
+  .node-tile {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 10px; border: 1px solid var(--border); border-radius: 8px;
+    cursor: grab; background: #fff; margin-bottom: 6px;
+    font-size: 13px; transition: all 0.15s;
+  }
+  .node-tile:hover { border-color: var(--primary); background: var(--primary-light); transform: translateX(3px); }
+  .node-tile .tile-ico {
+    width: 30px; height: 30px; border-radius: 6px;
+    display: grid; place-items: center; font-size: 15px;
+    flex-shrink: 0;
+  }
+  .tile-server { background: #E0E7FF; color: #4F46E5; }
+  .tile-db { background: #FEF3C7; color: #92400E; }
+  .tile-web { background: #DBEAFE; color: #1E40AF; }
+  .tile-router { background: #FCE7F3; color: #9D174D; }
+  .tile-client { background: #D1FAE5; color: #065F46; }
+  .tile-fw { background: #FEE2E2; color: #991B1B; }
+
+  /* 画布区 */
+  .canvas-wrap {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .canvas-toolbar {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .canvas-tools { display: flex; gap: 4px; }
+  .canvas-tools button {
+    border: 1px solid var(--border); background: #fff;
+    width: 32px; height: 32px; border-radius: 6px;
+    cursor: pointer; font-size: 13px;
+  }
+  .canvas-tools button:hover { border-color: var(--primary); color: var(--primary); }
+  .canvas-tools button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .canvas-tools .divider { width: 1px; background: var(--border); margin: 4px 2px; }
+
+  .canvas {
+    flex: 1; position: relative;
+    background: #F8FAFC;
+    background-image:
+      linear-gradient(#E2E8F0 1px, transparent 1px),
+      linear-gradient(90deg, #E2E8F0 1px, transparent 1px);
+    background-size: 20px 20px;
+    overflow: hidden;
+    min-height: 500px;
+  }
+
+  /* 画布上的节点 */
+  .topo-node {
+    position: absolute; cursor: move;
+    user-select: none; z-index: 2;
+  }
+  .topo-node .node-box {
+    background: #fff;
+    border: 2px solid var(--primary);
+    border-radius: 12px;
+    padding: 12px 14px 8px;
+    min-width: 130px; text-align: center;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+    position: relative;
+  }
+  .topo-node.selected .node-box {
+    border-color: #F59E0B;
+    box-shadow: 0 0 0 4px rgba(245,158,11,0.15), 0 4px 16px rgba(15,23,42,0.12);
+  }
+  .topo-node .big-ico {
+    font-size: 28px; line-height: 1; margin-bottom: 4px;
+  }
+  .topo-node .n-name { font-size: 13px; font-weight: 600; color: var(--text-1); margin-bottom: 2px; }
+  .topo-node .n-host { font-size: 11px; color: var(--text-3); font-family: monospace; }
+  .topo-node .conn-tag {
+    display: inline-block; margin-top: 6px;
+    padding: 1px 8px; border-radius: 10px;
+    font-size: 10px; font-weight: 500;
+  }
+  .topo-node .port-dot {
+    position: absolute;
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #fff; border: 2px solid var(--primary);
+  }
+  .topo-node .port-left { left: -5px; top: 50%; transform: translateY(-50%); }
+  .topo-node .port-right { right: -5px; top: 50%; transform: translateY(-50%); }
+  .topo-node .port-top { top: -5px; left: 50%; transform: translateX(-50%); }
+  .topo-node .port-bottom { bottom: -5px; left: 50%; transform: translateX(-50%); }
+
+  .connections { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  .conn-line { fill: none; stroke: #6366F1; stroke-width: 2; }
+  .conn-line.dashed { stroke-dasharray: 6 4; }
+  .conn-line.red { stroke: #EF4444; }
+  .conn-label {
+    font-size: 11px; fill: var(--text-2);
+    paint-order: stroke; stroke: #F8FAFC; stroke-width: 3;
+  }
+
+  /* 右侧属性面板 */
+  .prop-panel {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow-y: auto; padding: 16px;
+  }
+  .prop-panel h4 { margin: 0 0 4px; font-size: 14px; }
+  .prop-panel .hint { color: var(--text-3); font-size: 12px; margin-bottom: 14px; }
+
+  .conn-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .conn-opt {
+    padding: 10px 8px; border: 1.5px solid var(--border); border-radius: 8px;
+    text-align: center; cursor: pointer; font-size: 12px;
+  }
+  .conn-opt:hover { border-color: var(--primary); }
+  .conn-opt.on { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 500; }
+  .conn-opt .ic { font-size: 18px; display: block; margin-bottom: 2px; }
+
+  .icon-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+  .icon-grid button {
+    border: 1.5px solid var(--border); background: #fff;
+    padding: 6px; border-radius: 6px; cursor: pointer;
+    font-size: 16px; aspect-ratio: 1;
+  }
+  .icon-grid button:hover { border-color: var(--primary); }
+  .icon-grid button.on { background: var(--primary-light); border-color: var(--primary); }
+
+  .topo-info {
+    background: var(--bg); border-radius: 8px; padding: 12px;
+    font-size: 12.5px; line-height: 1.9; color: var(--text-2);
+    margin-bottom: 14px;
+  }
+  .topo-info .row { display: flex; justify-content: space-between; }
+
+  .connection-list .ci {
+    display: flex; align-items: center; gap: 8px;
+    padding: 8px 10px; background: var(--bg); border-radius: 6px;
+    font-size: 12.5px; margin-bottom: 6px;
+  }
+  .connection-list .ci .arrow { color: var(--text-3); }
+
+  .tab-switch {
+    display: flex; background: var(--bg); padding: 3px;
+    border-radius: 6px; margin-bottom: 14px;
+  }
+  .tab-switch button {
+    flex: 1; border: 0; background: transparent;
+    padding: 6px 10px; border-radius: 4px;
+    font-family: inherit; font-size: 12.5px; color: var(--text-2);
+    cursor: pointer;
+  }
+  .tab-switch button.active { background: #fff; color: var(--primary); font-weight: 500; box-shadow: var(--shadow-sm); }
+
+  /* 缩略图 */
+  .minimap {
+    position: absolute;
+    bottom: 14px; right: 14px;
+    width: 160px; height: 100px;
+    background: rgba(255,255,255,0.95);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px;
+    z-index: 3;
+    box-shadow: var(--shadow);
+  }
+  .minimap svg { width: 100%; height: 100%; }
+  .minimap .viewport {
+    stroke: var(--primary); stroke-width: 1.5;
+    fill: rgba(79,70,229,0.08);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html" class="active">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./topology-list.html" style="color: var(--text-3);">实验拓扑</a>
+        <span style="color: var(--text-3);"> / </span>
+        Web 渗透攻防靶场
+      </div>
+      <div class="actions">
+        <span class="muted text-sm">● 已自动保存</span>
+        <button class="btn">⬇ 导出 YAML</button>
+        <button class="btn">🖼 导出图片</button>
+        <button class="btn">👁 学生预览</button>
+        <button class="btn primary">发布拓扑</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content" style="padding-top: 12px;">
+      <div class="editor-layout">
+        <!-- 左侧：节点面板 -->
+        <aside class="node-palette">
+          <div class="palette-group">
+            <h5>服务器节点</h5>
+            <div class="node-tile">
+              <div class="tile-ico tile-server">🖥</div>
+              <div><div>通用服务器</div><div class="muted text-sm">Linux 通用</div></div>
+            </div>
+            <div class="node-tile">
+              <div class="tile-ico tile-web">🌐</div>
+              <div><div>Web 服务器</div><div class="muted text-sm">Nginx / Apache</div></div>
+            </div>
+            <div class="node-tile">
+              <div class="tile-ico tile-db">🗄</div>
+              <div><div>数据库</div><div class="muted text-sm">MySQL / PG / Redis</div></div>
+            </div>
+            <div class="node-tile">
+              <div class="tile-ico tile-server" style="background: #F3E8FF; color: #7C3AED;">☸</div>
+              <div><div>K8s 节点</div><div class="muted text-sm">Master / Worker</div></div>
+            </div>
+          </div>
+
+          <div class="palette-group">
+            <h5>网络设备</h5>
+            <div class="node-tile">
+              <div class="tile-ico tile-router">📡</div>
+              <div><div>路由器</div><div class="muted text-sm">L3 交换</div></div>
+            </div>
+            <div class="node-tile">
+              <div class="tile-ico tile-fw">🛡</div>
+              <div><div>防火墙</div><div class="muted text-sm">iptables / 规则</div></div>
+            </div>
+          </div>
+
+          <div class="palette-group">
+            <h5>客户端与攻击机</h5>
+            <div class="node-tile">
+              <div class="tile-ico tile-client">💻</div>
+              <div><div>工作站</div><div class="muted text-sm">VNC 桌面</div></div>
+            </div>
+            <div class="node-tile">
+              <div class="tile-ico" style="background: #1E293B; color: #fff;">💀</div>
+              <div><div>Kali 攻击机</div><div class="muted text-sm">VNC 桌面</div></div>
+            </div>
+            <div class="node-tile">
+              <div class="tile-ico" style="background: #FEF2F2; color: #DC2626;">🎯</div>
+              <div><div>靶机</div><div class="muted text-sm">DVWA/sqli-labs</div></div>
+            </div>
+          </div>
+
+          <div class="palette-group">
+            <h5>外部服务</h5>
+            <div class="node-tile">
+              <div class="tile-ico" style="background: #FEF3C7; color: #92400E;">☁</div>
+              <div><div>公网服务</div><div class="muted text-sm">模拟外部 API</div></div>
+            </div>
+          </div>
+
+          <div class="palette-group">
+            <h5>AI 实验节点</h5>
+            <div class="node-tile">
+              <div class="tile-ico" style="background: #FEF3C7; color: #92400E;">📓</div>
+              <div><div>Jupyter 环境</div><div class="muted text-sm">Notebook / Lab</div></div>
+            </div>
+            <div class="node-tile">
+              <div class="tile-ico" style="background: #CFFAFE; color: #155E75;">📷</div>
+              <div><div>摄像头实验</div><div class="muted text-sm">人脸识别 / 检测</div></div>
+            </div>
+            <div class="node-tile">
+              <div class="tile-ico" style="background: #FCE7F3; color: #9D174D;">🎤</div>
+              <div><div>麦克风实验</div><div class="muted text-sm">语音识别 / ASR</div></div>
+            </div>
+            <div class="node-tile">
+              <div class="tile-ico" style="background: #EDE9FE; color: #6D28D9;">⚡</div>
+              <div><div>GPU 推理节点</div><div class="muted text-sm">PyTorch / TF</div></div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 中间：画布 -->
+        <section class="canvas-wrap">
+          <div class="canvas-toolbar">
+            <div class="canvas-tools">
+              <button class="on" title="选择">↖</button>
+              <button title="连线">🔗</button>
+              <button title="橡皮">🧹</button>
+              <div class="divider"></div>
+              <button title="放大">＋</button>
+              <button title="缩小">−</button>
+              <button title="适应">⊟</button>
+              <div class="divider"></div>
+              <button title="撤销">↶</button>
+              <button title="重做">↷</button>
+              <button title="对齐">⊞</button>
+            </div>
+            <div class="flex-gap">
+              <span class="muted text-sm">缩放 100%</span>
+              <button class="btn sm">▶ 试部署</button>
+            </div>
+          </div>
+
+          <div class="canvas">
+            <!-- 连线层 -->
+            <svg class="connections">
+              <!-- 攻击机 -> 防火墙 -->
+              <path d="M 220 170 Q 280 170 340 170" class="conn-line red"/>
+              <text x="280" y="158" class="conn-label" text-anchor="middle">攻击流量 · TCP</text>
+              <!-- 防火墙 -> 靶机 -->
+              <path d="M 470 170 Q 530 170 590 170" class="conn-line"/>
+              <text x="530" y="158" class="conn-label" text-anchor="middle">80/443</text>
+              <!-- 靶机 -> DB -->
+              <path d="M 660 200 Q 660 280 660 340" class="conn-line dashed"/>
+              <text x="680" y="280" class="conn-label">3306</text>
+              <!-- 管理口 -->
+              <path d="M 150 200 Q 150 300 400 340" class="conn-line dashed" stroke="#10B981"/>
+              <text x="210" y="320" class="conn-label" fill="#059669">管理 SSH</text>
+            </svg>
+
+            <!-- 节点：Kali 攻击机 -->
+            <div class="topo-node" style="left: 90px; top: 120px;">
+              <div class="node-box" style="border-color: #1E293B; background: #F8FAFC;">
+                <div class="big-ico">💀</div>
+                <div class="n-name">Kali 攻击机</div>
+                <div class="n-host">10.0.1.10</div>
+                <span class="conn-tag" style="background: #FCE7F3; color: #9D174D;">🖼 VNC 桌面</span>
+                <div class="port-dot port-right"></div>
+                <div class="port-dot port-bottom"></div>
+              </div>
+            </div>
+
+            <!-- 节点：防火墙 选中 -->
+            <div class="topo-node selected" style="left: 340px; top: 120px;">
+              <div class="node-box" style="border-color: #F59E0B;">
+                <div class="big-ico">🛡</div>
+                <div class="n-name">防火墙网关</div>
+                <div class="n-host">10.0.0.1</div>
+                <span class="conn-tag" style="background: #D1FAE5; color: #065F46;">⌨ Web 终端</span>
+                <div class="port-dot port-left"></div>
+                <div class="port-dot port-right"></div>
+              </div>
+            </div>
+
+            <!-- 节点：DVWA 靶机 -->
+            <div class="topo-node" style="left: 590px; top: 120px;">
+              <div class="node-box" style="border-color: #DC2626;">
+                <div class="big-ico">🎯</div>
+                <div class="n-name">DVWA 靶机</div>
+                <div class="n-host">10.0.2.20</div>
+                <span class="conn-tag" style="background: #DBEAFE; color: #1E40AF;">🌐 浏览器</span>
+                <div class="port-dot port-left"></div>
+                <div class="port-dot port-bottom"></div>
+              </div>
+            </div>
+
+            <!-- 节点：数据库 -->
+            <div class="topo-node" style="left: 600px; top: 340px;">
+              <div class="node-box" style="border-color: #D97706;">
+                <div class="big-ico">🗄</div>
+                <div class="n-name">MySQL 数据库</div>
+                <div class="n-host">10.0.2.30</div>
+                <span class="conn-tag" style="background: #FEF3C7; color: #92400E;">🗄 仅后端</span>
+                <div class="port-dot port-top"></div>
+              </div>
+            </div>
+
+            <!-- 节点：教师控制机 -->
+            <div class="topo-node" style="left: 340px; top: 340px;">
+              <div class="node-box" style="border-color: #059669;">
+                <div class="big-ico">🔧</div>
+                <div class="n-name">教师观察机</div>
+                <div class="n-host">10.0.0.99</div>
+                <span class="conn-tag" style="background: #D1FAE5; color: #065F46;">⌨ 终端</span>
+                <div class="port-dot port-top"></div>
+              </div>
+            </div>
+
+            <!-- 缩略图 -->
+            <div class="minimap">
+              <svg viewBox="0 0 160 80">
+                <rect x="10" y="28" width="26" height="14" rx="2" fill="#1E293B"/>
+                <rect x="50" y="28" width="26" height="14" rx="2" fill="#F59E0B"/>
+                <rect x="90" y="28" width="26" height="14" rx="2" fill="#DC2626"/>
+                <rect x="90" y="56" width="26" height="14" rx="2" fill="#D97706"/>
+                <rect x="50" y="56" width="26" height="14" rx="2" fill="#059669"/>
+                <line x1="36" y1="35" x2="50" y2="35" stroke="#EF4444" stroke-width="1"/>
+                <line x1="76" y1="35" x2="90" y2="35" stroke="#6366F1" stroke-width="1"/>
+                <line x1="103" y1="42" x2="103" y2="56" stroke="#6366F1" stroke-width="1" stroke-dasharray="2 2"/>
+                <rect class="viewport" x="5" y="20" width="120" height="55" rx="3"/>
+              </svg>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：属性面板 -->
+        <aside class="prop-panel">
+          <div class="tab-switch">
+            <button class="active">节点属性</button>
+            <button>拓扑信息</button>
+          </div>
+
+          <h4>防火墙网关</h4>
+          <div class="hint">当前选中的节点，修改立即生效</div>
+
+          <div class="form-item">
+            <label>节点名称</label>
+            <input class="input" value="防火墙网关">
+          </div>
+
+          <div class="form-item">
+            <label>节点图标</label>
+            <div class="icon-grid">
+              <button>🖥</button>
+              <button>🌐</button>
+              <button>🗄</button>
+              <button>📡</button>
+              <button class="on">🛡</button>
+              <button>💻</button>
+              <button>💀</button>
+              <button>🎯</button>
+              <button>☁</button>
+              <button>🔧</button>
+              <button>☸</button>
+              <button>🔀</button>
+            </div>
+          </div>
+
+          <div class="form-item">
+            <label>关联环境模板 *</label>
+            <select class="select">
+              <option>ubuntu-22.04-firewall</option>
+              <option>alpine-minimal</option>
+              <option>debian-net-tools</option>
+            </select>
+            <div class="muted text-sm" style="margin-top: 4px;">🪄 也可以 <a href="./ai-env.html">用 AI 环境工坊</a> 快速生成一个</div>
+          </div>
+
+          <div class="form-item">
+            <label>连接方式 *</label>
+            <div class="conn-options">
+              <div class="conn-opt on">
+                <span class="ic">⌨</span>
+                <span>Web 终端</span>
+              </div>
+              <div class="conn-opt">
+                <span class="ic">🖼</span>
+                <span>VNC 桌面</span>
+              </div>
+              <div class="conn-opt">
+                <span class="ic">🌐</span>
+                <span>Web 浏览器</span>
+              </div>
+              <div class="conn-opt">
+                <span class="ic">📓</span>
+                <span>Jupyter</span>
+              </div>
+              <div class="conn-opt">
+                <span class="ic">📷</span>
+                <span>需摄像头</span>
+              </div>
+              <div class="conn-opt">
+                <span class="ic">🎤</span>
+                <span>需麦克风</span>
+              </div>
+              <div class="conn-opt" style="grid-column: 1 / -1;">
+                <span class="ic">🔒</span>
+                <span>无连接（后端服务）</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div class="form-item">
+              <label>内网 IP</label>
+              <input class="input" value="10.0.0.1">
+            </div>
+            <div class="form-item">
+              <label>暴露端口</label>
+              <input class="input" value="22, 80">
+            </div>
+          </div>
+
+          <div class="form-item">
+            <label>资源规格</label>
+            <select class="select">
+              <option>标准（2C / 2G / 10GB）</option>
+              <option>轻量（1C / 1G / 5GB）</option>
+              <option>增强（4C / 4G / 20GB）</option>
+            </select>
+          </div>
+
+          <div class="form-item">
+            <label>启动后执行</label>
+            <textarea class="textarea" style="min-height: 60px; font-family: monospace; font-size: 12px;">iptables -A FORWARD -j ACCEPT
+sysctl -w net.ipv4.ip_forward=1</textarea>
+          </div>
+
+          <!-- 拓扑摘要（固定展示） -->
+          <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border);">
+            <h5 style="font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 8px;">🕸 当前拓扑</h5>
+            <div class="topo-info">
+              <div class="row"><span>名称</span><strong>Web 渗透攻防靶场</strong></div>
+              <div class="row"><span>节点数</span><strong>5</strong></div>
+              <div class="row"><span>连线数</span><strong>4</strong></div>
+              <div class="row"><span>合计资源</span><strong>10C / 12G</strong></div>
+              <div class="row"><span>已引用课程</span><strong>2 门</strong></div>
+            </div>
+
+            <h5 style="font-size: 11px; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.08em; margin: 12px 0 8px;">🔗 连线</h5>
+            <div class="connection-list">
+              <div class="ci">
+                <span>💀 攻击机</span><span class="arrow">→</span><span>🛡 防火墙</span>
+                <span class="tag danger" style="margin-left: auto; font-size: 10px;">攻击</span>
+              </div>
+              <div class="ci">
+                <span>🛡 防火墙</span><span class="arrow">→</span><span>🎯 DVWA</span>
+                <span class="tag" style="margin-left: auto; font-size: 10px;">80/443</span>
+              </div>
+              <div class="ci">
+                <span>🎯 DVWA</span><span class="arrow">→</span><span>🗄 MySQL</span>
+                <span class="tag" style="margin-left: auto; font-size: 10px;">3306</span>
+              </div>
+              <div class="ci">
+                <span>🛡 防火墙</span><span class="arrow">↔</span><span>🔧 观察机</span>
+                <span class="tag success" style="margin-left: auto; font-size: 10px;">SSH</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

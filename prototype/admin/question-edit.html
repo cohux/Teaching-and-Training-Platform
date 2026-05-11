@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>题目编辑 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .edit-layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+  @media (max-width: 1100px) { .edit-layout { grid-template-columns: 1fr; } }
+
+  .type-picker {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .type-card {
+    padding: 12px 8px; border: 1.5px solid var(--border); border-radius: 8px;
+    text-align: center; cursor: pointer; font-size: 12.5px;
+    transition: all 0.15s; background: #fff;
+  }
+  .type-card .ico { font-size: 22px; margin-bottom: 4px; }
+  .type-card:hover { border-color: var(--primary); color: var(--primary); }
+  .type-card.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); font-weight: 500; }
+
+  .editor-toolbar {
+    display: flex; gap: 4px; padding: 6px 8px;
+    background: var(--bg); border: 1px solid var(--border-strong);
+    border-bottom: 0; border-radius: 6px 6px 0 0;
+  }
+  .editor-toolbar button {
+    border: 0; background: transparent; padding: 6px 8px;
+    cursor: pointer; border-radius: 4px; font-size: 13px;
+    color: var(--text-2);
+  }
+  .editor-toolbar button:hover { background: #fff; color: var(--text-1); }
+  .editor-toolbar .divider { width: 1px; background: var(--border); margin: 4px 2px; }
+
+  .rich-editor {
+    border: 1px solid var(--border-strong);
+    border-top: 0;
+    border-radius: 0 0 6px 6px;
+    padding: 14px 16px;
+    min-height: 120px;
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .option-row {
+    display: flex; gap: 10px; align-items: center;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    background: #fff;
+  }
+  .option-row:hover { border-color: var(--primary); }
+  .option-row.correct { border-color: var(--success); background: #F0FDF4; }
+  .option-row .letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: grid; place-items: center;
+    font-size: 13px; font-weight: 600; color: var(--text-2);
+    flex-shrink: 0;
+  }
+  .option-row.correct .letter { background: var(--success); color: #fff; }
+  .option-row .opt-input { flex: 1; border: 0; outline: none; font-size: 14px; font-family: inherit; background: transparent; }
+  .option-row .drag-h { color: var(--text-3); cursor: grab; }
+
+  .add-option {
+    padding: 10px; border: 1.5px dashed var(--border-strong); border-radius: 8px;
+    text-align: center; color: var(--text-2); cursor: pointer;
+    font-size: 13px;
+  }
+  .add-option:hover { border-color: var(--primary); color: var(--primary); }
+
+  .tag-input-wrap {
+    display: flex; gap: 6px; flex-wrap: wrap; align-items: center;
+    border: 1px solid var(--border-strong); border-radius: 6px;
+    padding: 8px 10px; background: #fff; min-height: 40px;
+  }
+  .tag-input-wrap .tag {
+    background: var(--primary-light); color: var(--primary);
+    border: 0; font-size: 12px; padding: 3px 8px 3px 10px;
+    display: flex; align-items: center; gap: 4px;
+  }
+  .tag-input-wrap .tag .x { cursor: pointer; font-size: 14px; line-height: 1; }
+  .tag-input-wrap input { border: 0; outline: 0; flex: 1; min-width: 100px; font-family: inherit; font-size: 13px; }
+
+  .testcase {
+    border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; overflow: hidden;
+  }
+  .testcase-head {
+    padding: 10px 12px; background: var(--bg);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 500;
+  }
+  .testcase-body { padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .testcase-body label { font-size: 12px; color: var(--text-3); }
+  .testcase-body pre {
+    background: #0F172A; color: #E2E8F0;
+    padding: 10px 12px; margin: 4px 0 0; border-radius: 6px;
+    font-size: 12.5px; font-family: "SF Mono", Menlo, monospace;
+    min-height: 60px; line-height: 1.6;
+  }
+
+  .code-editor-box {
+    background: #0F172A; border-radius: 8px; overflow: hidden;
+  }
+  .code-editor-box .tab {
+    padding: 8px 14px; background: #1E293B; color: #E2E8F0;
+    font-size: 12px; display: flex; gap: 12px;
+  }
+  .code-editor-box pre {
+    margin: 0; padding: 14px 18px;
+    color: #E2E8F0; font-family: "SF Mono", Menlo, monospace;
+    font-size: 13px; line-height: 1.7;
+    white-space: pre-wrap;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html" class="active">🗂 题库管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./question-bank.html" style="color: var(--text-3);">题库管理</a>
+        <span style="color: var(--text-3);"> / </span>
+        编辑题目
+      </div>
+      <div class="actions">
+        <span class="muted text-sm">● 已自动保存</span>
+        <button class="btn">预览</button>
+        <button class="btn">保存并继续添加</button>
+        <button class="btn primary">保存</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="edit-layout">
+        <div>
+          <div class="card">
+            <h3>1. 选择题型</h3>
+            <div class="type-picker">
+              <div class="type-card"><div class="ico">🔘</div>单选题</div>
+              <div class="type-card active"><div class="ico">☑️</div>多选题</div>
+              <div class="type-card"><div class="ico">⚖️</div>判断题</div>
+              <div class="type-card"><div class="ico">📝</div>填空题</div>
+              <div class="type-card"><div class="ico">💬</div>简答题</div>
+              <div class="type-card"><div class="ico">💻</div>编程题</div>
+            </div>
+          </div>
+
+          <div class="card mb-16" style="margin-top: 16px;">
+            <h3>2. 题干内容</h3>
+            <div class="editor-toolbar">
+              <button title="加粗"><strong>B</strong></button>
+              <button title="斜体"><em>I</em></button>
+              <button title="下划线"><u>U</u></button>
+              <div class="divider"></div>
+              <button title="有序列表">1.</button>
+              <button title="无序列表">•</button>
+              <div class="divider"></div>
+              <button title="代码块">&lt;/&gt;</button>
+              <button title="引用">❝</button>
+              <button title="链接">🔗</button>
+              <button title="图片">🖼</button>
+              <button title="公式">∑</button>
+              <button title="表格">▦</button>
+            </div>
+            <div class="rich-editor" contenteditable="true">
+              关于 <strong>Docker 镜像分层</strong>，以下说法正确的有（多选）
+            </div>
+          </div>
+
+          <div class="card mb-16">
+            <h3>3. 选项与答案</h3>
+            <div style="font-size: 12.5px; color: var(--text-3); margin-bottom: 10px;">
+              💡 点击左侧圆圈标记正确答案，可多选
+            </div>
+
+            <div class="option-row correct">
+              <span class="drag-h">⋮⋮</span>
+              <div class="letter">A</div>
+              <input class="opt-input" value="镜像由多个只读层叠加组成">
+              <button class="btn sm ghost">🗑</button>
+            </div>
+            <div class="option-row">
+              <span class="drag-h">⋮⋮</span>
+              <div class="letter">B</div>
+              <input class="opt-input" value="每次 docker run 都会修改底层镜像的内容">
+              <button class="btn sm ghost">🗑</button>
+            </div>
+            <div class="option-row correct">
+              <span class="drag-h">⋮⋮</span>
+              <div class="letter">C</div>
+              <input class="opt-input" value="多个容器可以共享相同的镜像层">
+              <button class="btn sm ghost">🗑</button>
+            </div>
+            <div class="option-row correct">
+              <span class="drag-h">⋮⋮</span>
+              <div class="letter">D</div>
+              <input class="opt-input" value="Copy-on-Write 机制会在写入时复制所需文件到可写层">
+              <button class="btn sm ghost">🗑</button>
+            </div>
+            <div class="add-option">+ 添加选项</div>
+          </div>
+
+          <div class="card mb-16">
+            <h3>4. 答案解析</h3>
+            <textarea class="textarea" style="min-height: 90px;">A、C、D 均为 Docker 镜像分层的核心特性。B 错误在于容器修改不会影响底层只读镜像，所有修改均发生在容器的可写层。</textarea>
+          </div>
+
+          <div class="card mb-16">
+            <h3>5. 编程题测试用例 <span class="muted text-sm" style="font-weight: 400;">（仅编程题需要）</span></h3>
+
+            <div style="background: var(--bg); border-radius: 8px; padding: 12px; margin-bottom: 12px;">
+              <label class="text-sm muted">起始代码（Starter Code）</label>
+              <div class="code-editor-box" style="margin-top: 6px;">
+                <div class="tab">
+                  <span>solution.py</span>
+                  <span style="margin-left: auto;">Python 3.11</span>
+                </div>
+                <pre>def top_n(df, n):
+    """返回分数最高的 n 条记录"""
+    # TODO: 实现这个函数
+    pass</pre>
+              </div>
+            </div>
+
+            <div class="testcase">
+              <div class="testcase-head">
+                <span>测试用例 1 <span class="tag success">公开</span></span>
+                <button class="btn sm ghost">🗑 删除</button>
+              </div>
+              <div class="testcase-body">
+                <div>
+                  <label>输入</label>
+                  <pre>df = pd.DataFrame({
+  'name': ['A','B','C'],
+  'score': [80,95,70]
+})
+top_n(df, 2)</pre>
+                </div>
+                <div>
+                  <label>期望输出</label>
+                  <pre>  name  score
+1    B     95
+0    A     80</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="testcase">
+              <div class="testcase-head">
+                <span>测试用例 2 <span class="tag warning">隐藏</span></span>
+                <button class="btn sm ghost">🗑 删除</button>
+              </div>
+              <div class="testcase-body">
+                <div>
+                  <label>输入</label>
+                  <pre>df = pd.DataFrame({
+  'name': ['X','Y','Z','W'],
+  'score': [60,85,75,90]
+})
+top_n(df, 3)</pre>
+                </div>
+                <div>
+                  <label>期望输出</label>
+                  <pre>  name  score
+3    W     90
+1    Y     85
+2    Z     75</pre>
+                </div>
+              </div>
+            </div>
+
+            <div class="add-option">+ 添加测试用例</div>
+          </div>
+        </div>
+
+        <!-- 右侧：元信息 -->
+        <aside>
+          <div class="card">
+            <h3>元信息</h3>
+
+            <div class="form-item">
+              <label>分值</label>
+              <div class="flex-gap">
+                <input class="input" type="number" value="6" style="width: 80px;">
+                <span class="muted text-sm">分</span>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>难度</label>
+              <div class="type-picker" style="grid-template-columns: 1fr 1fr 1fr; margin: 0;">
+                <div class="type-card" style="padding: 8px;">🟢 简单</div>
+                <div class="type-card active" style="padding: 8px;">🟡 中等</div>
+                <div class="type-card" style="padding: 8px;">🔴 困难</div>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>所属课程</label>
+              <select class="select">
+                <option>云原生与容器技术</option>
+                <option>Python 数据分析</option>
+                <option>Java 微服务架构</option>
+              </select>
+            </div>
+
+            <div class="form-item">
+              <label>知识点</label>
+              <select class="select">
+                <option>镜像构建</option>
+                <option>容器运行</option>
+                <option>网络配置</option>
+              </select>
+            </div>
+
+            <div class="form-item">
+              <label>标签 <span class="muted text-sm">（最多 10 个）</span></label>
+              <div class="tag-input-wrap">
+                <span class="tag">Docker <span class="x">×</span></span>
+                <span class="tag">镜像 <span class="x">×</span></span>
+                <span class="tag">面试真题 <span class="x">×</span></span>
+                <span class="tag">高频 <span class="x">×</span></span>
+                <input placeholder="输入标签回车">
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>答题时间建议</label>
+              <div class="flex-gap">
+                <input class="input" type="number" value="2" style="width: 80px;">
+                <span class="muted text-sm">分钟</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top: 12px;">
+            <h3>引用信息</h3>
+            <div style="font-size: 13px; color: var(--text-2); line-height: 2;">
+              <div class="flex-between"><span>引用试卷</span><span style="font-weight: 500;">5 份</span></div>
+              <div class="flex-between"><span>被考试使用</span><span style="font-weight: 500;">12 次</span></div>
+              <div class="flex-between"><span>学生正确率</span><span style="font-weight: 500; color: var(--success);">72%</span></div>
+              <div class="flex-between"><span>平均用时</span><span style="font-weight: 500;">1:45</span></div>
+            </div>
+            <div style="background: #FFFBEB; border-radius: 6px; padding: 10px; margin-top: 10px; font-size: 12px; color: #92400E;">
+              ⚠️ 该题目已被 5 份试卷引用，修改后将影响所有引用
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

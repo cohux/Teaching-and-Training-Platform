@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>在线教学视频平台 · 原型导航</title>
+<link rel="stylesheet" href="./assets/css/common.css">
+<style>
+  body { background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%); min-height: 100vh; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 60px 28px; }
+  .header { text-align: center; margin-bottom: 48px; }
+  .header .logo {
+    width: 56px; height: 56px; margin: 0 auto 16px;
+    background: linear-gradient(135deg, var(--primary), #7C3AED);
+    border-radius: 14px; display: grid; place-items: center;
+    color: #fff; font-weight: 700; font-size: 20px;
+    box-shadow: 0 12px 30px rgba(79, 70, 229, 0.3);
+  }
+  .header h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+  .header p { color: var(--text-2); margin: 0; font-size: 15px; }
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-2);
+    margin: 32px 0 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .section-title .cnt { color: var(--text-3); font-weight: 400; font-size: 11.5px; letter-spacing: 0; }
+  .page-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .page-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    display: block;
+    color: inherit;
+    transition: all 0.2s;
+    box-shadow: var(--shadow-sm);
+  }
+  .page-card:hover {
+    border-color: var(--primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+    color: inherit;
+  }
+  .page-card .ico {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: grid; place-items: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+    background: var(--primary-light);
+  }
+  .page-card .title { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+  .page-card .desc { color: var(--text-3); font-size: 12.5px; line-height: 1.5; }
+  .page-card .tag-new {
+    float: right; background: var(--success); color: #fff;
+    font-size: 10px; padding: 1px 6px; border-radius: 8px;
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div class="logo">EDU</div>
+      <h1>在线教学视频平台 · 原型</h1>
+      <p>覆盖学生端与管理后台全部核心功能的静态原型</p>
+    </div>
+
+    <div class="section-title">
+      <span>认证流程</span>
+      <span class="cnt">5 个页面</span>
+    </div>
+    <div class="page-grid">
+      <a class="page-card" href="./student/login.html">
+        <div class="ico">🔐</div>
+        <div class="title">学生登录</div>
+        <div class="desc">账号密码、角色切换</div>
+      </a>
+      <a class="page-card" href="./admin/login.html">
+        <div class="ico">🛡</div>
+        <div class="title">管理员登录</div>
+        <div class="desc">安全、二次验证</div>
+      </a>
+      <a class="page-card" href="./auth/register.html">
+        <div class="ico">📝</div>
+        <div class="title">注册账号 <span class="tag-new">NEW</span></div>
+        <div class="desc">手机 + 学号 / 邀请码</div>
+      </a>
+      <a class="page-card" href="./auth/forgot.html">
+        <div class="ico">🔑</div>
+        <div class="title">找回密码 <span class="tag-new">NEW</span></div>
+        <div class="desc">短信 / 邮箱找回</div>
+      </a>
+      <a class="page-card" href="./auth/face-auth.html">
+        <div class="ico">📸</div>
+        <div class="title">实名认证 <span class="tag-new">NEW</span></div>
+        <div class="desc">人脸采集、动作验证</div>
+      </a>
+    </div>
+
+    <div class="section-title">
+      <span>学生端</span>
+      <span class="cnt">25 个页面</span>
+    </div>
+    <div class="page-grid">
+      <a class="page-card" href="./student/login.html">
+        <div class="ico">🔐</div>
+        <div class="title">登录</div>
+        <div class="desc">账号密码登录、角色区分</div>
+      </a>
+      <a class="page-card" href="./student/exam-prepare.html">
+        <div class="ico">📋</div>
+        <div class="title">考前说明 <span class="tag-new">NEW</span></div>
+        <div class="desc">规则、防作弊、权限检查</div>
+      </a>
+      <a class="page-card" href="./student/my-exams.html">
+        <div class="ico">📊</div>
+        <div class="title">我的考试记录 <span class="tag-new">NEW</span></div>
+        <div class="desc">历史考试 · 进行中 · 即将开始</div>
+      </a>
+      <a class="page-card" href="./student/my-labs.html">
+        <div class="ico">💼</div>
+        <div class="title">我的实训记录 <span class="tag-new">NEW</span></div>
+        <div class="desc">提交历史、评分、多次尝试</div>
+      </a>
+      <a class="page-card" href="./student/course-catalog.html">
+        <div class="ico">🧭</div>
+        <div class="title">课程中心 <span class="tag-new">NEW</span></div>
+        <div class="desc">浏览全部课程、筛选、详情</div>
+      </a>
+      <a class="page-card" href="./student/course-detail.html">
+        <div class="ico">📖</div>
+        <div class="title">课程详情 <span class="tag-new">NEW</span></div>
+        <div class="desc">章节目录、评价、加入学习</div>
+      </a>
+      <a class="page-card" href="./student/course-syllabus.html">
+        <div class="ico">📋</div>
+        <div class="title">章节目录 <span class="tag-new">NEW</span></div>
+        <div class="desc">学习进度、解锁规则、课时详情</div>
+      </a>
+      <a class="page-card" href="./student/course-reviews.html">
+        <div class="ico">⭐</div>
+        <div class="title">学员评价 <span class="tag-new">NEW</span></div>
+        <div class="desc">评分分布、精选评论、教师回复</div>
+      </a>
+      <a class="page-card" href="./student/course-faq.html">
+        <div class="ico">❓</div>
+        <div class="title">常见问题 <span class="tag-new">NEW</span></div>
+        <div class="desc">6 大分类、搜索、有用度投票</div>
+      </a>
+      <a class="page-card" href="./student/dashboard.html">
+        <div class="ico">🏠</div>
+        <div class="title">我的课程</div>
+        <div class="desc">已加入课程、学习进度</div>
+      </a>
+      <a class="page-card" href="./student/video.html">
+        <div class="ico">🎬</div>
+        <div class="title">视频学习</div>
+        <div class="desc">流式播放、进度记录</div>
+      </a>
+      <a class="page-card" href="./student/document.html">
+        <div class="ico">📄</div>
+        <div class="title">文档学习</div>
+        <div class="desc">PDF/Markdown 阅读、搜索</div>
+      </a>
+      <a class="page-card" href="./student/lab.html">
+        <div class="ico">💻</div>
+        <div class="title">实训操作</div>
+        <div class="desc">虚拟化环境、Web 终端</div>
+      </a>
+      <a class="page-card" href="./student/jupyter-lab.html">
+        <div class="ico">📓</div>
+        <div class="title">Jupyter 实验 <span class="tag-new">NEW</span></div>
+        <div class="desc">Notebook + 摄像头 + 麦克风</div>
+      </a>
+      <a class="page-card" href="./student/auto-grade.html">
+        <div class="ico">🎯</div>
+        <div class="title">自动评测结果 <span class="tag-new">NEW</span></div>
+        <div class="desc">用例通过率、失败原因、日志</div>
+      </a>
+      <a class="page-card" href="./student/lab-report.html">
+        <div class="ico">�</div>
+        <div class="title">实验报告 <span class="tag-new">NEW</span></div>
+        <div class="desc">富文本、终端截图、六板块</div>
+      </a>
+      <a class="page-card" href="./student/exam.html">
+        <div class="ico">📝</div>
+        <div class="title">在线考试</div>
+        <div class="desc">答题、计时、自动保存</div>
+      </a>
+      <a class="page-card" href="./student/quiz-result.html">
+        <div class="ico">🎯</div>
+        <div class="title">章节测验结果 <span class="tag-new">NEW</span></div>
+        <div class="desc">即时评分、错题分析、复习建议</div>
+      </a>
+      <a class="page-card" href="./student/ai-assistant.html">
+        <div class="ico">🤖</div>
+        <div class="title">AI 助手</div>
+        <div class="desc">课程问答、对话历史</div>
+      </a>
+      <a class="page-card" href="./student/profile.html">
+        <div class="ico">📊</div>
+        <div class="title">学生画像</div>
+        <div class="desc">能力雷达图、学习分析</div>
+      </a>
+      <a class="page-card" href="./student/certificates.html">
+        <div class="ico">🏅</div>
+        <div class="title">我的证书 <span class="tag-new">NEW</span></div>
+        <div class="desc">职业证书、竞赛获奖、画像加成</div>
+      </a>
+      <a class="page-card" href="./student/discussion.html">
+        <div class="ico">💬</div>
+        <div class="title">讨论区 <span class="tag-new">NEW</span></div>
+        <div class="desc">提问、经验分享、教师回复</div>
+      </a>
+      <a class="page-card" href="./student/course-progress.html">
+        <div class="ico">📈</div>
+        <div class="title">学习进度详情 <span class="tag-new">NEW</span></div>
+        <div class="desc">章节进度、日历热力图、笔记</div>
+      </a>
+      <a class="page-card" href="./student/score-report.html">
+        <div class="ico">🎓</div>
+        <div class="title">考试成绩单 <span class="tag-new">NEW</span></div>
+        <div class="desc">排名、错题分析、学习建议</div>
+      </a>
+      <a class="page-card" href="./student/notifications.html">
+        <div class="ico">🔔</div>
+        <div class="title">消息通知 <span class="tag-new">NEW</span></div>
+        <div class="desc">批阅反馈、课程更新、证书审核</div>
+      </a>
+      <a class="page-card" href="./student/settings.html">
+        <div class="ico">⚙️</div>
+        <div class="title">个人设置 <span class="tag-new">NEW</span></div>
+        <div class="desc">账号安全、偏好、通知、设备</div>
+      </a>
+    </div>
+
+    <div class="section-title">
+      <span>管理后台</span>
+      <span class="cnt">33 个页面</span>
+    </div>
+    <div class="page-grid">
+      <a class="page-card" href="./admin/login.html">
+        <div class="ico">🛡️</div>
+        <div class="title">管理员登录</div>
+        <div class="desc">后台身份认证</div>
+      </a>
+      <a class="page-card" href="./admin/dashboard.html">
+        <div class="ico">📈</div>
+        <div class="title">数据总览</div>
+        <div class="desc">核心指标、告警</div>
+      </a>
+      <a class="page-card" href="./admin/dashboard-big.html">
+        <div class="ico">🖥</div>
+        <div class="title">实验大屏 <span class="tag-new">NEW</span></div>
+        <div class="desc">炫酷大屏 · 门厅展示</div>
+      </a>
+      <a class="page-card" href="./admin/course-list.html">
+        <div class="ico">�</div>
+        <div class="title">课程管理</div>
+        <div class="desc">创建、发布、归档</div>
+      </a>
+      <a class="page-card" href="./admin/course-design.html">
+        <div class="ico">🧩</div>
+        <div class="title">课程设计器</div>
+        <div class="desc">章节课时、资源编排</div>
+      </a>
+      <a class="page-card" href="./admin/question-bank.html">
+        <div class="ico">🗂</div>
+        <div class="title">题库管理</div>
+        <div class="desc">题目、标签、导入导出</div>
+      </a>
+      <a class="page-card" href="./admin/question-edit.html">
+        <div class="ico">✍️</div>
+        <div class="title">题目编辑</div>
+        <div class="desc">六种题型、测试用例</div>
+      </a>
+      <a class="page-card" href="./admin/ai-question.html">
+        <div class="ico">✨</div>
+        <div class="title">AI 出题 <span class="tag-new">NEW</span></div>
+        <div class="desc">DeepSeek 批量生成、人工审核</div>
+      </a>
+      <a class="page-card" href="./admin/paper-list.html">
+        <div class="ico">📋</div>
+        <div class="title">试卷管理</div>
+        <div class="desc">手动组卷、随机抽题</div>
+      </a>
+      <a class="page-card" href="./admin/exam-list.html">
+        <div class="ico">🎯</div>
+        <div class="title">考试管理</div>
+        <div class="desc">创建考试、实时监控</div>
+      </a>
+      <a class="page-card" href="./admin/exam-create.html">
+        <div class="ico">🆕</div>
+        <div class="title">创建考试</div>
+        <div class="desc">关联试卷、学生、防作弊</div>
+      </a>
+      <a class="page-card" href="./admin/lab-env.html">
+        <div class="ico">⚙️</div>
+        <div class="title">实训环境</div>
+        <div class="desc">模板配置、实例监控</div>
+      </a>
+      <a class="page-card" href="./admin/ai-env.html">
+        <div class="ico">🪄</div>
+        <div class="title">AI 环境工坊 <span class="tag-new">NEW</span></div>
+        <div class="desc">描述生成 Dockerfile + 指导书</div>
+      </a>
+      <a class="page-card" href="./admin/topology-list.html">
+        <div class="ico">🕸</div>
+        <div class="title">实验拓扑 <span class="tag-new">NEW</span></div>
+        <div class="desc">多机场景编排、连接方式</div>
+      </a>
+      <a class="page-card" href="./admin/topology-edit.html">
+        <div class="ico">🎨</div>
+        <div class="title">拓扑编辑器 <span class="tag-new">NEW</span></div>
+        <div class="desc">拖拽节点、可视化连线</div>
+      </a>
+      <a class="page-card" href="./admin/research-assistant.html">
+        <div class="ico">📚</div>
+        <div class="title">教学科研助手 <span class="tag-new">NEW</span></div>
+        <div class="desc">教案生成、申报书审查、论文润色</div>
+      </a>
+      <a class="page-card" href="./admin/grading.html">
+        <div class="ico">✏️</div>
+        <div class="title">实验批阅</div>
+        <div class="desc">评分、评语、历史</div>
+      </a>
+      <a class="page-card" href="./admin/report-review.html">
+        <div class="ico">📑</div>
+        <div class="title">实验报告审阅 <span class="tag-new">NEW</span></div>
+        <div class="desc">六板块审阅、段落批注、维度评分</div>
+      </a>
+      <a class="page-card" href="./admin/env-template-edit.html">
+        <div class="ico">⚙️</div>
+        <div class="title">环境模板编辑 <span class="tag-new">NEW</span></div>
+        <div class="desc">镜像、配额、Dockerfile、连接</div>
+      </a>
+      <a class="page-card" href="./admin/class-detail.html">
+        <div class="ico">🏫</div>
+        <div class="title">班级详情 <span class="tag-new">NEW</span></div>
+        <div class="desc">学情分布、学霸榜、预警</div>
+      </a>
+      <a class="page-card" href="./admin/cert-review.html">
+        <div class="ico">🏅</div>
+        <div class="title">证书审核</div>
+        <div class="desc">证书校验、批量审核</div>
+      </a>
+      <a class="page-card" href="./admin/exam-monitor.html">
+        <div class="ico">📡</div>
+        <div class="title">考试实时监控 <span class="tag-new">NEW</span></div>
+        <div class="desc">深色大屏 · 学生状态 · 防作弊告警</div>
+      </a>
+      <a class="page-card" href="./admin/exam-result.html">
+        <div class="ico">📊</div>
+        <div class="title">考试成绩单 <span class="tag-new">NEW</span></div>
+        <div class="desc">分数分布、题目正确率、排名</div>
+      </a>
+      <a class="page-card" href="./admin/paper-edit.html">
+        <div class="ico">📝</div>
+        <div class="title">试卷编辑器 <span class="tag-new">NEW</span></div>
+        <div class="desc">手动组卷、从题库选题、分值校验</div>
+      </a>
+      <a class="page-card" href="./admin/lesson-editor.html">
+        <div class="ico">➕</div>
+        <div class="title">添加/编辑课时 <span class="tag-new">NEW</span></div>
+        <div class="desc">5 种类型、资源绑定、自动评测</div>
+      </a>
+      <a class="page-card" href="./admin/video-upload.html">
+        <div class="ico">📹</div>
+        <div class="title">视频上传与转码 <span class="tag-new">NEW</span></div>
+        <div class="desc">拖拽上传、多码率、字幕识别</div>
+      </a>
+      <a class="page-card" href="./admin/question-import.html">
+        <div class="ico">📥</div>
+        <div class="title">题目批量导入 <span class="tag-new">NEW</span></div>
+        <div class="desc">4 步向导、Excel/Word/JSON</div>
+      </a>
+      <a class="page-card" href="./admin/lab-instance.html">
+        <div class="ico">🖥</div>
+        <div class="title">实训实例详情 <span class="tag-new">NEW</span></div>
+        <div class="desc">资源监控、拓扑状态、日志流</div>
+      </a>
+      <a class="page-card" href="./admin/user-detail.html">
+        <div class="ico">👤</div>
+        <div class="title">学生详情档案 <span class="tag-new">NEW</span></div>
+        <div class="desc">画像、进度、成绩、活动时间线</div>
+      </a>
+      <a class="page-card" href="./admin/class-list.html">
+        <div class="ico">🏫</div>
+        <div class="title">班级管理 <span class="tag-new">NEW</span></div>
+        <div class="desc">班级学情、成员、统计</div>
+      </a>
+      <a class="page-card" href="./admin/user-list.html">
+        <div class="ico">👥</div>
+        <div class="title">用户管理 <span class="tag-new">NEW</span></div>
+        <div class="desc">学生、教师、管理员管理</div>
+      </a>
+      <a class="page-card" href="./admin/system-settings.html">
+        <div class="ico">⚙️</div>
+        <div class="title">系统设置 <span class="tag-new">NEW</span></div>
+        <div class="desc">AI Key、存储、安全、集成</div>
+      </a>
+      <a class="page-card" href="./error-pages.html" style="background: linear-gradient(135deg, #FEF2F2, #FEF3C7); border-color: #FCD34D;">
+        <div class="ico">🎨</div>
+        <div class="title">错误页 / 空状态 / Loading <span class="tag-new">NEW</span></div>
+        <div class="desc">404 / 500 / 403、空状态、加载、Toast、确认框</div>
+      </a>
+    </div>
+
+    <div style="text-align:center; margin-top: 60px; color: var(--text-3); font-size: 12px;">
+      © 在线教学视频平台 · 仅用于原型展示
+    </div>
+  </div>
+</body>
+</html>

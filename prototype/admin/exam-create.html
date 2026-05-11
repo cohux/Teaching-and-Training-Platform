@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>创建考试 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .wizard {
+    display: flex; gap: 8px; align-items: center;
+    margin-bottom: 24px;
+  }
+  .wizard .step {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 16px;
+    background: #fff; border: 1px solid var(--border); border-radius: 20px;
+    font-size: 13px; color: var(--text-2);
+  }
+  .wizard .step.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .wizard .step.done { background: #ECFDF5; border-color: #A7F3D0; color: #059669; }
+  .wizard .step .idx {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--bg); color: var(--text-2);
+    display: grid; place-items: center; font-size: 12px; font-weight: 600;
+  }
+  .wizard .step.active .idx { background: rgba(255,255,255,0.3); color: #fff; }
+  .wizard .step.done .idx { background: var(--success); color: #fff; }
+  .wizard .arrow { color: var(--text-3); }
+
+  .edit-layout { display: grid; grid-template-columns: 1fr 320px; gap: 16px; }
+  @media (max-width: 1100px) { .edit-layout { grid-template-columns: 1fr; } }
+
+  .paper-pick {
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .paper-pick.selected { border-color: var(--primary); background: var(--primary-light); }
+  .paper-pick .info h4 { margin: 0 0 2px; font-size: 14px; }
+  .paper-pick .info .sub { color: var(--text-3); font-size: 12px; }
+
+  .student-panel {
+    border: 1px solid var(--border); border-radius: 8px;
+    margin-bottom: 10px; overflow: hidden;
+  }
+  .student-panel-head {
+    padding: 10px 14px; background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 500;
+  }
+  .student-list {
+    padding: 10px; max-height: 200px; overflow-y: auto;
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .student-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px 4px 6px;
+    background: var(--bg); border-radius: 16px;
+    font-size: 12px;
+  }
+  .student-chip .avatar-tiny {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366F1, #A855F7);
+    color: #fff; font-size: 10px;
+    display: grid; place-items: center;
+  }
+  .student-chip .x { color: var(--text-3); cursor: pointer; }
+
+  .anti-cheat {
+    background: var(--bg); border-radius: 8px;
+    padding: 12px 14px; margin-bottom: 8px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .anti-cheat .info { font-size: 13.5px; }
+  .anti-cheat .info .sub { color: var(--text-3); font-size: 12px; margin-top: 2px; }
+
+  .switch {
+    position: relative; width: 40px; height: 22px;
+    background: var(--border-strong); border-radius: 12px;
+    cursor: pointer; transition: 0.2s;
+    flex-shrink: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute;
+    top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; transition: 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .switch.on { background: var(--primary); }
+  .switch.on::after { left: 20px; }
+
+  .time-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+  }
+
+  .preview-card {
+    background: #0F172A; color: #E2E8F0; border-radius: 10px;
+    padding: 16px 20px; font-size: 13px; line-height: 1.8;
+  }
+  .preview-card .k { color: #94A3B8; display: inline-block; width: 80px; }
+  .preview-card .v { color: #E2E8F0; font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html" class="active">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./exam-list.html" style="color: var(--text-3);">考试管理</a>
+        <span style="color: var(--text-3);"> / </span>
+        创建考试
+      </div>
+      <div class="actions">
+        <button class="btn">保存为草稿</button>
+        <button class="btn primary">发布考试</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="wizard">
+        <div class="step done"><div class="idx">✓</div>基本信息</div>
+        <span class="arrow">›</span>
+        <div class="step active"><div class="idx">2</div>关联试卷</div>
+        <span class="arrow">›</span>
+        <div class="step"><div class="idx">3</div>时间与学生</div>
+        <span class="arrow">›</span>
+        <div class="step"><div class="idx">4</div>防作弊设置</div>
+        <span class="arrow">›</span>
+        <div class="step"><div class="idx">5</div>确认发布</div>
+      </div>
+
+      <div class="edit-layout">
+        <div>
+          <div class="card mb-16">
+            <h3>1. 基本信息</h3>
+            <div class="form-item">
+              <label>考试名称 *</label>
+              <input class="input" value="Python 数据分析 · 期中考试">
+            </div>
+            <div class="form-item">
+              <label>所属课程 *</label>
+              <select class="select">
+                <option>Python 数据分析实战</option>
+                <option>云原生与容器技术</option>
+              </select>
+            </div>
+            <div class="form-item">
+              <label>考试说明</label>
+              <textarea class="textarea" placeholder="考生须知，考试注意事项等...">本次考试为闭卷考试，共 20 题，总分 100 分，考试时长 90 分钟。考试期间请勿切换浏览器窗口。</textarea>
+            </div>
+          </div>
+
+          <div class="card mb-16">
+            <h3>2. 关联试卷</h3>
+            <div class="form-item">
+              <label>选择试卷 *</label>
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="paper-pick selected">
+                  <div class="info">
+                    <h4>Python 数据分析 · 期中试卷 A</h4>
+                    <div class="sub">李老师 · 20 题 · 100 分 · 🟢40% 🟡35% 🔴25%</div>
+                  </div>
+                  <div class="flex-gap">
+                    <button class="btn sm">预览</button>
+                    <span class="tag primary">已选</span>
+                  </div>
+                </div>
+                <div class="paper-pick">
+                  <div class="info">
+                    <h4>Python 数据分析 · 期中试卷 B</h4>
+                    <div class="sub">李老师 · 20 题 · 100 分 · 🟢35% 🟡40% 🔴25%</div>
+                  </div>
+                  <button class="btn sm">选择</button>
+                </div>
+                <div class="paper-pick">
+                  <div class="info">
+                    <h4>pandas 高频面试题</h4>
+                    <div class="sub">李老师 · 25 题 · 100 分 · 🎲 随机组卷</div>
+                  </div>
+                  <button class="btn sm">选择</button>
+                </div>
+                <button class="btn" style="margin-top: 6px;" onclick="location.href='./paper-list.html'">+ 创建新试卷</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-16">
+            <h3>3. 时间与学生</h3>
+            <div class="time-row">
+              <div class="form-item">
+                <label>开始时间 *</label>
+                <input class="input" type="datetime-local" value="2026-05-18T14:00">
+              </div>
+              <div class="form-item">
+                <label>结束时间 *</label>
+                <input class="input" type="datetime-local" value="2026-05-18T15:30">
+              </div>
+            </div>
+            <div class="time-row">
+              <div class="form-item">
+                <label>考试时长（分钟）*</label>
+                <input class="input" type="number" value="90">
+              </div>
+              <div class="form-item">
+                <label>晚到限制（分钟）</label>
+                <input class="input" type="number" value="15" placeholder="开始后多少分钟不允许进入">
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>参考学生 <span class="muted text-sm">已选 120 人</span></label>
+
+              <div class="student-panel">
+                <div class="student-panel-head">
+                  <span>📚 2024 级 1 班 · 60 人</span>
+                  <button class="btn sm">移除班级</button>
+                </div>
+                <div class="student-list">
+                  <span class="student-chip"><span class="avatar-tiny">陈</span>陈小明 <span class="x">×</span></span>
+                  <span class="student-chip"><span class="avatar-tiny">李</span>李小华 <span class="x">×</span></span>
+                  <span class="student-chip"><span class="avatar-tiny">王</span>王小强 <span class="x">×</span></span>
+                  <span class="student-chip"><span class="avatar-tiny">赵</span>赵小丽 <span class="x">×</span></span>
+                  <span class="student-chip"><span class="avatar-tiny">孙</span>孙小月 <span class="x">×</span></span>
+                  <span class="student-chip">+ 55 人</span>
+                </div>
+              </div>
+
+              <div class="student-panel">
+                <div class="student-panel-head">
+                  <span>📚 2024 级 2 班 · 60 人</span>
+                  <button class="btn sm">移除班级</button>
+                </div>
+              </div>
+
+              <div class="flex-gap" style="margin-top: 10px;">
+                <button class="btn sm">+ 添加班级</button>
+                <button class="btn sm">+ 添加指定学生</button>
+                <button class="btn sm">📥 从 Excel 导入</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-16">
+            <h3>4. 防作弊设置</h3>
+
+            <div class="anti-cheat">
+              <div class="info">
+                随机题目顺序
+                <div class="sub">每位学生看到的题目顺序不同</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+
+            <div class="anti-cheat">
+              <div class="info">
+                随机选项顺序
+                <div class="sub">每道选择题的选项顺序打乱</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+
+            <div class="anti-cheat">
+              <div class="info">
+                切屏检测
+                <div class="sub">检测并记录学生切换浏览器标签页的次数</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+
+            <div class="anti-cheat">
+              <div class="info">
+                摄像头监考
+                <div class="sub">考试期间启用摄像头拍照抽查（需学生授权）</div>
+              </div>
+              <div class="switch"></div>
+            </div>
+
+            <div class="anti-cheat">
+              <div class="info">
+                禁止复制粘贴
+                <div class="sub">答题区域禁用复制、粘贴和右键</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+
+            <div class="anti-cheat">
+              <div class="info">
+                IP 限制
+                <div class="sub">仅允许校园网 IP 段访问</div>
+              </div>
+              <div class="switch"></div>
+            </div>
+
+            <div class="anti-cheat">
+              <div class="info">
+                提交后立即显示成绩
+                <div class="sub">学生提交后可立即查看客观题得分，主观题待批阅</div>
+              </div>
+              <div class="switch"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右侧：预览 -->
+        <aside>
+          <div style="position: sticky; top: 80px;">
+            <div class="card">
+              <h3>考试预览</h3>
+              <div class="preview-card">
+                <div><span class="k">名称</span><span class="v">Python 数据分析 · 期中考试</span></div>
+                <div><span class="k">课程</span><span class="v">Python 数据分析实战</span></div>
+                <div><span class="k">试卷</span><span class="v">期中试卷 A</span></div>
+                <div><span class="k">题目</span><span class="v">20 题 · 100 分</span></div>
+                <div><span class="k">开始</span><span class="v">05/18 14:00</span></div>
+                <div><span class="k">结束</span><span class="v">05/18 15:30</span></div>
+                <div><span class="k">时长</span><span class="v">90 分钟</span></div>
+                <div><span class="k">学生</span><span class="v">120 人（2 个班）</span></div>
+                <div><span class="k">防作弊</span><span class="v">4 项已启用</span></div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 12px;">
+              <h3>发布前检查</h3>
+              <div style="font-size: 13px; line-height: 2;">
+                <div>✅ 已关联试卷</div>
+                <div>✅ 时间范围合理</div>
+                <div>✅ 已设置参考学生</div>
+                <div>⚠️ 考试时长短于试卷建议时长（120 分钟）</div>
+                <div>💡 建议启用摄像头监考</div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 12px;">
+              <h3>发布后通知</h3>
+              <div style="font-size: 13px; color: var(--text-2); line-height: 1.8;">
+                考试发布后将通过站内消息和邮件通知所有参考学生，建议考前 24 小时发布。
+              </div>
+              <label style="display: flex; gap: 6px; align-items: center; margin-top: 10px; font-size: 13px;">
+                <input type="checkbox" checked> 站内消息
+              </label>
+              <label style="display: flex; gap: 6px; align-items: center; font-size: 13px;">
+                <input type="checkbox" checked> 邮件通知
+              </label>
+              <label style="display: flex; gap: 6px; align-items: center; font-size: 13px;">
+                <input type="checkbox"> 短信提醒（考前 1 小时）
+              </label>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

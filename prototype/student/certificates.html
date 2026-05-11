@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>我的证书 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .cert-hero {
+    background: linear-gradient(135deg, #F59E0B 0%, #EF4444 100%);
+    color: #fff; padding: 28px 32px; border-radius: var(--radius-lg);
+    margin-bottom: 20px; display: flex; gap: 28px; align-items: center;
+  }
+  .cert-hero .ico {
+    font-size: 56px;
+  }
+  .cert-hero h1 { margin: 0 0 6px; font-size: 22px; }
+  .cert-hero p { margin: 0; opacity: 0.9; }
+  .cert-hero .stats {
+    margin-left: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px;
+    text-align: center;
+  }
+  .cert-hero .stats .v { font-size: 24px; font-weight: 600; }
+  .cert-hero .stats .l { font-size: 12px; opacity: 0.85; margin-top: 2px; }
+
+  .section-title { display: flex; justify-content: space-between; align-items: center; margin: 28px 0 14px; }
+  .section-title h2 { margin: 0; font-size: 17px; }
+
+  .cert-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+
+  .cert-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: all 0.15s;
+  }
+  .cert-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+  .cert-cover {
+    height: 140px; position: relative;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    display: grid; place-items: center;
+    color: #fff; text-align: center;
+    padding: 20px;
+  }
+  .cert-cover.gold { background: linear-gradient(135deg, #F59E0B, #D97706); }
+  .cert-cover.silver { background: linear-gradient(135deg, #64748B, #475569); }
+  .cert-cover.bronze { background: linear-gradient(135deg, #F97316, #C2410C); }
+  .cert-cover.prof { background: linear-gradient(135deg, #4F46E5, #7C3AED); }
+  .cert-cover .emblem { font-size: 32px; margin-bottom: 6px; }
+  .cert-cover .tier { font-size: 12px; opacity: 0.9; letter-spacing: 0.05em; }
+  .cert-status-badge {
+    position: absolute; top: 10px; right: 10px;
+    padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 500;
+  }
+  .cert-card .body { padding: 14px 16px; }
+  .cert-card h4 { margin: 0 0 4px; font-size: 14px; }
+  .cert-card .issuer { color: var(--text-3); font-size: 12px; margin-bottom: 10px; }
+  .cert-card .footer {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 10px; border-top: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .cert-card.pending { opacity: 0.85; }
+  .cert-card.pending .cert-cover {
+    background: linear-gradient(135deg, #94A3B8, #64748B);
+  }
+  .cert-card.rejected .cert-cover {
+    background: linear-gradient(135deg, #F87171, #EF4444);
+  }
+
+  .verified-mark {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: #ECFDF5; color: #059669; padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 500;
+  }
+  .pending-mark {
+    background: #FEF3C7; color: #D97706;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500;
+  }
+  .rejected-mark {
+    background: #FEE2E2; color: #DC2626;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500;
+  }
+
+  /* 上传弹窗 */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+    display: none; align-items: center; justify-content: center; z-index: 100;
+  }
+  .modal-mask.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px;
+    width: 560px; max-width: 90vw;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+  }
+  .modal-head { padding: 20px 28px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .modal-head h3 { margin: 0; }
+  .modal-body { padding: 20px 28px; }
+  .modal-foot { padding: 14px 28px; border-top: 1px solid var(--border); display: flex; gap: 10px; justify-content: end; }
+
+  .upload-area {
+    border: 2px dashed var(--border-strong); border-radius: 10px;
+    padding: 24px; text-align: center; cursor: pointer;
+    background: var(--bg); color: var(--text-2);
+  }
+  .upload-area:hover { border-color: var(--primary); background: var(--primary-light); color: var(--primary); }
+  .upload-area .big-ico { font-size: 32px; margin-bottom: 8px; }
+
+  .reject-reason {
+    background: #FEF2F2; border-left: 3px solid var(--danger);
+    padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 12.5px;
+    color: #991B1B; margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>学生端</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html" class="active">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <div class="menu-group">其他</div>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">我的证书与获奖</div>
+      <div class="actions">
+        <button class="btn">📊 画像加成说明</button>
+        <button class="btn primary" onclick="document.getElementById('uploadModal').classList.add('show')">+ 上传证书</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="cert-hero">
+        <div class="ico">🏅</div>
+        <div>
+          <h1>已获得 6 项认证 · 实践能力 +18 分</h1>
+          <p>证书与获奖记录将直接加成到你的学生画像「实践能力」维度</p>
+        </div>
+        <div class="stats">
+          <div><div class="v">4</div><div class="l">职业证书</div></div>
+          <div><div class="v">2</div><div class="l">竞赛获奖</div></div>
+          <div><div class="v">+18</div><div class="l">画像加分</div></div>
+        </div>
+      </div>
+
+      <!-- 职业证书 -->
+      <div class="section-title">
+        <h2>💼 职业证书 <span class="muted text-sm" style="font-weight: 400;">4 项已认证 · 加分 +8（上限 10）</span></h2>
+      </div>
+
+      <div class="cert-grid">
+        <div class="cert-card">
+          <div class="cert-cover prof">
+            <span class="cert-status-badge" style="background: rgba(255,255,255,0.25);">已认证</span>
+            <div class="emblem">☁️</div>
+            <div class="tier">AWS 认证</div>
+          </div>
+          <div class="body">
+            <h4>AWS Certified Cloud Practitioner</h4>
+            <div class="issuer">Amazon Web Services · 2025-11</div>
+            <div class="footer">
+              <span class="verified-mark">✓ 已认证</span>
+              <span class="muted">+2 画像分</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-card">
+          <div class="cert-cover prof">
+            <span class="cert-status-badge" style="background: rgba(255,255,255,0.25);">已认证</span>
+            <div class="emblem">🐳</div>
+            <div class="tier">Docker 认证</div>
+          </div>
+          <div class="body">
+            <h4>Docker Certified Associate</h4>
+            <div class="issuer">Docker Inc. · 2025-09</div>
+            <div class="footer">
+              <span class="verified-mark">✓ 已认证</span>
+              <span class="muted">+2 画像分</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-card">
+          <div class="cert-cover prof">
+            <span class="cert-status-badge" style="background: rgba(255,255,255,0.25);">已认证</span>
+            <div class="emblem">🐧</div>
+            <div class="tier">Linux 认证</div>
+          </div>
+          <div class="body">
+            <h4>LPIC-1 Linux Administrator</h4>
+            <div class="issuer">Linux Professional Institute · 2025-06</div>
+            <div class="footer">
+              <span class="verified-mark">✓ 已认证</span>
+              <span class="muted">+2 画像分</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-card">
+          <div class="cert-cover prof">
+            <span class="cert-status-badge" style="background: rgba(255,255,255,0.25);">已认证</span>
+            <div class="emblem">🐍</div>
+            <div class="tier">Python 认证</div>
+          </div>
+          <div class="body">
+            <h4>Python Institute PCEP</h4>
+            <div class="issuer">Python Institute · 2024-12</div>
+            <div class="footer">
+              <span class="verified-mark">✓ 已认证</span>
+              <span class="muted">+2 画像分</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-card pending">
+          <div class="cert-cover">
+            <span class="cert-status-badge" style="background: rgba(255,255,255,0.25);">审核中</span>
+            <div class="emblem">⏱</div>
+            <div class="tier">待管理员审核</div>
+          </div>
+          <div class="body">
+            <h4>OCA · Oracle Certified Associate</h4>
+            <div class="issuer">Oracle · 2026-04</div>
+            <div class="footer">
+              <span class="pending-mark">⏱ 审核中</span>
+              <span class="muted">提交 3 天前</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-card rejected">
+          <div class="cert-cover">
+            <span class="cert-status-badge" style="background: rgba(255,255,255,0.25);">已拒绝</span>
+            <div class="emblem">❌</div>
+            <div class="tier">需修改后重新提交</div>
+          </div>
+          <div class="body">
+            <h4>网络工程师初级证书</h4>
+            <div class="issuer">某机构 · 2026-03</div>
+            <div class="reject-reason">
+              <strong>拒绝原因：</strong>证书扫描件不清晰，颁发机构无法核验。请重新上传更清晰的原件照片。
+            </div>
+            <div class="footer" style="margin-top: 10px;">
+              <span class="rejected-mark">✗ 已拒绝</span>
+              <button class="btn sm primary">修改重提</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 竞赛获奖 -->
+      <div class="section-title">
+        <h2>🏆 竞赛获奖 <span class="muted text-sm" style="font-weight: 400;">2 项已认证 · 加分 +10（上限 20）</span></h2>
+      </div>
+
+      <div class="cert-grid">
+        <div class="cert-card">
+          <div class="cert-cover gold">
+            <span class="cert-status-badge" style="background: rgba(255,255,255,0.25);">已认证</span>
+            <div class="emblem">🥇</div>
+            <div class="tier">省级 · 一等奖</div>
+          </div>
+          <div class="body">
+            <h4>浙江省大学生程序设计竞赛</h4>
+            <div class="issuer">浙江省教育厅 · 2025-10</div>
+            <div class="footer">
+              <span class="verified-mark">✓ 已认证</span>
+              <span class="muted">+5 画像分</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-card">
+          <div class="cert-cover silver">
+            <span class="cert-status-badge" style="background: rgba(255,255,255,0.25);">已认证</span>
+            <div class="emblem">🥈</div>
+            <div class="tier">校级 · 二等奖</div>
+          </div>
+          <div class="body">
+            <h4>校园算法马拉松大赛</h4>
+            <div class="issuer">某某大学 · 2025-05</div>
+            <div class="footer">
+              <span class="verified-mark">✓ 已认证</span>
+              <span class="muted">+3 画像分</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 上传入口卡片 -->
+        <div class="cert-card" style="border-style: dashed; display: grid; place-items: center; min-height: 240px; cursor: pointer; text-align: center; padding: 20px;" onclick="document.getElementById('uploadModal').classList.add('show')">
+          <div>
+            <div style="font-size: 40px; margin-bottom: 8px; color: var(--text-3);">📤</div>
+            <div style="font-weight: 500; font-size: 14px; margin-bottom: 4px;">上传新的证书或获奖</div>
+            <div class="muted text-sm">支持 JPG、PNG、PDF · 单文件 ≤ 10MB</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 上传弹窗 -->
+<div class="modal-mask" id="uploadModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>上传证书 / 获奖</h3>
+      <button class="btn sm ghost" onclick="document.getElementById('uploadModal').classList.remove('show')">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-item">
+        <label>类别 *</label>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <label style="border: 1.5px solid var(--primary); background: var(--primary-light); color: var(--primary); border-radius: 8px; padding: 12px; cursor: pointer; text-align: center; font-weight: 500;">
+            <input type="radio" name="cat" checked style="display: none;"> 💼 职业证书
+          </label>
+          <label style="border: 1.5px solid var(--border); border-radius: 8px; padding: 12px; cursor: pointer; text-align: center;">
+            <input type="radio" name="cat" style="display: none;"> 🏆 竞赛获奖
+          </label>
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label>证书名称 *</label>
+        <input class="input" placeholder="如：AWS Certified Cloud Practitioner">
+      </div>
+
+      <div class="form-item">
+        <label>颁发机构 *</label>
+        <input class="input" placeholder="如：Amazon Web Services">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-item">
+          <label>获取时间 *</label>
+          <input class="input" type="month" value="2026-04">
+        </div>
+        <div class="form-item">
+          <label>证书编号</label>
+          <input class="input" placeholder="选填">
+        </div>
+      </div>
+
+      <div style="display: none;" class="contest-fields">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-item">
+            <label>级别 *</label>
+            <select class="select">
+              <option>国家级</option>
+              <option>省级</option>
+              <option>校级</option>
+            </select>
+          </div>
+          <div class="form-item">
+            <label>奖项 *</label>
+            <select class="select">
+              <option>一等奖</option>
+              <option>二等奖</option>
+              <option>三等奖</option>
+              <option>优秀奖</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label>验证链接</label>
+        <input class="input" placeholder="https://... （选填，便于审核核验）">
+      </div>
+
+      <div class="form-item">
+        <label>证书图片 / 扫描件 * <span class="muted text-sm">（≤ 10MB，JPG/PNG/PDF）</span></label>
+        <div class="upload-area">
+          <div class="big-ico">📤</div>
+          <div>点击或拖拽文件到此处上传</div>
+          <div class="muted text-sm" style="margin-top: 4px;">请上传清晰完整的证书扫描件</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" onclick="document.getElementById('uploadModal').classList.remove('show')">取消</button>
+      <button class="btn primary">提交审核</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

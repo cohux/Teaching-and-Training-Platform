@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>视频学习 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .video-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; }
+  @media (max-width: 1100px) { .video-layout { grid-template-columns: 1fr; } }
+
+  .video-player {
+    background: #0F172A;
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 16 / 9;
+    display: grid; place-items: center;
+    color: #fff;
+  }
+  .video-player .play-btn {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(10px);
+    display: grid; place-items: center;
+    font-size: 28px;
+    cursor: pointer;
+    border: 2px solid rgba(255,255,255,0.4);
+  }
+  .video-player .poster {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #1E293B, #0F172A);
+    display: grid; place-items: center;
+    font-size: 80px;
+  }
+  .video-controls {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    padding: 16px 20px;
+    background: linear-gradient(to top, rgba(0,0,0,0.8), transparent);
+    z-index: 2;
+  }
+  .progress-container { margin-bottom: 10px; }
+  .progress-track { height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px; position: relative; cursor: pointer; }
+  .progress-track .buffered { position: absolute; height: 100%; width: 75%; background: rgba(255,255,255,0.4); border-radius: 2px; }
+  .progress-track .played { position: absolute; height: 100%; width: 45%; background: var(--primary); border-radius: 2px; }
+  .progress-track .knob {
+    position: absolute; left: 45%; top: 50%;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #fff; transform: translate(-50%, -50%);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .controls-row { display: flex; align-items: center; justify-content: space-between; color: #fff; }
+  .controls-left, .controls-right { display: flex; align-items: center; gap: 14px; }
+  .ctrl-btn {
+    background: transparent; border: 0; color: #fff;
+    font-size: 16px; cursor: pointer; opacity: 0.9;
+    padding: 4px 6px;
+  }
+  .ctrl-btn:hover { opacity: 1; }
+  .time-text { font-size: 12.5px; color: rgba(255,255,255,0.85); font-variant-numeric: tabular-nums; }
+
+  .course-title-row { display: flex; justify-content: space-between; align-items: start; margin: 20px 0 4px; }
+  .course-title-row h2 { font-size: 20px; margin: 0; }
+  .course-meta-row { color: var(--text-3); font-size: 13px; margin-bottom: 16px; }
+  .tabs { border-bottom: 1px solid var(--border); display: flex; gap: 4px; margin-bottom: 16px; }
+  .tabs button {
+    background: transparent; border: 0; padding: 10px 14px; cursor: pointer;
+    font-size: 13.5px; color: var(--text-2); font-family: inherit;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tabs button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  .chapter-list { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .chapter-group { border-bottom: 1px solid var(--border); }
+  .chapter-group:last-child { border-bottom: 0; }
+  .chapter-title {
+    padding: 14px 16px; background: var(--bg); font-weight: 500; font-size: 13.5px;
+    display: flex; justify-content: space-between;
+  }
+  .chapter-title .count { color: var(--text-3); font-weight: 400; font-size: 12px; }
+  .lesson-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 16px; font-size: 13px; cursor: pointer;
+    border-top: 1px solid var(--border);
+  }
+  .lesson-item:hover { background: var(--bg); }
+  .lesson-item.playing { background: var(--primary-light); color: var(--primary); }
+  .lesson-item .status {
+    width: 20px; height: 20px; border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    display: grid; place-items: center; font-size: 10px;
+    flex-shrink: 0;
+  }
+  .lesson-item .status.done { background: var(--success); border-color: var(--success); color: #fff; }
+  .lesson-item .status.playing { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .lesson-item .name { flex: 1; }
+  .lesson-item .duration { color: var(--text-3); font-size: 12px; }
+
+  .note-list .note { padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .note-list .note:last-child { border-bottom: 0; }
+  .note-time { color: var(--primary); font-size: 12px; font-weight: 500; margin-bottom: 4px; cursor: pointer; }
+  .note-text { color: var(--text-1); font-size: 13.5px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>学生端</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html" class="active">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <div class="menu-group">其他</div>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">云原生与容器技术 · 第 3 章 · Docker 核心概念</div>
+      <div class="actions">
+        <button class="btn ghost" onclick="location.href='./ai-assistant.html'">🤖 AI 助手</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="video-layout">
+        <div>
+          <div class="video-player">
+            <div class="poster">🐳</div>
+            <div class="play-btn">▶</div>
+            <div class="video-controls">
+              <div class="progress-container">
+                <div class="progress-track">
+                  <div class="buffered"></div>
+                  <div class="played"></div>
+                  <div class="knob"></div>
+                </div>
+              </div>
+              <div class="controls-row">
+                <div class="controls-left">
+                  <button class="ctrl-btn">⏸</button>
+                  <button class="ctrl-btn">⏮</button>
+                  <button class="ctrl-btn">⏭</button>
+                  <span class="time-text">08:42 / 19:23</span>
+                </div>
+                <div class="controls-right">
+                  <button class="ctrl-btn">🔊</button>
+                  <button class="ctrl-btn">1.0x</button>
+                  <button class="ctrl-btn">CC</button>
+                  <button class="ctrl-btn">⛶</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="course-title-row">
+            <div>
+              <h2>3.2 Docker 镜像分层机制详解</h2>
+              <div class="course-meta-row">
+                王教授 · 时长 19:23 · 3,254 人已学习
+              </div>
+            </div>
+            <div class="flex-gap">
+              <button class="btn sm">📝 笔记</button>
+              <button class="btn sm">⭐ 收藏</button>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="active">课程介绍</button>
+            <button>我的笔记</button>
+            <button>讨论</button>
+            <button>相关资源</button>
+          </div>
+
+          <div class="card">
+            <h3>本节要点</h3>
+            <ul style="margin: 0; padding-left: 20px; color: var(--text-2); line-height: 1.9;">
+              <li>Docker 镜像的 UnionFS 分层结构</li>
+              <li>Copy-on-Write 写时复制机制</li>
+              <li>镜像层缓存与构建优化</li>
+              <li>通过 <code>docker history</code> 查看分层</li>
+            </ul>
+
+            <h3 style="margin-top: 20px;">配套资源</h3>
+            <div class="flex-gap" style="flex-wrap: wrap;">
+              <a href="./document.html" class="tag primary">📄 课件 PDF</a>
+              <a href="./lab.html" class="tag success">💻 动手实训</a>
+              <a href="./exam.html" class="tag warning">📝 章节练习</a>
+            </div>
+          </div>
+        </div>
+
+        <aside>
+          <div class="tabs">
+            <button class="active">目录</button>
+            <button>笔记</button>
+          </div>
+
+          <div class="chapter-list">
+            <div class="chapter-group">
+              <div class="chapter-title"><span>第 1 章 · 容器化基础</span><span class="count">3/3</span></div>
+              <div class="lesson-item">
+                <div class="status done">✓</div>
+                <div class="name">1.1 什么是容器</div>
+                <div class="duration">12:30</div>
+              </div>
+              <div class="lesson-item">
+                <div class="status done">✓</div>
+                <div class="name">1.2 容器 vs 虚拟机</div>
+                <div class="duration">15:10</div>
+              </div>
+              <div class="lesson-item">
+                <div class="status done">✓</div>
+                <div class="name">1.3 Docker 架构概览</div>
+                <div class="duration">18:05</div>
+              </div>
+            </div>
+
+            <div class="chapter-group">
+              <div class="chapter-title"><span>第 2 章 · 快速上手</span><span class="count">2/2</span></div>
+              <div class="lesson-item">
+                <div class="status done">✓</div>
+                <div class="name">2.1 安装 Docker</div>
+                <div class="duration">08:22</div>
+              </div>
+              <div class="lesson-item">
+                <div class="status done">✓</div>
+                <div class="name">2.2 运行第一个容器</div>
+                <div class="duration">14:50</div>
+              </div>
+            </div>
+
+            <div class="chapter-group">
+              <div class="chapter-title"><span>第 3 章 · Docker 核心概念</span><span class="count">1/4</span></div>
+              <div class="lesson-item">
+                <div class="status done">✓</div>
+                <div class="name">3.1 镜像与容器</div>
+                <div class="duration">16:40</div>
+              </div>
+              <div class="lesson-item playing">
+                <div class="status playing">▶</div>
+                <div class="name">3.2 镜像分层机制</div>
+                <div class="duration">19:23</div>
+              </div>
+              <div class="lesson-item">
+                <div class="status"></div>
+                <div class="name">3.3 Dockerfile 编写</div>
+                <div class="duration">22:15</div>
+              </div>
+              <div class="lesson-item">
+                <div class="status"></div>
+                <div class="name">3.4 卷与网络</div>
+                <div class="duration">25:30</div>
+              </div>
+            </div>
+
+            <div class="chapter-group">
+              <div class="chapter-title"><span>第 4 章 · 编排与部署</span><span class="count">0/5</span></div>
+              <div class="lesson-item">
+                <div class="status"></div>
+                <div class="name">4.1 Docker Compose</div>
+                <div class="duration">20:10</div>
+              </div>
+              <div class="lesson-item">
+                <div class="status"></div>
+                <div class="name">4.2 容器编排介绍</div>
+                <div class="duration">18:45</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

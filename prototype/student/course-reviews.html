@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>学员评价 · 云原生与容器技术</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .detail-hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    border-radius: var(--radius-lg);
+    padding: 28px 32px;
+    color: #fff; margin-bottom: 16px;
+    display: grid; grid-template-columns: 110px 1fr auto; gap: 24px; align-items: center;
+  }
+  .detail-hero .cover {
+    width: 110px; height: 140px; border-radius: 12px;
+    background: rgba(255,255,255,0.2); backdrop-filter: blur(10px);
+    display: grid; place-items: center; font-size: 48px;
+  }
+  .detail-hero h1 { margin: 0 0 4px; font-size: 22px; }
+  .detail-hero .teacher { opacity: 0.85; margin-bottom: 10px; font-size: 13.5px; }
+  .detail-hero .meta { display: flex; gap: 14px; font-size: 12.5px; opacity: 0.9; }
+  .detail-hero .continue {
+    background: #fff; color: var(--primary);
+    padding: 12px 22px; border-radius: 10px;
+    font-size: 14px; font-weight: 600; border: 0; cursor: pointer; font-family: inherit;
+  }
+
+  .tabs-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 0 8px; margin-bottom: 16px; display: flex;
+  }
+  .tabs-bar a {
+    padding: 14px 20px; font-size: 14px;
+    color: var(--text-2); text-decoration: none;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .tabs-bar a:hover { color: var(--primary); }
+  .tabs-bar a.on { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  /* 评分概览 */
+  .review-overview {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px; margin-bottom: 16px;
+    display: grid; grid-template-columns: 260px 1fr 260px; gap: 28px; align-items: center;
+  }
+  @media (max-width: 900px) { .review-overview { grid-template-columns: 1fr; } }
+
+  .rating-big { text-align: center; }
+  .rating-big .score {
+    font-size: 56px; font-weight: 700; line-height: 1;
+    background: linear-gradient(135deg, #F59E0B, #EF4444);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .rating-big .stars { color: #F59E0B; font-size: 22px; letter-spacing: 2px; margin: 8px 0; }
+  .rating-big .count { color: var(--text-3); font-size: 13px; }
+
+  .rating-dist .dist-row {
+    display: grid; grid-template-columns: 50px 1fr 50px; gap: 10px; align-items: center;
+    margin-bottom: 6px;
+  }
+  .rating-dist .star-lbl {
+    color: #F59E0B; font-size: 13px; text-align: right;
+  }
+  .rating-dist .dist-track {
+    height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden;
+  }
+  .rating-dist .dist-track > div {
+    height: 100%; background: linear-gradient(90deg, #F59E0B, #EF4444);
+    border-radius: 4px; transition: width 0.4s;
+  }
+  .rating-dist .dist-count { font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+
+  .rating-breakdown h4 { margin: 0 0 12px; font-size: 13px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; }
+  .rating-breakdown .row {
+    display: flex; justify-content: space-between; padding: 7px 0;
+    font-size: 13px; border-bottom: 1px dashed var(--border);
+  }
+  .rating-breakdown .row:last-child { border-bottom: 0; }
+  .rating-breakdown .row .score-dot {
+    color: var(--primary); font-weight: 600; font-variant-numeric: tabular-nums;
+  }
+
+  /* 写评论 */
+  .compose-box {
+    background: #fff; border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 18px 20px; margin-bottom: 16px;
+  }
+  .compose-box h3 { margin: 0 0 12px; font-size: 15px; }
+  .rate-picker {
+    display: flex; gap: 16px; align-items: center; margin-bottom: 14px;
+  }
+  .rate-picker .label { font-size: 13px; color: var(--text-2); width: 80px; flex-shrink: 0; }
+  .rate-picker .stars { display: flex; gap: 2px; font-size: 22px; color: #FCD34D; cursor: pointer; }
+  .rate-picker .stars .star:hover { transform: scale(1.1); }
+  .tag-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag-picker span {
+    padding: 4px 10px; background: var(--bg); border-radius: 14px;
+    font-size: 12px; cursor: pointer; color: var(--text-2);
+  }
+  .tag-picker span:hover { background: var(--primary-light); color: var(--primary); }
+  .tag-picker span.on { background: var(--primary); color: #fff; }
+
+  .compose-box textarea { min-height: 90px; margin-top: 10px; }
+
+  /* 筛选 */
+  .filter-bar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 16px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px;
+  }
+  .chip {
+    padding: 5px 11px; background: var(--bg); color: var(--text-2);
+    border-radius: 14px; font-size: 12px; cursor: pointer;
+  }
+  .chip:hover { background: var(--primary-light); color: var(--primary); }
+  .chip.on { background: var(--primary); color: #fff; font-weight: 500; }
+
+  /* 评价卡片 */
+  .review-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px 24px; margin-bottom: 12px;
+  }
+  .review-card .top {
+    display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: start;
+    margin-bottom: 12px;
+  }
+  .rev-avatar {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366F1, #A855F7);
+    color: #fff; display: grid; place-items: center;
+    font-size: 15px; font-weight: 600;
+  }
+  .rev-avatar.a2 { background: linear-gradient(135deg, #10B981, #06B6D4); }
+  .rev-avatar.a3 { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .rev-avatar.a4 { background: linear-gradient(135deg, #EC4899, #8B5CF6); }
+  .rev-avatar.a5 { background: linear-gradient(135deg, #06B6D4, #3B82F6); }
+
+  .review-card .name-row { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
+  .review-card .name { font-weight: 600; font-size: 14px; }
+  .review-card .verify {
+    background: #ECFDF5; color: #065F46;
+    font-size: 10.5px; padding: 1px 7px; border-radius: 8px; font-weight: 500;
+  }
+  .review-card .sub {
+    display: flex; gap: 8px; align-items: center;
+    font-size: 12px; color: var(--text-3);
+  }
+  .review-card .stars { color: #F59E0B; font-size: 14px; letter-spacing: 1px; }
+  .review-card .time { margin-left: auto; color: var(--text-3); font-size: 12px; }
+
+  .review-card .content { font-size: 14px; line-height: 1.85; color: var(--text-1); margin-bottom: 12px; }
+  .review-card .content .highlight { background: #FEF3C7; padding: 1px 4px; border-radius: 3px; }
+
+  .review-card .mini-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .review-card .mini-tags span {
+    background: #F5F3FF; color: #6D28D9;
+    padding: 2px 10px; border-radius: 10px; font-size: 11.5px;
+  }
+
+  .review-card .footer {
+    display: flex; gap: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+    font-size: 12.5px; color: var(--text-3);
+  }
+  .review-card .footer button {
+    background: transparent; border: 0;
+    font-family: inherit; font-size: 12.5px;
+    color: var(--text-3); cursor: pointer;
+    display: inline-flex; gap: 4px; align-items: center;
+    padding: 4px 6px; border-radius: 4px;
+  }
+  .review-card .footer button:hover { background: var(--bg); color: var(--text-1); }
+  .review-card .footer button.on { color: var(--primary); }
+
+  .teacher-reply {
+    background: #F5F3FF; border-left: 3px solid var(--primary);
+    padding: 12px 16px; margin-top: 10px; border-radius: 0 8px 8px 0;
+  }
+  .teacher-reply .t-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 6px;
+  }
+  .teacher-reply .t-badge {
+    background: var(--primary); color: #fff;
+    padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500;
+  }
+  .teacher-reply p { margin: 0; font-size: 13px; color: var(--text-2); line-height: 1.75; }
+
+  .reply-thread {
+    background: var(--bg); padding: 10px 14px; margin-top: 10px;
+    border-radius: 8px; font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">E</div><div class="name">EDU Platform<small>学生端</small></div></div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html" class="active">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./course-catalog.html" style="color: var(--text-3);">课程中心</a>
+        <span style="color: var(--text-3);"> / </span>
+        <a href="./course-detail.html" style="color: var(--text-3);">云原生与容器技术</a>
+        <span style="color: var(--text-3);"> / </span>
+        学员评价
+      </div>
+      <div class="actions">
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Hero -->
+      <div class="detail-hero">
+        <div class="cover">🐳</div>
+        <div>
+          <h1>云原生与容器技术</h1>
+          <div class="teacher">👨‍🏫 王教授 · 计算机学院</div>
+          <div class="meta">
+            <span>⏱ 4.5 小时</span>
+            <span>📚 16 课时</span>
+            <span>🎓 已加入 526 人</span>
+            <span>⭐ 4.9 · 128 评价</span>
+          </div>
+        </div>
+        <button class="continue" onclick="location.href='./video.html'">继续学习 →</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs-bar">
+        <a href="./course-detail.html">课程介绍</a>
+        <a href="./course-syllabus.html">章节目录</a>
+        <a href="./course-reviews.html" class="on">学员评价</a>
+        <a href="./course-faq.html">常见问题</a>
+      </div>
+
+      <!-- 评分概览 -->
+      <div class="review-overview">
+        <div class="rating-big">
+          <div class="score">4.9</div>
+          <div class="stars">★★★★★</div>
+          <div class="count">128 条评价 · 526 位学员</div>
+        </div>
+
+        <div class="rating-dist">
+          <div class="dist-row">
+            <span class="star-lbl">5 ★</span>
+            <div class="dist-track"><div style="width: 89%;"></div></div>
+            <span class="dist-count">114</span>
+          </div>
+          <div class="dist-row">
+            <span class="star-lbl">4 ★</span>
+            <div class="dist-track"><div style="width: 8%;"></div></div>
+            <span class="dist-count">10</span>
+          </div>
+          <div class="dist-row">
+            <span class="star-lbl">3 ★</span>
+            <div class="dist-track"><div style="width: 2%;"></div></div>
+            <span class="dist-count">3</span>
+          </div>
+          <div class="dist-row">
+            <span class="star-lbl">2 ★</span>
+            <div class="dist-track"><div style="width: 1%;"></div></div>
+            <span class="dist-count">1</span>
+          </div>
+          <div class="dist-row">
+            <span class="star-lbl">1 ★</span>
+            <div class="dist-track"><div style="width: 0%;"></div></div>
+            <span class="dist-count">0</span>
+          </div>
+        </div>
+
+        <div class="rating-breakdown">
+          <h4>细分评分</h4>
+          <div class="row"><span>🎯 内容质量</span><span class="score-dot">4.9</span></div>
+          <div class="row"><span>👨‍🏫 讲解清晰</span><span class="score-dot">5.0</span></div>
+          <div class="row"><span>💻 实训配套</span><span class="score-dot">4.8</span></div>
+          <div class="row"><span>⚡ 实用价值</span><span class="score-dot">4.9</span></div>
+          <div class="row"><span>🎨 课件制作</span><span class="score-dot">4.7</span></div>
+        </div>
+      </div>
+
+      <!-- 我要评价 -->
+      <div class="compose-box">
+        <h3>📝 写下你的学习感想</h3>
+        <div class="rate-picker">
+          <span class="label">整体评分</span>
+          <div class="stars" id="star-picker">
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+            <span class="star">★</span>
+          </div>
+          <span class="muted text-sm">5 星 · 非常满意</span>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+          <div class="muted text-sm" style="margin-bottom: 6px;">快速标签（点击添加）</div>
+          <div class="tag-picker">
+            <span class="on">讲解清晰</span>
+            <span>内容实用</span>
+            <span>实训有趣</span>
+            <span>节奏合适</span>
+            <span>推荐给新人</span>
+            <span>案例丰富</span>
+            <span>课件精美</span>
+            <span>互动不错</span>
+          </div>
+        </div>
+
+        <textarea class="textarea" placeholder="说说你对这门课的看法，分享学习心得（至少 15 字）">王老师的讲解非常清晰，尤其第 3 章的镜像分层部分，彻底搞懂了 Docker 的核心机制。配套实训也很流畅...</textarea>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+          <label style="font-size: 12.5px; color: var(--text-3); display: flex; align-items: center; gap: 6px;">
+            <input type="checkbox" checked> 匿名发布
+          </label>
+          <div class="flex-gap">
+            <button class="btn">取消</button>
+            <button class="btn primary">发布评价</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 过滤 -->
+      <div class="filter-bar">
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <span class="chip on">全部（128）</span>
+          <span class="chip">⭐ 5 星（114）</span>
+          <span class="chip">⭐ 4 星及以上（124）</span>
+          <span class="chip">📝 含文字（98）</span>
+          <span class="chip">📷 含图片（12）</span>
+          <span class="chip">💬 有回复（34）</span>
+        </div>
+        <div class="flex-gap">
+          <select class="select" style="width: 130px;">
+            <option>最有帮助</option>
+            <option>最新</option>
+            <option>最早</option>
+            <option>评分最高</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 热门标签 -->
+      <div class="filter-bar" style="background: linear-gradient(135deg, #FEF3C7, #FFFBEB); border-color: #FCD34D;">
+        <span style="font-size: 13px; color: #78350F;"><strong>🔥 高频标签：</strong></span>
+        <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+          <span class="chip" style="background: rgba(255,255,255,0.6); color: #78350F;">讲解清晰 (89)</span>
+          <span class="chip" style="background: rgba(255,255,255,0.6); color: #78350F;">内容实用 (67)</span>
+          <span class="chip" style="background: rgba(255,255,255,0.6); color: #78350F;">实训有趣 (54)</span>
+          <span class="chip" style="background: rgba(255,255,255,0.6); color: #78350F;">推荐给新人 (48)</span>
+          <span class="chip" style="background: rgba(255,255,255,0.6); color: #78350F;">案例丰富 (42)</span>
+        </div>
+      </div>
+
+      <!-- 精选评价 -->
+      <h3 style="margin: 20px 0 12px; font-size: 16px;">🏅 精选评价（按有用度排序）</h3>
+
+      <div class="review-card">
+        <div class="top">
+          <div class="rev-avatar a2">张</div>
+          <div>
+            <div class="name-row">
+              <span class="name">张同学</span>
+              <span class="verify">✓ 已完课</span>
+              <span class="tag primary" style="font-size: 11px;">🏆 优秀毕业</span>
+            </div>
+            <div class="sub">
+              <span class="stars">★★★★★</span>
+              <span>· 计算机学院 2023 级</span>
+              <span>· 学习了 32 课时</span>
+            </div>
+          </div>
+          <span class="time">3 天前</span>
+        </div>
+        <div class="content">
+          王老师讲得非常清晰，尤其是 <span class="highlight">镜像分层那节，配合动手实训，彻底搞懂了 Docker 的核心机制</span>。作为一个完全零基础的同学，能在 10 天内把整门课过一遍，实训全部通过并拿到 92 分的平均成绩。实训环境也很流畅，Dockerfile 构建那个实验是我最喜欢的，<span class="highlight">把理论和动手完美结合</span>。强烈推荐给想入门云原生的同学！
+        </div>
+        <div class="mini-tags">
+          <span>讲解清晰</span>
+          <span>案例丰富</span>
+          <span>实训有趣</span>
+          <span>推荐给新人</span>
+        </div>
+        <div class="footer">
+          <button class="on">👍 42</button>
+          <button>💬 5 条回复</button>
+          <button>🔗 分享</button>
+          <button style="margin-left: auto;">⋯ 举报</button>
+        </div>
+
+        <div class="teacher-reply">
+          <div class="t-row">
+            <div class="rev-avatar" style="width: 28px; height: 28px; font-size: 11px; background: linear-gradient(135deg, #4F46E5, #7C3AED);">王</div>
+            <strong style="font-size: 13px;">王教授</strong>
+            <span class="t-badge">授课教师</span>
+            <span class="time" style="margin-left: auto;">2 天前</span>
+          </div>
+          <p>感谢你的学习感受分享！很高兴镜像分层的讲解对你有帮助。你在实训中的一些提问也给了我很多改进课程的灵感，期待你在第 4 章 Kubernetes 部分也能有所收获 🚀</p>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="top">
+          <div class="rev-avatar a3">李</div>
+          <div>
+            <div class="name-row">
+              <span class="name">李同学</span>
+              <span class="verify">✓ 已完课</span>
+            </div>
+            <div class="sub">
+              <span class="stars">★★★★★</span>
+              <span>· 软件学院 2024 级</span>
+            </div>
+          </div>
+          <span class="time">1 周前</span>
+        </div>
+        <div class="content">
+          作为零基础入门课程完美！每章都有配套实训可以立刻上手，<span class="highlight">AI 助手在实训遇到问题时帮了大忙</span>。特别是 Dockerfile 层缓存那个实战场景，AI 给的排查思路非常清晰。第 3 章章节测验的错题解析也做得很好，会告诉你错在哪里、应该复习哪个视频片段。
+        </div>
+        <div class="mini-tags">
+          <span>讲解清晰</span>
+          <span>实训有趣</span>
+          <span>AI 辅导好用</span>
+        </div>
+        <div class="footer">
+          <button>👍 28</button>
+          <button>💬 2 条回复</button>
+          <button>🔗 分享</button>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="top">
+          <div class="rev-avatar a4">王</div>
+          <div>
+            <div class="name-row">
+              <span class="name">王同学</span>
+            </div>
+            <div class="sub">
+              <span class="stars">★★★★☆</span>
+              <span>· 电子信息学院 2022 级</span>
+              <span>· 学习了 12 课时</span>
+            </div>
+          </div>
+          <span class="time">2 周前</span>
+        </div>
+        <div class="content">
+          总体很好，基础部分（第 1-3 章）覆盖全面。但 <span class="highlight">希望 Kubernetes 部分能再深入一些</span>，尤其是生产环境的配置实践、Helm 和监控告警等。目前 K8s 这块属于预览级别，对进阶学习者略显不足。如果能加一些企业级最佳实践就完美了。
+        </div>
+        <div class="mini-tags">
+          <span>内容实用</span>
+          <span>期待更深入</span>
+        </div>
+        <div class="footer">
+          <button>👍 15</button>
+          <button>💬 3 条回复</button>
+          <button>🔗 分享</button>
+        </div>
+
+        <div class="teacher-reply">
+          <div class="t-row">
+            <div class="rev-avatar" style="width: 28px; height: 28px; font-size: 11px; background: linear-gradient(135deg, #4F46E5, #7C3AED);">王</div>
+            <strong style="font-size: 13px;">王教授</strong>
+            <span class="t-badge">授课教师</span>
+            <span class="time" style="margin-left: auto;">1 周前</span>
+          </div>
+          <p>非常好的建议！本课程定位为云原生入门，K8s 部分作为概览。我们后续会推出专门的《Kubernetes 生产实战》进阶课，会涵盖 Helm、ArgoCD、Prometheus 监控等企业级话题，届时会第一时间通知你。</p>
+        </div>
+
+        <div class="reply-thread">
+          <strong>王同学</strong> <span class="muted text-sm">回复 · 5 天前</span>
+          <p style="margin: 4px 0 0; color: var(--text-2);">好的好的，期待王老师的新课！</p>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="top">
+          <div class="rev-avatar a5">刘</div>
+          <div>
+            <div class="name-row">
+              <span class="name">刘同学</span>
+              <span class="verify">✓ 已完课</span>
+            </div>
+            <div class="sub">
+              <span class="stars">★★★★★</span>
+              <span>· 计算机学院 2024 级</span>
+            </div>
+          </div>
+          <span class="time">3 周前</span>
+        </div>
+        <div class="content">
+          对我这种毕业要找 DevOps 工作的学生来说，这门课帮助很大。<span class="highlight">Dockerfile 优化、镜像分层、Copy-on-Write 这些面试常考点</span>讲得很透。最让我惊喜的是拓扑实训，Kali + 防火墙 + DVWA 那个攻防靶场，虽然是网络安全课的，但对理解网络隔离和端口映射也很有帮助。
+        </div>
+        <div class="mini-tags">
+          <span>讲解清晰</span>
+          <span>面试有用</span>
+          <span>实训有趣</span>
+        </div>
+        <div class="footer">
+          <button>👍 22</button>
+          <button>💬 1 条回复</button>
+          <button>🔗 分享</button>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <div class="top">
+          <div class="rev-avatar">周</div>
+          <div>
+            <div class="name-row">
+              <span class="name">周同学</span>
+            </div>
+            <div class="sub">
+              <span class="stars">★★★★★</span>
+              <span>· 计算机学院 2025 级（大一）</span>
+            </div>
+          </div>
+          <span class="time">1 个月前</span>
+        </div>
+        <div class="content">
+          大一新生，本来对容器一头雾水。看完这门课彻底入门了。最赞的是 <span class="highlight">章节测验的错题会精确定位到视频的具体时间点</span>，不会的地方可以快速回看。实训也是真正能跑起来的环境，不像以前那种只能看不能动的演示。
+        </div>
+        <div class="mini-tags">
+          <span>推荐给新人</span>
+          <span>讲解清晰</span>
+          <span>课件精美</span>
+        </div>
+        <div class="footer">
+          <button>👍 18</button>
+          <button>💬 0 条回复</button>
+          <button>🔗 分享</button>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 24px;">
+        <button class="btn lg">加载更多评价（共 128 条） ↓</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>系统设置 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .settings-layout { display: grid; grid-template-columns: 240px 1fr; gap: 20px; }
+  @media (max-width: 900px) { .settings-layout { grid-template-columns: 1fr; } }
+
+  .settings-nav {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 8px; position: sticky; top: 80px; align-self: start;
+  }
+  .settings-nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 6px;
+    font-size: 13.5px; color: var(--text-2); text-decoration: none;
+  }
+  .settings-nav a:hover { background: var(--bg); color: var(--text-1); }
+  .settings-nav a.on { background: var(--primary-light); color: var(--primary); font-weight: 500; }
+
+  .panel {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 24px 28px; margin-bottom: 14px; scroll-margin-top: 80px;
+  }
+  .panel h3 {
+    margin: 0 0 4px; font-size: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .panel .sub { color: var(--text-3); font-size: 12.5px; margin-bottom: 18px; }
+  .panel .row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .panel .row:last-child { border-bottom: 0; }
+  .panel .row .t { font-size: 14px; margin-bottom: 2px; }
+  .panel .row .d { font-size: 12px; color: var(--text-3); }
+
+  .switch {
+    position: relative; width: 40px; height: 22px;
+    background: var(--border-strong); border-radius: 12px;
+    cursor: pointer; transition: 0.2s; flex-shrink: 0;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; transition: 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+  }
+  .switch.on { background: var(--primary); }
+  .switch.on::after { left: 20px; }
+
+  .ai-provider {
+    display: grid; grid-template-columns: 48px 1fr auto; gap: 14px; align-items: center;
+    padding: 14px; background: var(--bg); border-radius: 8px; margin-bottom: 10px;
+    border: 1.5px solid transparent;
+  }
+  .ai-provider.on { border-color: var(--primary); background: var(--primary-light); }
+  .ai-provider .p-logo {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: grid; place-items: center; font-size: 18px; color: #fff;
+  }
+  .ai-provider.deepseek .p-logo { background: linear-gradient(135deg, #06B6D4, #3B82F6); }
+  .ai-provider.qwen .p-logo { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .ai-provider.kimi .p-logo { background: linear-gradient(135deg, #10B981, #06B6D4); }
+  .ai-provider.zhipu .p-logo { background: linear-gradient(135deg, #8B5CF6, #EC4899); }
+  .ai-provider .p-info h5 { margin: 0 0 3px; font-size: 14px; }
+  .ai-provider .p-info .m { font-size: 12px; color: var(--text-3); }
+  .ai-provider .p-status {
+    padding: 3px 10px; border-radius: 12px; font-size: 11.5px; font-weight: 500;
+  }
+  .ai-provider .p-status.ok { background: #D1FAE5; color: #065F46; }
+  .ai-provider .p-status.off { background: var(--bg); color: var(--text-3); }
+
+  .storage-card {
+    display: grid; grid-template-columns: 1fr 240px; gap: 14px;
+    padding: 14px; background: var(--bg); border-radius: 8px;
+    margin-bottom: 10px;
+  }
+  .storage-card h5 { margin: 0 0 4px; font-size: 14px; }
+  .storage-card .caption { font-size: 12px; color: var(--text-3); margin-bottom: 6px; }
+  .usage-ring { text-align: right; }
+  .usage-ring .val { font-size: 18px; font-weight: 600; color: var(--primary); }
+
+  .api-key-row {
+    display: flex; gap: 6px; align-items: center;
+  }
+  .api-key-row code {
+    flex: 1; background: var(--bg); padding: 6px 10px; border-radius: 4px;
+    font-size: 12px; font-family: monospace; color: var(--text-2);
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html" class="active">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">系统设置</div>
+      <div class="actions">
+        <button class="btn">📦 备份配置</button>
+        <button class="btn primary">保存全部</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="settings-layout">
+        <aside class="settings-nav">
+          <a href="#basic" class="on">🏫 基础信息</a>
+          <a href="#ai">🤖 AI 模型配置</a>
+          <a href="#storage">💾 存储与备份</a>
+          <a href="#lab">⚙️ 实训资源</a>
+          <a href="#security">🔒 安全策略</a>
+          <a href="#notify">📬 通知服务</a>
+          <a href="#integration">🔗 第三方集成</a>
+          <a href="#audit">📜 审计日志</a>
+        </aside>
+
+        <div>
+          <div class="panel" id="basic">
+            <h3>🏫 基础信息</h3>
+            <div class="sub">平台名称、Logo、学校信息</div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+              <div class="form-item"><label>平台名称</label><input class="input" value="EDU 在线教学实训平台"></div>
+              <div class="form-item"><label>学校名称</label><input class="input" value="某某大学"></div>
+              <div class="form-item"><label>域名</label><input class="input" value="edu.school.edu.cn"></div>
+              <div class="form-item"><label>技术支持联系</label><input class="input" value="tech@school.edu.cn"></div>
+            </div>
+            <div class="row">
+              <div>
+                <div class="t">平台 Logo</div>
+                <div class="d">推荐 SVG 或 2x 以上分辨率的 PNG，最大 500KB</div>
+              </div>
+              <button class="btn sm">上传 Logo</button>
+            </div>
+            <div class="row">
+              <div>
+                <div class="t">对外展示学校介绍</div>
+                <div class="d">显示在登录页侧栏与实验大屏标题</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="ai">
+            <h3>🤖 AI 模型配置</h3>
+            <div class="sub">配置平台使用的大模型服务商与 API Key，用于 AI 助手、出题、环境工坊、教研助手等功能</div>
+
+            <div class="ai-provider deepseek on">
+              <div class="p-logo">🐳</div>
+              <div class="p-info">
+                <h5>DeepSeek-V3 <span class="tag primary" style="font-size: 10px;">主模型</span></h5>
+                <div class="m">API: https://api.deepseek.com · 本月调用 12,856 次</div>
+              </div>
+              <div>
+                <span class="p-status ok">● 已启用</span>
+                <button class="btn sm" style="margin-left: 6px;">配置</button>
+              </div>
+            </div>
+
+            <div class="ai-provider qwen">
+              <div class="p-logo">🌟</div>
+              <div class="p-info">
+                <h5>阿里通义千问 Qwen-Plus</h5>
+                <div class="m">API: dashscope.aliyuncs.com · 作为 Fallback</div>
+              </div>
+              <div>
+                <span class="p-status ok">● 已启用</span>
+                <button class="btn sm" style="margin-left: 6px;">配置</button>
+              </div>
+            </div>
+
+            <div class="ai-provider kimi">
+              <div class="p-logo">🌙</div>
+              <div class="p-info">
+                <h5>Kimi Moonshot V1</h5>
+                <div class="m">API: api.moonshot.cn</div>
+              </div>
+              <div>
+                <span class="p-status off">○ 未启用</span>
+                <button class="btn sm" style="margin-left: 6px;">启用</button>
+              </div>
+            </div>
+
+            <div class="ai-provider zhipu">
+              <div class="p-logo">✨</div>
+              <div class="p-info">
+                <h5>智谱 GLM-4-Plus</h5>
+                <div class="m">API: open.bigmodel.cn</div>
+              </div>
+              <div>
+                <span class="p-status off">○ 未启用</span>
+                <button class="btn sm" style="margin-left: 6px;">启用</button>
+              </div>
+            </div>
+
+            <div class="row" style="margin-top: 10px;">
+              <div>
+                <div class="t">API Key · DeepSeek</div>
+                <div class="d">加密存储，仅在调用时解密</div>
+              </div>
+              <div class="api-key-row" style="width: 320px;">
+                <code>sk-••••••••••••••••••••••••4a8f</code>
+                <button class="btn sm">👁</button>
+                <button class="btn sm">✎</button>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <div class="t">月度调用预算</div>
+                <div class="d">累计达到预算后停用，防止异常消耗</div>
+              </div>
+              <input class="input" value="50000" style="width: 120px;"> <span style="margin-left: 6px; color: var(--text-3);">次</span>
+            </div>
+
+            <div class="row">
+              <div>
+                <div class="t">学生提问内容审核</div>
+                <div class="d">对学生的 AI 提问启用内容安全审核</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="storage">
+            <h3>💾 存储与备份</h3>
+            <div class="sub">视频 / 文档 / Notebook / 实训工作区的对象存储配置</div>
+
+            <div class="storage-card">
+              <div>
+                <h5>🎬 视频存储 · 阿里云 OSS</h5>
+                <div class="caption">bucket: edu-videos-prod · region: cn-hangzhou</div>
+                <div style="font-size: 12px; color: var(--text-2);">已用 840 GB / 共 2 TB · CDN 加速已启用</div>
+              </div>
+              <div class="usage-ring">
+                <div class="val">42%</div>
+                <div class="caption" style="margin-bottom: 0;">使用率</div>
+              </div>
+            </div>
+
+            <div class="storage-card">
+              <div>
+                <h5>📄 文档与附件 · 本地 NAS</h5>
+                <div class="caption">/data/docs · 每日 02:00 增量备份</div>
+                <div style="font-size: 12px; color: var(--text-2);">已用 120 GB / 共 500 GB</div>
+              </div>
+              <div class="usage-ring">
+                <div class="val">24%</div>
+                <div class="caption" style="margin-bottom: 0;">使用率</div>
+              </div>
+            </div>
+
+            <div class="storage-card">
+              <div>
+                <h5>💻 学生实训工作区 · 高性能 SSD</h5>
+                <div class="caption">/data/labs · 自动清理 7 天未活跃工作区</div>
+                <div style="font-size: 12px; color: var(--text-2);">已用 680 GB / 共 1 TB</div>
+              </div>
+              <div class="usage-ring">
+                <div class="val">68%</div>
+                <div class="caption" style="margin-bottom: 0;">使用率</div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div>
+                <div class="t">数据库定时备份</div>
+                <div class="d">每日凌晨 3:00 全量备份至对象存储，保留 30 天</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="lab">
+            <h3>⚙️ 实训资源</h3>
+            <div class="sub">实训集群容量、默认配额、超时设置</div>
+
+            <div class="row">
+              <div>
+                <div class="t">实训实例最大并发</div>
+                <div class="d">整个平台同时运行的实训实例数上限</div>
+              </div>
+              <input class="input" value="500" style="width: 120px;"> <span style="margin-left: 6px;">个</span>
+            </div>
+            <div class="row">
+              <div>
+                <div class="t">学生默认实训配额</div>
+                <div class="d">单个学生同时开启的实例上限</div>
+              </div>
+              <input class="input" value="3" style="width: 120px;"> <span style="margin-left: 6px;">个</span>
+            </div>
+            <div class="row">
+              <div>
+                <div class="t">空闲超时自动回收</div>
+                <div class="d">空闲超过此时间无活动，自动释放环境</div>
+              </div>
+              <input class="input" value="60" style="width: 120px;"> <span style="margin-left: 6px;">分钟</span>
+            </div>
+            <div class="row">
+              <div>
+                <div class="t">容器资源监控</div>
+                <div class="d">采集 CPU / 内存 / 磁盘指标到监控系统</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+            <div class="row">
+              <div>
+                <div class="t">GPU 排队调度</div>
+                <div class="d">GPU 资源紧张时启用排队，避免实验中断</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="security">
+            <h3>🔒 安全策略</h3>
+            <div class="sub">密码策略、会话管理、接口限流</div>
+
+            <div class="row">
+              <div><div class="t">密码复杂度要求</div><div class="d">密码长度 ≥ 8、必须包含字母和数字</div></div>
+              <div class="switch on"></div>
+            </div>
+            <div class="row">
+              <div><div class="t">密码定期更换</div><div class="d">超过 180 天未修改密码时强制更新</div></div>
+              <div class="switch on"></div>
+            </div>
+            <div class="row">
+              <div><div class="t">登录失败锁定</div><div class="d">连续 5 次失败锁定 30 分钟</div></div>
+              <div class="switch on"></div>
+            </div>
+            <div class="row">
+              <div><div class="t">会话有效期</div><div class="d">令牌过期时间</div></div>
+              <input class="input" value="2" style="width: 120px;"> <span style="margin-left: 6px;">小时</span>
+            </div>
+            <div class="row">
+              <div><div class="t">API 限流</div><div class="d">单 IP 每分钟最多请求次数</div></div>
+              <input class="input" value="120" style="width: 120px;">
+            </div>
+          </div>
+
+          <div class="panel" id="notify">
+            <h3>📬 通知服务</h3>
+            <div class="sub">邮件 / 短信 / 企业微信 / 钉钉 通道</div>
+
+            <div class="row">
+              <div>
+                <div class="t">📧 邮件 SMTP · smtp.school.edu.cn</div>
+                <div class="d">发件人：no-reply@school.edu.cn · 端口 465</div>
+              </div>
+              <div class="flex-gap">
+                <span class="p-status ok" style="padding: 3px 10px; border-radius: 12px; font-size: 11.5px; background: #D1FAE5; color: #065F46;">● 已连通</span>
+                <button class="btn sm">配置</button>
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <div class="t">📱 短信 · 阿里云短信</div>
+                <div class="d">本月用量 1,240 条 / 10,000 条</div>
+              </div>
+              <div class="flex-gap">
+                <span class="p-status ok" style="padding: 3px 10px; border-radius: 12px; font-size: 11.5px; background: #D1FAE5; color: #065F46;">● 已连通</span>
+                <button class="btn sm">配置</button>
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <div class="t">💬 企业微信机器人</div>
+                <div class="d">告警通知 · 系统运维群</div>
+              </div>
+              <div class="flex-gap">
+                <span class="p-status ok" style="padding: 3px 10px; border-radius: 12px; font-size: 11.5px; background: #D1FAE5; color: #065F46;">● 已连通</span>
+                <button class="btn sm">配置</button>
+              </div>
+            </div>
+            <div class="row">
+              <div>
+                <div class="t">🔔 钉钉机器人</div>
+                <div class="d">未配置</div>
+              </div>
+              <button class="btn sm">+ 添加</button>
+            </div>
+          </div>
+
+          <div class="panel" id="integration">
+            <h3>🔗 第三方集成</h3>
+            <div class="sub">SSO 单点登录、数据对接</div>
+
+            <div class="row">
+              <div>
+                <div class="t">🏫 统一身份认证 · CAS</div>
+                <div class="d">https://sso.school.edu.cn/cas · 已对接</div>
+              </div>
+              <div class="switch on"></div>
+            </div>
+            <div class="row">
+              <div><div class="t">📊 教务系统对接</div><div class="d">同步课表、班级、教师信息（每日 01:00）</div></div>
+              <div class="switch on"></div>
+            </div>
+            <div class="row">
+              <div><div class="t">🔎 ELK 日志服务</div><div class="d">日志收集到 elasticsearch:9200</div></div>
+              <div class="switch on"></div>
+            </div>
+            <div class="row">
+              <div><div class="t">📈 Prometheus 监控</div><div class="d">指标暴露端点 /metrics</div></div>
+              <div class="switch on"></div>
+            </div>
+          </div>
+
+          <div class="panel" id="audit">
+            <h3>📜 审计日志</h3>
+            <div class="sub">记录管理员关键操作，保留 180 天</div>
+
+            <table class="table">
+              <thead>
+                <tr><th>时间</th><th>操作人</th><th>操作</th><th>对象</th><th>IP</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>14:32:18</td><td>admin</td><td>修改 AI Key</td><td>DeepSeek</td><td>10.0.0.12</td>
+                </tr>
+                <tr>
+                  <td>14:18:02</td><td>admin</td><td>发布课程</td><td>Python 数据分析 v2</td><td>10.0.0.12</td>
+                </tr>
+                <tr>
+                  <td>12:04:45</td><td>admin</td><td>禁用用户</td><td>周小凡 (2024019)</td><td>10.0.0.12</td>
+                </tr>
+                <tr>
+                  <td>09:18:20</td><td>sysop</td><td>更新实训配额</td><td>全局配额 3 → 5</td><td>10.0.0.15</td>
+                </tr>
+                <tr>
+                  <td>昨天 22:10</td><td>admin</td><td>新增管理员</td><td>李老师</td><td>10.0.0.12</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div style="text-align: right; margin-top: 10px;">
+              <button class="btn sm">📥 导出完整日志</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

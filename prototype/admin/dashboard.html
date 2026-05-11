@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>数据总览 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .bar-chart { display: flex; align-items: end; gap: 8px; height: 180px; padding: 12px 0; }
+  .bar-chart .bar {
+    flex: 1; background: linear-gradient(180deg, #818CF8, #4F46E5);
+    border-radius: 4px 4px 0 0;
+    position: relative;
+    min-height: 4px;
+    transition: all 0.2s;
+  }
+  .bar-chart .bar:hover { opacity: 0.85; }
+  .bar-chart .bar::after {
+    content: attr(data-label);
+    position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: var(--text-3);
+  }
+
+  .line-chart { height: 200px; position: relative; padding: 12px 0; }
+  .line-chart svg { width: 100%; height: 100%; }
+
+  .ring {
+    width: 120px; height: 120px; position: relative; margin: 0 auto;
+  }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ring .val {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    font-size: 24px; font-weight: 600;
+  }
+
+  .alert-list .alert-item {
+    display: flex; gap: 12px; align-items: start;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .alert-list .alert-item:last-child { border-bottom: 0; }
+  .alert-item .ico {
+    width: 32px; height: 32px; border-radius: 8px;
+    display: grid; place-items: center; flex-shrink: 0;
+    font-size: 14px;
+  }
+  .alert-item.warn .ico { background: #FEF3C7; color: #D97706; }
+  .alert-item.danger .ico { background: #FEE2E2; color: #DC2626; }
+  .alert-item.info .ico { background: #DBEAFE; color: #2563EB; }
+  .alert-item .text { flex: 1; font-size: 13px; }
+  .alert-item .time { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html" class="active">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">数据总览</div>
+      <div class="actions">
+        <select class="select" style="width: 130px;">
+          <option>近 7 天</option>
+          <option>近 30 天</option>
+          <option>本学期</option>
+        </select>
+        <button class="btn ghost has-dot" onclick="alert('消息中心待完善')">🔔</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card">
+          <div class="label">在校学生</div>
+          <div class="value">3,452</div>
+          <div class="trend">↑ 本周新增 48</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">活跃课程</div>
+          <div class="value">126</div>
+          <div class="trend">↑ 新发布 5</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">实训实例</div>
+          <div class="value">87 <span style="font-size: 14px; color: var(--text-3);">/ 200</span></div>
+          <div class="trend" style="color: var(--warning);">⚠ 已占用 43%</div>
+        </div>
+        <div class="stat-card">
+          <div class="label">待批阅实验</div>
+          <div class="value">42</div>
+          <div class="trend" style="color: var(--danger);">! 超 24h 未批 8 份</div>
+        </div>
+      </div>
+
+      <div class="grid cols-2 mb-20">
+        <div class="card">
+          <div class="flex-between mb-16">
+            <h3 style="margin:0;">近 7 日学习活跃度</h3>
+            <span class="muted text-sm">日均 1,254 人</span>
+          </div>
+          <div class="line-chart">
+            <svg viewBox="0 0 600 200" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gradFill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#4F46E5" stop-opacity="0.3" />
+                  <stop offset="100%" stop-color="#4F46E5" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <g stroke="#E2E8F0" stroke-width="1" fill="none">
+                <line x1="0" y1="40" x2="600" y2="40" />
+                <line x1="0" y1="90" x2="600" y2="90" />
+                <line x1="0" y1="140" x2="600" y2="140" />
+              </g>
+              <path d="M0,130 L100,80 L200,100 L300,60 L400,90 L500,40 L600,70 L600,200 L0,200 Z"
+                    fill="url(#gradFill)" />
+              <path d="M0,130 L100,80 L200,100 L300,60 L400,90 L500,40 L600,70"
+                    stroke="#4F46E5" stroke-width="2.5" fill="none" stroke-linejoin="round" />
+              <g fill="#4F46E5">
+                <circle cx="0" cy="130" r="4" />
+                <circle cx="100" cy="80" r="4" />
+                <circle cx="200" cy="100" r="4" />
+                <circle cx="300" cy="60" r="4" />
+                <circle cx="400" cy="90" r="4" />
+                <circle cx="500" cy="40" r="4" />
+                <circle cx="600" cy="70" r="4" />
+              </g>
+            </svg>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-3);">
+            <span>5/5</span><span>5/6</span><span>5/7</span><span>5/8</span><span>5/9</span><span>5/10</span><span>5/11</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between mb-16">
+            <h3 style="margin:0;">课程学习时长分布</h3>
+            <a href="#" style="font-size: 12.5px;">查看详情 →</a>
+          </div>
+          <div class="bar-chart">
+            <div class="bar" style="height: 70%;" data-label="云原生"></div>
+            <div class="bar" style="height: 92%;" data-label="Python"></div>
+            <div class="bar" style="height: 55%;" data-label="Linux"></div>
+            <div class="bar" style="height: 78%;" data-label="前端"></div>
+            <div class="bar" style="height: 42%;" data-label="安全"></div>
+            <div class="bar" style="height: 65%;" data-label="数据库"></div>
+            <div class="bar" style="height: 35%;" data-label="算法"></div>
+            <div class="bar" style="height: 58%;" data-label="机器学习"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid cols-3 mb-20">
+        <div class="card">
+          <h3>实训资源使用率</h3>
+          <div class="ring">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#E2E8F0" stroke-width="10" />
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#4F46E5" stroke-width="10"
+                      stroke-dasharray="264" stroke-dashoffset="150" stroke-linecap="round" />
+            </svg>
+            <div class="val">43%</div>
+          </div>
+          <div class="muted text-sm" style="text-align:center; margin-top: 10px;">
+            已用 87 个 / 总 200 个实例
+          </div>
+        </div>
+        <div class="card">
+          <h3>平台服务健康</h3>
+          <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+            <div class="flex-between">
+              <div class="flex-gap"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></span>API 网关</div>
+              <span class="tag success">正常 · 42ms</span>
+            </div>
+            <div class="flex-between">
+              <div class="flex-gap"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></span>视频转码</div>
+              <span class="tag success">正常 · 排队 0</span>
+            </div>
+            <div class="flex-between">
+              <div class="flex-gap"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></span>认证服务</div>
+              <span class="tag success">正常 · 18ms</span>
+            </div>
+            <div class="flex-between">
+              <div class="flex-gap"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--warning);"></span>实训调度</div>
+              <span class="tag warning">延迟升高</span>
+            </div>
+            <div class="flex-between">
+              <div class="flex-gap"><span style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></span>AI 助手</div>
+              <span class="tag success">正常 · 2.1s</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-between mb-12">
+            <h3 style="margin:0;">告警通知</h3>
+            <span class="tag danger">3 条</span>
+          </div>
+          <div class="alert-list">
+            <div class="alert-item danger">
+              <div class="ico">⚠</div>
+              <div class="text">
+                实训实例 <strong>lab-node-03</strong> CPU 使用率 92%
+                <div class="time">10 分钟前</div>
+              </div>
+            </div>
+            <div class="alert-item warn">
+              <div class="ico">⚠</div>
+              <div class="text">
+                <strong>Python 数据分析</strong> 待批阅超 24h（8 份）
+                <div class="time">2 小时前</div>
+              </div>
+            </div>
+            <div class="alert-item info">
+              <div class="ico">ℹ</div>
+              <div class="text">
+                新课程「React 前端工程实践」已提交审核
+                <div class="time">昨天</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between mb-16">
+          <h3 style="margin:0;">最近操作记录</h3>
+          <a href="#" style="font-size: 12.5px;">查看全部 →</a>
+        </div>
+        <table class="table">
+          <thead>
+            <tr><th>时间</th><th>操作人</th><th>操作类型</th><th>对象</th><th>状态</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>14:32</td>
+              <td>王教授</td>
+              <td>批阅实验</td>
+              <td>云原生 · Lab 3 · 陈小明</td>
+              <td><span class="tag success">已完成</span></td>
+            </tr>
+            <tr>
+              <td>14:18</td>
+              <td>admin</td>
+              <td>更新环境模板</td>
+              <td>ubuntu-22.04-dev</td>
+              <td><span class="tag primary">已保存</span></td>
+            </tr>
+            <tr>
+              <td>13:55</td>
+              <td>李老师</td>
+              <td>发布课程</td>
+              <td>Python 数据分析实战</td>
+              <td><span class="tag success">已发布</span></td>
+            </tr>
+            <tr>
+              <td>12:40</td>
+              <td>admin</td>
+              <td>停止实训实例</td>
+              <td>lab-sandbox-8f3a (长时间空闲)</td>
+              <td><span class="tag">已停止</span></td>
+            </tr>
+            <tr>
+              <td>11:20</td>
+              <td>张教授</td>
+              <td>创建考试</td>
+              <td>网络安全 · 期中测验</td>
+              <td><span class="tag info">草稿</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

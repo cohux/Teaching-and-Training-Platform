@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>实验批阅 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .grading-layout {
+    display: grid;
+    grid-template-columns: 320px 1fr 340px;
+    gap: 16px;
+    height: calc(100vh - 105px);
+  }
+  @media (max-width: 1280px) { .grading-layout { grid-template-columns: 1fr; height: auto; } }
+
+  .submission-list {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .list-header {
+    padding: 12px 14px; border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .list-filter { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .list-filter select { font-size: 12px; padding: 6px 10px; }
+
+  .list-tabs { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--border); }
+  .list-tabs button {
+    flex: 1;
+    background: transparent; border: 0;
+    padding: 10px 8px; font-family: inherit; font-size: 12.5px;
+    cursor: pointer; color: var(--text-2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .list-tabs button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+  .list-tabs button .cnt { color: var(--text-3); margin-left: 4px; font-size: 11px; }
+  .list-tabs button.active .cnt { color: var(--primary); }
+
+  .submissions { flex: 1; overflow-y: auto; }
+  .submission-item {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    display: flex; gap: 10px;
+  }
+  .submission-item:hover { background: var(--bg); }
+  .submission-item.active { background: var(--primary-light); border-left: 3px solid var(--primary); padding-left: 11px; }
+  .submission-item .mini-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366F1, #A855F7);
+    color: #fff;
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 500;
+    flex-shrink: 0;
+  }
+  .submission-item .meta h5 { margin: 0 0 2px; font-size: 13px; font-weight: 500; }
+  .submission-item .meta .desc { color: var(--text-3); font-size: 11.5px; line-height: 1.5; }
+  .submission-item .time { color: var(--text-3); font-size: 11px; margin-top: 4px; }
+  .submission-item.done .mini-avatar { background: var(--success); }
+
+  .review-panel {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; display: flex; flex-direction: column;
+  }
+  .review-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .review-header h2 { margin: 0; font-size: 16px; }
+  .review-header .meta { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+
+  .review-body { flex: 1; overflow-y: auto; padding: 20px; }
+  .review-section { margin-bottom: 24px; }
+  .review-section h4 {
+    font-size: 13px; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    margin: 0 0 10px;
+  }
+
+  .review-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .review-tabs button {
+    background: transparent; border: 0; padding: 10px 14px; cursor: pointer;
+    font-size: 13.5px; color: var(--text-2); font-family: inherit;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .review-tabs button.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  .code-block {
+    background: #0F172A; color: #E2E8F0;
+    padding: 14px 18px; border-radius: 8px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 12.5px;
+    line-height: 1.7; overflow-x: auto;
+  }
+  .diff-add { color: #34D399; }
+  .diff-del { color: #F87171; }
+
+  .terminal-log {
+    background: #0B1020; color: #CBD5E1;
+    padding: 14px 18px; border-radius: 8px;
+    font-family: "SF Mono", Menlo, monospace; font-size: 12.5px;
+    line-height: 1.7; white-space: pre-wrap;
+    max-height: 260px; overflow-y: auto;
+  }
+
+  .check-item {
+    display: flex; gap: 10px; padding: 10px 12px;
+    background: var(--bg); border-radius: 6px;
+    margin-bottom: 8px; font-size: 13px;
+    align-items: start;
+  }
+  .check-item .ico {
+    width: 18px; height: 18px; border-radius: 50%;
+    flex-shrink: 0;
+    display: grid; place-items: center;
+    font-size: 11px; margin-top: 1px;
+  }
+  .check-item.ok .ico { background: var(--success); color: #fff; }
+  .check-item.fail .ico { background: var(--danger); color: #fff; }
+  .check-item .label { flex: 1; }
+  .check-item .score {
+    background: #fff; padding: 2px 8px; border-radius: 4px;
+    font-size: 12px; font-weight: 500;
+  }
+
+  .grading-form {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .grading-form .form-header {
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .grading-form .form-header h3 { margin: 0; font-size: 14px; }
+
+  .grading-form .form-body {
+    padding: 16px;
+    flex: 1; overflow-y: auto;
+  }
+
+  .score-input-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .score-display {
+    font-size: 32px; font-weight: 700;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .score-max { color: var(--text-3); font-size: 16px; margin-left: 4px; }
+
+  .quick-scores { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .quick-scores button { padding: 4px 10px; font-size: 12px; }
+
+  .rubric { margin-top: 10px; }
+  .rubric-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 10px; background: var(--bg); border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .rubric-item .name { font-size: 13px; }
+  .rubric-item .scores { display: flex; gap: 4px; }
+  .rubric-item .scores button {
+    width: 26px; height: 26px; padding: 0;
+    font-size: 11px;
+  }
+  .rubric-item .scores button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .tpl-comments button {
+    padding: 4px 10px; font-size: 11.5px;
+  }
+
+  .grading-form .form-footer {
+    padding: 14px 16px;
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html" class="active">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">实验批阅</div>
+      <div class="actions">
+        <button class="btn" onclick="location.href='./report-review.html'">📑 实验报告专属</button>
+        <button class="btn">📊 批阅统计</button>
+        <button class="btn">⚙️ 评分规则</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content" style="padding-top: 16px;">
+      <div class="grading-layout">
+        <!-- 左侧：提交列表 -->
+        <aside class="submission-list">
+          <div class="list-header">
+            <input class="input" placeholder="🔍 搜索学生或任务..." style="font-size: 12px;">
+            <div class="list-filter">
+              <select class="select">
+                <option>全部课程</option>
+                <option>云原生</option>
+                <option>Python</option>
+              </select>
+              <select class="select">
+                <option>全部班级</option>
+                <option>2024 级 1 班</option>
+                <option>2024 级 2 班</option>
+              </select>
+            </div>
+          </div>
+          <div class="list-tabs">
+            <button class="active">待批阅<span class="cnt">42</span></button>
+            <button>已批阅<span class="cnt">128</span></button>
+            <button>全部</button>
+          </div>
+
+          <div class="submissions">
+            <div class="submission-item active">
+              <div class="mini-avatar">小明</div>
+              <div class="meta" style="flex: 1;">
+                <h5>陈小明 · 2024001</h5>
+                <div class="desc">Lab · Dockerfile 构建 Python 应用镜像</div>
+                <div class="time">⏱ 2 小时前 · 云原生 · 2024 级 1 班</div>
+              </div>
+            </div>
+            <div class="submission-item">
+              <div class="mini-avatar">小华</div>
+              <div class="meta" style="flex: 1;">
+                <h5>李小华 · 2024015</h5>
+                <div class="desc">Lab · pandas 数据清洗实战</div>
+                <div class="time">⏱ 3 小时前 · Python · 2024 级 1 班</div>
+              </div>
+            </div>
+            <div class="submission-item">
+              <div class="mini-avatar">小强</div>
+              <div class="meta" style="flex: 1;">
+                <h5>王小强 · 2024023</h5>
+                <div class="desc">Lab · Nginx 反向代理配置</div>
+                <div class="time">⏱ 5 小时前 · 云原生 · 2024 级 2 班</div>
+              </div>
+            </div>
+            <div class="submission-item">
+              <div class="mini-avatar">小丽</div>
+              <div class="meta" style="flex: 1;">
+                <h5>赵小丽 · 2024007</h5>
+                <div class="desc">Lab · Docker Compose 编排 Flask + MySQL</div>
+                <div class="time">⏱ 昨天 · 云原生 · 2024 级 1 班</div>
+              </div>
+            </div>
+            <div class="submission-item" style="background: #FFFBEB;">
+              <div class="mini-avatar" style="background: var(--warning);">小凡</div>
+              <div class="meta" style="flex: 1;">
+                <h5>周小凡 · 2024019 <span class="tag warning" style="font-size: 10px;">超时</span></h5>
+                <div class="desc">Lab · Web 漏洞扫描实践</div>
+                <div class="time">⏱ 2 天前 · 网络安全</div>
+              </div>
+            </div>
+            <div class="submission-item">
+              <div class="mini-avatar">小龙</div>
+              <div class="meta" style="flex: 1;">
+                <h5>刘小龙 · 2024034</h5>
+                <div class="desc">Lab · Git 分支协作工作流</div>
+                <div class="time">⏱ 2 天前 · Python · 2024 级 1 班</div>
+              </div>
+            </div>
+            <div class="submission-item done">
+              <div class="mini-avatar">小月</div>
+              <div class="meta" style="flex: 1;">
+                <h5>孙小月 · 2024042 · <span class="tag success" style="font-size: 10px;">92 分</span></h5>
+                <div class="desc">Lab · Docker 镜像优化</div>
+                <div class="time">✓ 王教授已批阅</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 中间：批阅内容 -->
+        <section class="review-panel">
+          <div class="review-header">
+            <div>
+              <h2>Lab · Dockerfile 构建 Python 应用镜像</h2>
+              <div class="meta">陈小明（2024001）· 云原生与容器技术 · 2024 级 1 班 · 提交于 2 小时前</div>
+            </div>
+            <div class="flex-gap">
+              <button class="btn sm">← 上一份</button>
+              <button class="btn sm">下一份 →</button>
+            </div>
+          </div>
+
+          <div style="padding: 0 20px; padding-top: 16px;">
+            <div class="review-tabs">
+              <button class="active">任务描述</button>
+              <button>学生提交</button>
+              <button>操作记录</button>
+              <button>环境快照</button>
+              <button>自动化检查</button>
+            </div>
+          </div>
+
+          <div class="review-body">
+            <div class="review-section">
+              <h4>提交的 Dockerfile</h4>
+              <div class="code-block">FROM python:3.11-slim
+<span class="diff-add">+ WORKDIR /app</span>
+<span class="diff-add">+ COPY requirements.txt .</span>
+<span class="diff-add">+ RUN pip install --no-cache-dir -r requirements.txt</span>
+<span class="diff-add">+ COPY . .</span>
+<span class="diff-add">+ EXPOSE 5000</span>
+<span class="diff-add">+ CMD ["python", "app.py"]</span></div>
+            </div>
+
+            <div class="review-section">
+              <h4>自动化检查结果</h4>
+              <div class="check-item ok">
+                <div class="ico">✓</div>
+                <div class="label">镜像成功构建，tag 为 <code>my-flask-app:v1</code></div>
+                <div class="score">+3</div>
+              </div>
+              <div class="check-item ok">
+                <div class="ico">✓</div>
+                <div class="label">镜像大小 142MB，满足小于 200MB 要求</div>
+                <div class="score">+3</div>
+              </div>
+              <div class="check-item ok">
+                <div class="ico">✓</div>
+                <div class="label">容器成功启动并响应 HTTP 请求</div>
+                <div class="score">+4</div>
+              </div>
+              <div class="check-item fail">
+                <div class="ico">!</div>
+                <div class="label">未使用 <code>.dockerignore</code>，构建上下文包含 <code>.git</code> 目录</div>
+                <div class="score" style="color: var(--warning);">-1</div>
+              </div>
+            </div>
+
+            <div class="review-section">
+              <h4>执行记录摘录</h4>
+              <div class="terminal-log">[14:25:10] $ docker build -t my-flask-app:v1 .
+[14:25:12] =&gt; [1/5] FROM python:3.11-slim    12.8s
+[14:25:25] =&gt; [2/5] WORKDIR /app              0.3s
+[14:25:25] =&gt; [3/5] COPY requirements.txt .   0.1s
+[14:25:25] =&gt; [4/5] RUN pip install ...      21.2s
+[14:25:47] =&gt; [5/5] COPY . .                  0.1s
+[14:25:48] =&gt; exporting to image              0.8s
+[14:25:49] ✓ 构建成功 · sha256:7d2c41a8b32f
+[14:26:02] $ docker run -p 5000:5000 my-flask-app:v1
+[14:26:05] * Running on http://0.0.0.0:5000
+[14:26:18] 127.0.0.1 "GET / HTTP/1.1" 200 -</div>
+            </div>
+
+            <div class="review-section">
+              <h4>环境快照</h4>
+              <div class="flex-gap" style="flex-wrap: wrap;">
+                <span class="tag">🐧 ubuntu-22.04</span>
+                <span class="tag">💻 2C / 4GB</span>
+                <span class="tag">⏱ 42 分钟</span>
+                <span class="tag">📦 磁盘 1.8GB</span>
+                <button class="btn sm">🎬 查看回放</button>
+                <button class="btn sm">📸 文件快照</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右侧：评分表单 -->
+        <aside class="grading-form">
+          <div class="form-header">
+            <h3>批阅评分</h3>
+          </div>
+
+          <div class="form-body">
+            <div class="score-input-row">
+              <div>
+                <div class="muted text-sm">综合得分</div>
+                <div class="score-display">85<span class="score-max">/100</span></div>
+              </div>
+              <div class="quick-scores" style="margin-left: auto;">
+                <button class="btn">95</button>
+                <button class="btn">85</button>
+                <button class="btn">75</button>
+                <button class="btn">60</button>
+              </div>
+            </div>
+
+            <input type="range" min="0" max="100" value="85" style="width: 100%; margin: 12px 0;">
+
+            <div class="rubric">
+              <h4 style="font-size: 13px; color: var(--text-2); margin: 16px 0 8px;">评分维度</h4>
+              <div class="rubric-item">
+                <span class="name">Dockerfile 正确性</span>
+                <div class="scores">
+                  <button class="btn">1</button><button class="btn">2</button>
+                  <button class="btn">3</button><button class="btn active">4</button>
+                  <button class="btn">5</button>
+                </div>
+              </div>
+              <div class="rubric-item">
+                <span class="name">镜像优化程度</span>
+                <div class="scores">
+                  <button class="btn">1</button><button class="btn">2</button>
+                  <button class="btn active">3</button><button class="btn">4</button>
+                  <button class="btn">5</button>
+                </div>
+              </div>
+              <div class="rubric-item">
+                <span class="name">运行验证</span>
+                <div class="scores">
+                  <button class="btn">1</button><button class="btn">2</button>
+                  <button class="btn">3</button><button class="btn">4</button>
+                  <button class="btn active">5</button>
+                </div>
+              </div>
+              <div class="rubric-item">
+                <span class="name">文档与注释</span>
+                <div class="scores">
+                  <button class="btn">1</button><button class="btn">2</button>
+                  <button class="btn active">3</button><button class="btn">4</button>
+                  <button class="btn">5</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-item" style="margin-top: 16px;">
+              <label>评语（最多 2000 字符）</label>
+              <textarea class="textarea" style="min-height: 110px;">Dockerfile 结构清晰，正确利用了层缓存。建议：1）添加 .dockerignore 排除不必要文件；2）可以尝试多阶段构建进一步减小镜像。整体完成度高，继续保持！</textarea>
+              <div class="muted text-sm" style="text-align: right; margin-top: 4px;">78 / 2000</div>
+            </div>
+
+            <div class="tpl-comments" style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button class="btn">⭐ 完成优秀</button>
+              <button class="btn">💡 建议优化</button>
+              <button class="btn">⚠ 存在问题</button>
+              <button class="btn">📌 建议重做</button>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <button class="btn">保存草稿</button>
+            <button class="btn primary">提交评分</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

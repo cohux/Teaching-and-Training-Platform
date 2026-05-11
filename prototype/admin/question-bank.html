@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>题库管理 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .qb-layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; }
+  @media (max-width: 1100px) { .qb-layout { grid-template-columns: 1fr; } }
+
+  .filter-tree {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; font-size: 13px;
+  }
+  .filter-tree h5 {
+    font-size: 11px; color: var(--text-3); text-transform: uppercase;
+    letter-spacing: 0.08em; margin: 10px 4px 6px;
+  }
+  .filter-tree h5:first-child { margin-top: 0; }
+  .filter-tree ul { list-style: none; padding: 0; margin: 0; }
+  .filter-tree li {
+    padding: 6px 10px; border-radius: 6px; cursor: pointer;
+    display: flex; justify-content: space-between; color: var(--text-2);
+  }
+  .filter-tree li:hover { background: var(--bg); color: var(--text-1); }
+  .filter-tree li.active { background: var(--primary-light); color: var(--primary); font-weight: 500; }
+  .filter-tree li .cnt { color: var(--text-3); font-size: 11.5px; }
+  .filter-tree li.active .cnt { color: var(--primary); }
+
+  .toolbar {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; display: flex; gap: 10px; align-items: center;
+    flex-wrap: wrap; margin-bottom: 12px;
+  }
+  .toolbar .search { flex: 1; min-width: 260px; max-width: 360px; position: relative; }
+  .toolbar .search input { padding-left: 32px; }
+  .toolbar .search::before {
+    content: "🔍"; position: absolute; left: 10px; top: 50%;
+    transform: translateY(-50%); font-size: 12px; opacity: 0.5;
+  }
+
+  .q-type-ico {
+    display: inline-flex; padding: 2px 7px; border-radius: 4px;
+    font-size: 11px; font-weight: 500;
+  }
+  .qt-single { background: #EEF2FF; color: #4F46E5; }
+  .qt-multi  { background: #F0FDF4; color: #059669; }
+  .qt-tf     { background: #FEF3C7; color: #D97706; }
+  .qt-blank  { background: #DBEAFE; color: #2563EB; }
+  .qt-essay  { background: #FCE7F3; color: #DB2777; }
+  .qt-code   { background: #0F172A; color: #fff; }
+
+  .diff {
+    font-size: 11px; padding: 1px 7px; border-radius: 10px;
+  }
+  .diff-easy { background: #F0FDF4; color: #059669; }
+  .diff-mid { background: #FEF3C7; color: #D97706; }
+  .diff-hard { background: #FEE2E2; color: #DC2626; }
+
+  .q-stem-cell { max-width: 420px; color: var(--text-1); font-size: 13px; line-height: 1.6; }
+  .q-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .q-tags .tag { font-size: 11px; padding: 1px 7px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./question-bank.html" class="active">🗂 题库管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group">系统</div>
+    <ul class="menu">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">题库管理</div>
+      <div class="actions">
+        <button class="btn">📥 导入题目</button>
+        <button class="btn">📤 导出</button>
+        <button class="btn" onclick="location.href='./ai-question.html'" style="background: linear-gradient(135deg, #6366F1, #8B5CF6); border: 0; color: #fff;">✨ AI 出题</button>
+        <button class="btn primary" onclick="location.href='./question-edit.html'">+ 新建题目</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card"><div class="label">题目总数</div><div class="value">3,482</div></div>
+        <div class="stat-card"><div class="label">已被试卷引用</div><div class="value" style="color: var(--primary);">1,245</div></div>
+        <div class="stat-card"><div class="label">本月新增</div><div class="value" style="color: var(--success);">+128</div></div>
+        <div class="stat-card"><div class="label">标签总数</div><div class="value">86</div></div>
+      </div>
+
+      <div class="qb-layout">
+        <aside class="filter-tree">
+          <h5>题型</h5>
+          <ul>
+            <li class="active"><span>🔘 全部</span><span class="cnt">3,482</span></li>
+            <li><span>单选题</span><span class="cnt">1,320</span></li>
+            <li><span>多选题</span><span class="cnt">486</span></li>
+            <li><span>判断题</span><span class="cnt">395</span></li>
+            <li><span>填空题</span><span class="cnt">512</span></li>
+            <li><span>简答题</span><span class="cnt">428</span></li>
+            <li><span>编程题</span><span class="cnt">341</span></li>
+          </ul>
+
+          <h5>难度</h5>
+          <ul>
+            <li><span>🟢 简单</span><span class="cnt">1,520</span></li>
+            <li><span>🟡 中等</span><span class="cnt">1,480</span></li>
+            <li><span>🔴 困难</span><span class="cnt">482</span></li>
+          </ul>
+
+          <h5>所属课程</h5>
+          <ul>
+            <li><span>云原生与容器技术</span><span class="cnt">520</span></li>
+            <li><span>Python 数据分析</span><span class="cnt">486</span></li>
+            <li><span>Java 微服务架构</span><span class="cnt">742</span></li>
+            <li><span>网络安全基础</span><span class="cnt">298</span></li>
+            <li><span>MySQL 数据库优化</span><span class="cnt">185</span></li>
+          </ul>
+
+          <h5>热门标签</h5>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap; padding: 4px;">
+            <span class="tag primary">Docker</span>
+            <span class="tag">K8s</span>
+            <span class="tag">pandas</span>
+            <span class="tag">面试真题</span>
+            <span class="tag">高频</span>
+            <span class="tag">SQL</span>
+            <span class="tag">Linux</span>
+            <span class="tag">HTTP</span>
+            <a href="#" style="font-size: 12px; align-self: center;">更多…</a>
+          </div>
+        </aside>
+
+        <div>
+          <div class="toolbar">
+            <div class="search">
+              <input class="input" placeholder="搜索题干、知识点、标签...">
+            </div>
+            <select class="select" style="width: 140px;">
+              <option>全部引用状态</option>
+              <option>已被引用</option>
+              <option>未被引用</option>
+            </select>
+            <select class="select" style="width: 140px;">
+              <option>创建时间 ↓</option>
+              <option>难度 ↑</option>
+              <option>使用次数 ↓</option>
+            </select>
+            <button class="btn">重置</button>
+          </div>
+
+          <div class="card" style="padding: 0;">
+            <div style="padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+              <div><input type="checkbox"> 已选 <strong>0</strong> 题</div>
+              <div class="flex-gap">
+                <button class="btn sm" disabled>批量打标签</button>
+                <button class="btn sm" disabled>批量导出</button>
+                <button class="btn sm" disabled style="color: var(--danger);">批量删除</button>
+              </div>
+            </div>
+
+            <table class="table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;"><input type="checkbox"></th>
+                  <th style="width: 80px;">题型</th>
+                  <th>题干 / 标签</th>
+                  <th>难度</th>
+                  <th>分值</th>
+                  <th>知识点</th>
+                  <th>引用</th>
+                  <th>创建</th>
+                  <th style="width: 160px;">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td><span class="q-type-ico qt-single">单选</span></td>
+                  <td>
+                    <div class="q-stem-cell">以下哪个 pandas 方法用于按条件筛选 DataFrame 的行？</div>
+                    <div class="q-tags">
+                      <span class="tag primary">pandas</span>
+                      <span class="tag">筛选</span>
+                      <span class="tag">高频</span>
+                    </div>
+                  </td>
+                  <td><span class="diff diff-easy">简单</span></td>
+                  <td>4</td>
+                  <td>DataFrame</td>
+                  <td>3 份试卷</td>
+                  <td>3 天前</td>
+                  <td>
+                    <button class="btn sm" onclick="location.href='./question-edit.html'">编辑</button>
+                    <button class="btn sm">复制</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td><span class="q-type-ico qt-multi">多选</span></td>
+                  <td>
+                    <div class="q-stem-cell">关于 Docker 镜像分层，以下说法正确的有（多选）</div>
+                    <div class="q-tags">
+                      <span class="tag primary">Docker</span>
+                      <span class="tag">镜像</span>
+                      <span class="tag">面试真题</span>
+                    </div>
+                  </td>
+                  <td><span class="diff diff-mid">中等</span></td>
+                  <td>6</td>
+                  <td>镜像构建</td>
+                  <td>5 份试卷</td>
+                  <td>1 周前</td>
+                  <td>
+                    <button class="btn sm">编辑</button>
+                    <button class="btn sm">复制</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td><span class="q-type-ico qt-tf">判断</span></td>
+                  <td>
+                    <div class="q-stem-cell">Dockerfile 中 COPY 和 ADD 指令的行为完全一致。</div>
+                    <div class="q-tags">
+                      <span class="tag primary">Docker</span>
+                      <span class="tag">Dockerfile</span>
+                    </div>
+                  </td>
+                  <td><span class="diff diff-easy">简单</span></td>
+                  <td>2</td>
+                  <td>Dockerfile</td>
+                  <td>2 份试卷</td>
+                  <td>2 周前</td>
+                  <td>
+                    <button class="btn sm">编辑</button>
+                    <button class="btn sm">复制</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td><span class="q-type-ico qt-blank">填空</span></td>
+                  <td>
+                    <div class="q-stem-cell">使用 pandas 读取 CSV 文件时，若文件第一行不是列名，应设置参数 __ = None。</div>
+                    <div class="q-tags">
+                      <span class="tag primary">pandas</span>
+                      <span class="tag">I/O</span>
+                    </div>
+                  </td>
+                  <td><span class="diff diff-easy">简单</span></td>
+                  <td>3</td>
+                  <td>文件读取</td>
+                  <td>1 份试卷</td>
+                  <td>3 周前</td>
+                  <td>
+                    <button class="btn sm">编辑</button>
+                    <button class="btn sm">复制</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td><span class="q-type-ico qt-essay">简答</span></td>
+                  <td>
+                    <div class="q-stem-cell">简述 pandas 中 merge 与 concat 的区别与适用场景。</div>
+                    <div class="q-tags">
+                      <span class="tag primary">pandas</span>
+                      <span class="tag">数据合并</span>
+                      <span class="tag">高频</span>
+                    </div>
+                  </td>
+                  <td><span class="diff diff-mid">中等</span></td>
+                  <td>10</td>
+                  <td>数据合并</td>
+                  <td>4 份试卷</td>
+                  <td>1 个月前</td>
+                  <td>
+                    <button class="btn sm">编辑</button>
+                    <button class="btn sm">复制</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td><span class="q-type-ico qt-code">编程</span></td>
+                  <td>
+                    <div class="q-stem-cell">给定 DataFrame df，编写函数 top_n(df, n) 返回分数最高的 n 条记录，按分数降序排列。</div>
+                    <div class="q-tags">
+                      <span class="tag primary">Python</span>
+                      <span class="tag">pandas</span>
+                      <span class="tag">算法</span>
+                    </div>
+                  </td>
+                  <td><span class="diff diff-hard">困难</span></td>
+                  <td>15</td>
+                  <td>DataFrame 操作</td>
+                  <td>2 份试卷</td>
+                  <td>1 个月前</td>
+                  <td>
+                    <button class="btn sm">编辑</button>
+                    <button class="btn sm">复制</button>
+                  </td>
+                </tr>
+                <tr>
+                  <td><input type="checkbox"></td>
+                  <td><span class="q-type-ico qt-single">单选</span></td>
+                  <td>
+                    <div class="q-stem-cell">TCP 三次握手中，第二次握手的报文标志位是？</div>
+                    <div class="q-tags">
+                      <span class="tag primary">TCP</span>
+                      <span class="tag">网络</span>
+                      <span class="tag">面试真题</span>
+                    </div>
+                  </td>
+                  <td><span class="diff diff-mid">中等</span></td>
+                  <td>4</td>
+                  <td>TCP 协议</td>
+                  <td>6 份试卷</td>
+                  <td>2 个月前</td>
+                  <td>
+                    <button class="btn sm">编辑</button>
+                    <button class="btn sm">复制</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px;">
+            <div class="muted text-sm">共 3,482 题 · 第 1 页</div>
+            <div style="display: flex; gap: 4px;">
+              <button class="btn sm">‹</button>
+              <button class="btn sm primary">1</button>
+              <button class="btn sm">2</button>
+              <button class="btn sm">3</button>
+              <button class="btn sm">...</button>
+              <button class="btn sm">349</button>
+              <button class="btn sm">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

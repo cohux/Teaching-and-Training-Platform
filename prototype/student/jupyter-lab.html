@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>Jupyter 实验环境 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body { background: #F5F5F5; }
+  .jp-wrap { height: calc(100vh - 60px); display: grid; grid-template-columns: 220px 1fr; }
+
+  /* Jupyter 侧栏 */
+  .jp-sidebar {
+    background: #F0F0F0; border-right: 1px solid #DDD;
+    display: flex; flex-direction: column;
+  }
+  .jp-sidebar .tabs {
+    display: flex; flex-direction: column;
+    background: #E6E6E6; border-bottom: 1px solid #DDD;
+    padding: 8px 0;
+  }
+  .jp-sidebar .tabs button {
+    background: transparent; border: 0; padding: 10px;
+    cursor: pointer; font-size: 16px; color: #666;
+    border-left: 3px solid transparent;
+  }
+  .jp-sidebar .tabs button.on {
+    background: #fff; color: var(--primary);
+    border-left-color: var(--primary);
+  }
+
+  .jp-files { padding: 8px 0; flex: 1; overflow-y: auto; font-size: 12.5px; }
+  .jp-file-head {
+    padding: 6px 12px; display: flex; justify-content: space-between;
+    font-size: 11px; color: #999; text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .jp-file-item {
+    padding: 5px 10px 5px 22px; cursor: pointer;
+    display: flex; gap: 8px; align-items: center;
+    color: #333;
+  }
+  .jp-file-item:hover { background: #E6E6E6; }
+  .jp-file-item.on { background: #D7E7FA; color: var(--primary); font-weight: 500; }
+  .jp-file-item .ico { font-size: 13px; }
+
+  /* 主工作区 */
+  .jp-main { display: flex; flex-direction: column; background: #fff; }
+
+  /* 菜单栏 */
+  .jp-menubar {
+    background: #FAFAFA; border-bottom: 1px solid #DDD;
+    padding: 6px 12px; display: flex; gap: 16px;
+    font-size: 12.5px; color: #333;
+  }
+  .jp-menubar span { cursor: pointer; }
+  .jp-menubar span:hover { color: var(--primary); }
+  .jp-menubar .status {
+    margin-left: auto; font-size: 11px; color: #666;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .jp-menubar .kernel-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #10B981;
+  }
+
+  /* 工具栏 */
+  .jp-toolbar {
+    background: #F5F5F5; border-bottom: 1px solid #DDD;
+    padding: 6px 10px; display: flex; align-items: center; gap: 4px;
+  }
+  .jp-tb-btn {
+    padding: 5px 10px; background: transparent; border: 1px solid transparent;
+    border-radius: 3px; cursor: pointer; font-size: 13px; color: #555;
+    font-family: inherit;
+  }
+  .jp-tb-btn:hover { background: #fff; border-color: #CCC; }
+  .jp-toolbar .divider { width: 1px; height: 18px; background: #DDD; margin: 0 4px; }
+  .jp-toolbar .cell-type {
+    padding: 4px 10px; background: #fff; border: 1px solid #CCC;
+    border-radius: 3px; font-size: 12.5px;
+  }
+
+  /* 提交评测按钮 */
+  .jp-submit {
+    margin-left: auto;
+    background: linear-gradient(135deg, #10B981, #059669);
+    color: #fff; border: 0; padding: 6px 14px; border-radius: 4px;
+    cursor: pointer; font-family: inherit; font-size: 12.5px; font-weight: 500;
+    display: flex; align-items: center; gap: 5px;
+    box-shadow: 0 2px 4px rgba(16,185,129,0.25);
+  }
+
+  /* Notebook 主体 */
+  .notebook {
+    flex: 1; overflow-y: auto; padding: 16px 40px;
+    background: #fff;
+  }
+  .cell {
+    margin-bottom: 12px; display: flex; gap: 10px;
+    padding: 2px; border: 1px solid transparent; border-radius: 3px;
+  }
+  .cell.on { border-left: 3px solid var(--primary); padding-left: 10px; }
+  .cell .ln {
+    width: 80px; text-align: right;
+    font-family: "SF Mono", monospace; font-size: 11.5px; color: #999;
+    padding-top: 8px;
+  }
+  .cell .body {
+    flex: 1; min-width: 0;
+  }
+
+  .code-in {
+    background: #F7F7F7; border: 1px solid #E6E6E6; border-radius: 2px;
+    padding: 10px 14px; font-family: "SF Mono", Menlo, monospace;
+    font-size: 13.5px; line-height: 1.7; white-space: pre;
+    overflow-x: auto; color: #333;
+  }
+  .code-in .kw { color: #7C3AED; font-weight: 500; }
+  .code-in .str { color: #059669; }
+  .code-in .num { color: #D97706; }
+  .code-in .cmt { color: #999; font-style: italic; }
+  .code-in .fn { color: #2563EB; }
+
+  .code-out {
+    padding: 10px 14px; background: #fff;
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 12.5px; line-height: 1.65;
+    white-space: pre-wrap; color: #111;
+  }
+  .code-out.text { padding-left: 20px; color: #333; }
+
+  .md-out {
+    padding: 6px 14px; font-size: 14px; line-height: 1.8; color: #222;
+  }
+  .md-out h2 { font-size: 20px; margin: 0 0 8px; color: var(--primary); }
+  .md-out h3 { font-size: 16px; margin: 14px 0 6px; }
+  .md-out code {
+    background: #F3E8FF; padding: 2px 6px; border-radius: 3px;
+    font-size: 12.5px; color: #7C3AED;
+  }
+
+  /* 可视化输出模拟 */
+  .plt-output {
+    padding: 14px; background: #FAFAFA; border: 1px solid #EEE;
+    border-radius: 4px; margin: 6px 0;
+  }
+  .plt-output svg { width: 100%; max-width: 500px; }
+
+  /* 人脸识别视频 */
+  .camera-view {
+    width: 480px; height: 270px; position: relative;
+    background: linear-gradient(135deg, #1E293B 0%, #334155 100%);
+    border-radius: 4px; overflow: hidden;
+    margin: 6px 0;
+  }
+  .camera-view::before {
+    content: "📷 摄像头实时画面"; position: absolute;
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    color: rgba(255,255,255,0.5); font-size: 13px;
+  }
+  .face-box {
+    position: absolute; border: 2px solid #10F981;
+    box-shadow: 0 0 20px rgba(16,241,129,0.4);
+    border-radius: 4px;
+  }
+  .face-box.b1 { left: 120px; top: 60px; width: 110px; height: 140px; }
+  .face-box.b1::after {
+    content: "chen: 99.2%"; position: absolute; top: -22px; left: 0;
+    background: #10F981; color: #0F172A; padding: 1px 8px;
+    border-radius: 2px; font-size: 11px; font-weight: 600;
+    font-family: inherit;
+  }
+  .face-box.b2 { right: 60px; top: 80px; width: 90px; height: 115px; border-color: #F472B6; box-shadow: 0 0 20px rgba(244,114,182,0.4); }
+  .face-box.b2::after {
+    content: "unknown: 68%"; position: absolute; top: -22px; left: 0;
+    background: #F472B6; color: #fff; padding: 1px 8px;
+    border-radius: 2px; font-size: 11px; font-weight: 600;
+    font-family: inherit;
+  }
+  .camera-view .rec-dot {
+    position: absolute; top: 10px; left: 10px;
+    display: flex; align-items: center; gap: 4px;
+    color: #fff; font-size: 11px; font-weight: 600;
+    text-shadow: 0 0 4px rgba(0,0,0,0.6);
+  }
+  .camera-view .rec-dot::before {
+    content: ""; width: 8px; height: 8px; border-radius: 50%;
+    background: #EF4444; animation: blink 1s infinite;
+  }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  /* 麦克风波形 */
+  .mic-view {
+    width: 480px; padding: 14px; background: #0F172A;
+    border-radius: 4px; margin: 6px 0; color: #E2E8F0;
+  }
+  .mic-view .mic-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; margin-bottom: 10px;
+  }
+  .mic-view .mic-head .pulse {
+    display: inline-flex; align-items: center; gap: 4px; color: #F87171;
+  }
+  .mic-view .mic-head .pulse::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: #F87171;
+    animation: blink 1s infinite;
+  }
+  .waveform { height: 60px; display: flex; align-items: center; gap: 2px; }
+  .waveform .bar {
+    flex: 1; background: linear-gradient(180deg, #F0ABFC, #67E8F9);
+    border-radius: 1px; opacity: 0.9;
+  }
+  .mic-view .asr {
+    background: rgba(103,232,249,0.1); border-left: 2px solid #67E8F9;
+    padding: 8px 12px; border-radius: 0 4px 4px 0;
+    margin-top: 10px; font-size: 13px;
+  }
+  .mic-view .asr .lbl { color: #67E8F9; font-size: 11px; }
+
+  /* Toast 悬浮 */
+  .toast {
+    position: fixed; top: 80px; right: 24px; z-index: 100;
+    background: #0F172A; color: #fff;
+    padding: 12px 18px; border-radius: 8px;
+    font-size: 13px; max-width: 380px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    display: flex; gap: 10px; align-items: start;
+  }
+  .toast .ico { font-size: 18px; }
+
+  /* 权限请求横幅 */
+  .permission-banner {
+    background: linear-gradient(90deg, #DBEAFE, #E0E7FF);
+    padding: 10px 20px; border-bottom: 1px solid #C7D2FE;
+    font-size: 13px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .permission-banner .perm { display: flex; gap: 8px; align-items: center; color: #1E40AF; }
+</style>
+</head>
+<body>
+<div style="background: #fff; padding: 10px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <a href="./lab.html" style="color: var(--text-3); font-size: 13px;">← 返回实训中心</a>
+    <span style="color: var(--text-3);">/</span>
+    <strong style="font-size: 14px;">Lab · 人脸识别与语音分析入门</strong>
+    <span class="tag" style="background: #FEF3C7; color: #92400E; font-size: 11px;">🔬 Jupyter + AI 实验</span>
+    <span class="tag" style="background: #FEE2E2; color: #DC2626; font-size: 11px;">📷 摄像头</span>
+    <span class="tag" style="background: #D1FAE5; color: #065F46; font-size: 11px;">🎤 麦克风</span>
+  </div>
+  <div class="flex-gap">
+    <span class="muted text-sm">⏱ 剩余 00:45:22</span>
+    <button class="btn sm">💾 保存</button>
+    <button class="btn sm primary" onclick="location.href='./auto-grade.html'">提交评测</button>
+    <span class="avatar">小明</span>
+  </div>
+</div>
+
+<div class="permission-banner">
+  <div class="perm">✅ 摄像头权限 · 已授权</div>
+  <div class="perm">✅ 麦克风权限 · 已授权</div>
+  <div class="perm">💡 所有 AI 推理均在本地容器完成，不上传云端</div>
+  <button class="btn sm ghost" style="font-size: 12px;">重新授权</button>
+</div>
+
+<div class="jp-wrap">
+  <!-- 文件面板 -->
+  <aside class="jp-sidebar">
+    <div class="tabs">
+      <button class="on" title="文件">📁</button>
+      <button title="已运行">⏱</button>
+      <button title="命令">⌘</button>
+      <button title="目录">☰</button>
+      <button title="扩展">🧩</button>
+    </div>
+    <div class="jp-files">
+      <div class="jp-file-head"><span>工作区</span><span>🔄</span></div>
+      <div class="jp-file-item"><span class="ico">📁</span>data/</div>
+      <div class="jp-file-item"><span class="ico">📁</span>models/</div>
+      <div class="jp-file-item" style="padding-left: 38px;"><span class="ico">⚙️</span>face_rec.pkl</div>
+      <div class="jp-file-item" style="padding-left: 38px;"><span class="ico">⚙️</span>asr_model.onnx</div>
+      <div class="jp-file-item on"><span class="ico">📓</span>face-recognition.ipynb</div>
+      <div class="jp-file-item"><span class="ico">📓</span>speech-recognition.ipynb</div>
+      <div class="jp-file-item"><span class="ico">📄</span>README.md</div>
+      <div class="jp-file-item"><span class="ico">📄</span>requirements.txt</div>
+
+      <div class="jp-file-head" style="margin-top: 14px;"><span>环境</span></div>
+      <div style="padding: 8px 12px; font-size: 11.5px; color: #555;">
+        <div>🐍 Python 3.11</div>
+        <div>📦 PyTorch 2.2 · OpenCV 4.9</div>
+        <div>🎤 Whisper · FaceNet</div>
+        <div style="color: #059669; margin-top: 4px;">● Kernel: idle</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 主工作区 -->
+  <section class="jp-main">
+    <!-- 菜单栏 -->
+    <div class="jp-menubar">
+      <span>文件</span>
+      <span>编辑</span>
+      <span>视图</span>
+      <span>运行</span>
+      <span>内核</span>
+      <span>帮助</span>
+      <div class="status">
+        <span class="kernel-dot"></span>
+        <span>Python 3 · Idle · 自动保存于 14:32</span>
+      </div>
+    </div>
+
+    <!-- 工具栏 -->
+    <div class="jp-toolbar">
+      <button class="jp-tb-btn" title="保存">💾</button>
+      <button class="jp-tb-btn" title="添加单元">＋</button>
+      <button class="jp-tb-btn" title="剪切">✂</button>
+      <button class="jp-tb-btn" title="复制">📋</button>
+      <button class="jp-tb-btn" title="粘贴">📌</button>
+      <span class="divider"></span>
+      <button class="jp-tb-btn" title="运行">▶</button>
+      <button class="jp-tb-btn" title="停止">■</button>
+      <button class="jp-tb-btn" title="重启">↻</button>
+      <button class="jp-tb-btn" title="全部运行">⏭</button>
+      <span class="divider"></span>
+      <select class="cell-type">
+        <option>代码</option>
+        <option>Markdown</option>
+        <option>Raw</option>
+      </select>
+
+      <button class="jp-submit">✓ 提交评测</button>
+    </div>
+
+    <!-- Notebook -->
+    <div class="notebook">
+      <!-- Markdown 说明 -->
+      <div class="cell">
+        <div class="ln"></div>
+        <div class="body">
+          <div class="md-out">
+            <h2>🔬 Lab · 人脸识别与语音分析入门</h2>
+            <p>本实验将带你在 JupyterLab 中：</p>
+            <ol>
+              <li>调用 <code>摄像头</code> 实时进行人脸检测与识别</li>
+              <li>调用 <code>麦克风</code> 进行语音识别（ASR）与情感分析</li>
+              <li>提交代码后由系统自动评分（共 5 个测试用例）</li>
+            </ol>
+            <p style="background: #FEF3C7; padding: 10px 12px; border-left: 3px solid #F59E0B; border-radius: 0 4px 4px 0; color: #78350F;">
+              💡 <strong>提示：</strong>摄像头和麦克风仅在本 Notebook 内使用，所有原始媒体数据不会上传到云端。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 导入库 -->
+      <div class="cell">
+        <div class="ln">In&nbsp;[1]:</div>
+        <div class="body">
+          <div class="code-in"><span class="cmt"># 导入依赖库</span>
+<span class="kw">import</span> cv2
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">from</span> facenet_pytorch <span class="kw">import</span> MTCNN, InceptionResnetV1
+<span class="kw">from</span> IPython.display <span class="kw">import</span> display, clear_output
+
+<span class="cmt"># 初始化模型</span>
+mtcnn = MTCNN(image_size=<span class="num">160</span>, margin=<span class="num">20</span>)
+resnet = InceptionResnetV1(pretrained=<span class="str">'vggface2'</span>).eval()
+
+<span class="fn">print</span>(<span class="str">"✓ 模型加载完成"</span>)</div>
+          <div class="code-out text">✓ 模型加载完成</div>
+        </div>
+      </div>
+
+      <!-- 摄像头实验 -->
+      <div class="cell on">
+        <div class="ln">In&nbsp;[2]:</div>
+        <div class="body">
+          <div class="code-in"><span class="cmt"># TODO: 补全人脸识别的主循环</span>
+<span class="kw">def</span> <span class="fn">recognize_face</span>(frame, known_embeddings):
+    <span class="cmt"># 1. 使用 MTCNN 检测人脸</span>
+    faces = mtcnn(frame)
+    <span class="kw">if</span> faces <span class="kw">is</span> <span class="kw">None</span>:
+        <span class="kw">return</span> []
+    <span class="cmt"># 2. 提取特征向量</span>
+    embeddings = resnet(faces)
+    <span class="cmt"># 3. 与已知人脸比对并返回身份</span>
+    results = compare_embeddings(embeddings, known_embeddings)
+    <span class="kw">return</span> results
+
+<span class="cmt"># 启动摄像头并实时识别</span>
+cap = cv2.VideoCapture(<span class="num">0</span>)
+<span class="kw">while</span> <span class="kw">True</span>:
+    ret, frame = cap.read()
+    results = <span class="fn">recognize_face</span>(frame, known_db)
+    display_frame(frame, results)</div>
+
+          <div class="camera-view">
+            <div class="rec-dot">REC · 00:12</div>
+            <div class="face-box b1"></div>
+            <div class="face-box b2"></div>
+          </div>
+          <div class="code-out text" style="color: #059669;">✓ 检测到 2 张人脸 · FPS 23.4 · 延迟 42ms</div>
+        </div>
+      </div>
+
+      <!-- 语音识别 -->
+      <div class="cell">
+        <div class="ln">In&nbsp;[3]:</div>
+        <div class="body">
+          <div class="code-in"><span class="kw">import</span> whisper
+<span class="kw">from</span> sounddevice <span class="kw">import</span> rec, wait
+
+<span class="cmt"># 录音 5 秒</span>
+audio = rec(int(<span class="num">5</span> * <span class="num">16000</span>), samplerate=<span class="num">16000</span>, channels=<span class="num">1</span>)
+<span class="fn">wait</span>()
+
+<span class="cmt"># 语音识别 + 情感分析</span>
+model = whisper.<span class="fn">load_model</span>(<span class="str">"base"</span>)
+result = model.<span class="fn">transcribe</span>(audio, language=<span class="str">"zh"</span>)
+<span class="fn">print</span>(<span class="str">"识别文本:"</span>, result[<span class="str">"text"</span>])
+<span class="fn">print</span>(<span class="str">"情感倾向:"</span>, <span class="fn">analyze_sentiment</span>(result[<span class="str">"text"</span>]))</div>
+
+          <div class="mic-view">
+            <div class="mic-head">
+              <span class="pulse">REC · 00:05</span>
+              <span>采样率 16kHz · 单声道</span>
+            </div>
+            <div class="waveform">
+              <div class="bar" style="height: 30%"></div>
+              <div class="bar" style="height: 45%"></div>
+              <div class="bar" style="height: 80%"></div>
+              <div class="bar" style="height: 60%"></div>
+              <div class="bar" style="height: 95%"></div>
+              <div class="bar" style="height: 72%"></div>
+              <div class="bar" style="height: 88%"></div>
+              <div class="bar" style="height: 40%"></div>
+              <div class="bar" style="height: 65%"></div>
+              <div class="bar" style="height: 78%"></div>
+              <div class="bar" style="height: 85%"></div>
+              <div class="bar" style="height: 55%"></div>
+              <div class="bar" style="height: 92%"></div>
+              <div class="bar" style="height: 48%"></div>
+              <div class="bar" style="height: 70%"></div>
+              <div class="bar" style="height: 82%"></div>
+              <div class="bar" style="height: 58%"></div>
+              <div class="bar" style="height: 38%"></div>
+              <div class="bar" style="height: 68%"></div>
+              <div class="bar" style="height: 75%"></div>
+              <div class="bar" style="height: 42%"></div>
+              <div class="bar" style="height: 62%"></div>
+              <div class="bar" style="height: 78%"></div>
+              <div class="bar" style="height: 50%"></div>
+              <div class="bar" style="height: 85%"></div>
+              <div class="bar" style="height: 65%"></div>
+              <div class="bar" style="height: 45%"></div>
+              <div class="bar" style="height: 55%"></div>
+            </div>
+            <div class="asr">
+              <div class="lbl">🎯 语音识别结果 · Whisper-base</div>
+              <div>"同学们好，我正在测试 Jupyter 的语音识别功能，效果还不错。"</div>
+              <div style="margin-top: 6px; font-size: 11.5px; color: #A7F3D0;">💭 情感倾向：<strong>积极 (0.78)</strong> · 置信度 94%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 可视化 -->
+      <div class="cell">
+        <div class="ln">In&nbsp;[4]:</div>
+        <div class="body">
+          <div class="code-in"><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+<span class="cmt"># 绘制识别置信度分布</span>
+plt.<span class="fn">bar</span>(labels, confidences, color=<span class="str">'#4F46E5'</span>)
+plt.<span class="fn">title</span>(<span class="str">'Face Recognition Confidence'</span>)
+plt.<span class="fn">show</span>()</div>
+          <div class="plt-output">
+            <svg viewBox="0 0 500 200">
+              <g stroke="#ccc" stroke-width="0.5" fill="none">
+                <line x1="40" y1="20" x2="40" y2="170"/>
+                <line x1="40" y1="170" x2="480" y2="170"/>
+              </g>
+              <rect x="60" y="40" width="60" height="130" fill="#4F46E5" rx="2"/>
+              <rect x="140" y="60" width="60" height="110" fill="#4F46E5" rx="2"/>
+              <rect x="220" y="25" width="60" height="145" fill="#4F46E5" rx="2"/>
+              <rect x="300" y="80" width="60" height="90" fill="#4F46E5" rx="2"/>
+              <rect x="380" y="100" width="60" height="70" fill="#4F46E5" rx="2"/>
+              <g fill="#666" font-size="11" font-family="sans-serif" text-anchor="middle">
+                <text x="90" y="188">chen</text>
+                <text x="170" y="188">li</text>
+                <text x="250" y="188">wang</text>
+                <text x="330" y="188">zhao</text>
+                <text x="410" y="188">sun</text>
+              </g>
+              <g fill="#666" font-size="10" font-family="sans-serif" text-anchor="end">
+                <text x="36" y="172">0.0</text>
+                <text x="36" y="100">0.5</text>
+                <text x="36" y="28">1.0</text>
+              </g>
+              <text x="250" y="14" fill="#333" font-size="12" font-family="sans-serif" text-anchor="middle" font-weight="600">Face Recognition Confidence</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- 空代码块 -->
+      <div class="cell">
+        <div class="ln">In&nbsp;[&nbsp;]:</div>
+        <div class="body">
+          <div class="code-in" style="min-height: 40px; color: #999;"><span class="cmt"># 在这里编写你的答案：实现 compare_embeddings 函数</span>
+<span class="kw">def</span> <span class="fn">compare_embeddings</span>(embeddings, known_db):
+    <span class="cmt"># TODO: 计算余弦相似度并返回匹配结果</span>
+    <span class="kw">pass</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- 自动保存悬浮 toast -->
+<div class="toast">
+  <span class="ico">💾</span>
+  <div>
+    <div style="font-weight: 500;">Notebook 已自动保存</div>
+    <div style="font-size: 11.5px; color: #94A3B8; margin-top: 2px;">每 30 秒自动保存，可随时关闭页面</div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>课程中心 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .catalog-hero {
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    border-radius: var(--radius-lg);
+    padding: 36px 32px;
+    color: #fff; margin-bottom: 24px;
+    position: relative; overflow: hidden;
+  }
+  .catalog-hero::after {
+    content: ""; position: absolute;
+    right: -40px; top: -40px; width: 200px; height: 200px;
+    border-radius: 50%; background: rgba(255,255,255,0.08);
+  }
+  .catalog-hero h1 { margin: 0 0 8px; font-size: 24px; }
+  .catalog-hero p { margin: 0 0 18px; opacity: 0.85; max-width: 520px; }
+  .hero-search {
+    display: flex; gap: 0;
+    max-width: 520px; position: relative; z-index: 1;
+  }
+  .hero-search input {
+    flex: 1; padding: 12px 16px; font-size: 14px;
+    border: 0; border-radius: 8px 0 0 8px; outline: none;
+  }
+  .hero-search button {
+    background: #0F172A; color: #fff; border: 0;
+    padding: 0 22px; border-radius: 0 8px 8px 0; cursor: pointer;
+    font-family: inherit; font-size: 14px;
+  }
+
+  .catalog-toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 6px 14px; border-radius: 20px;
+    background: #fff; border: 1px solid var(--border);
+    font-size: 12.5px; cursor: pointer; color: var(--text-2);
+  }
+  .chip:hover { border-color: var(--primary); color: var(--primary); }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 500; }
+
+  .view-toggle {
+    display: inline-flex; background: #fff; border: 1px solid var(--border);
+    border-radius: 6px; padding: 3px;
+  }
+  .view-toggle button {
+    border: 0; background: transparent;
+    padding: 5px 10px; cursor: pointer; font-family: inherit;
+    color: var(--text-3); font-size: 13px; border-radius: 4px;
+  }
+  .view-toggle button.active { background: var(--primary-light); color: var(--primary); }
+
+  .course-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .catalog-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; transition: all 0.2s; cursor: pointer;
+  }
+  .catalog-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); border-color: var(--primary); }
+  .catalog-card .cover {
+    height: 130px; position: relative;
+    background: linear-gradient(135deg, #4F46E5, #7C3AED);
+    display: grid; place-items: center;
+    color: #fff; font-size: 36px;
+  }
+  .catalog-card .cover.g { background: linear-gradient(135deg, #10B981, #059669); }
+  .catalog-card .cover.o { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+  .catalog-card .cover.b { background: linear-gradient(135deg, #3B82F6, #06B6D4); }
+  .catalog-card .cover.r { background: linear-gradient(135deg, #EC4899, #DB2777); }
+  .catalog-card .cover.d { background: linear-gradient(135deg, #0F172A, #1E293B); }
+
+  .level-badge {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(255,255,255,0.25); backdrop-filter: blur(8px);
+    padding: 3px 10px; border-radius: 12px; font-size: 11px;
+  }
+  .joined-badge {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--success); color: #fff;
+    padding: 3px 10px; border-radius: 12px; font-size: 11px;
+    font-weight: 500;
+  }
+
+  .catalog-card .body { padding: 14px; }
+  .catalog-card h4 { margin: 0 0 6px; font-size: 14.5px; line-height: 1.4; }
+  .catalog-card .teacher { color: var(--text-3); font-size: 12px; margin-bottom: 8px; }
+  .catalog-card .desc {
+    color: var(--text-2); font-size: 12.5px; line-height: 1.55;
+    margin-bottom: 10px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .catalog-card .meta-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 11.5px; color: var(--text-3);
+    border-top: 1px solid var(--border); padding-top: 10px;
+  }
+  .stars { color: #F59E0B; letter-spacing: 1px; }
+  .catalog-card .actions {
+    margin-top: 10px;
+  }
+
+  /* 实验类型徽章 */
+  .lab-badges { display: flex; gap: 4px; margin-bottom: 8px; flex-wrap: wrap; }
+  .lab-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 8px; border-radius: 10px;
+    font-size: 11px; font-weight: 500;
+  }
+  .lb-topo { background: #E0E7FF; color: #4F46E5; }
+  .lb-single { background: #F1F5F9; color: #475569; }
+  .lb-term { background: #D1FAE5; color: #065F46; }
+  .lb-vnc { background: #FCE7F3; color: #9D174D; }
+  .lb-web { background: #DBEAFE; color: #1E40AF; }
+
+  .section-title {
+    display: flex; justify-content: space-between; align-items: center;
+    margin: 28px 0 14px;
+  }
+  .section-title h2 { margin: 0; font-size: 18px; font-weight: 600; }
+  .section-title h2 .emoji { margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>学生端</small></div>
+    </div>
+    <ul class="menu">
+      <li><a href="./course-catalog.html" class="active">🧭 课程中心</a></li>
+      <li><a href="./dashboard.html">🏠 我的课程</a></li>
+      <li><a href="./video.html">🎬 视频学习</a></li>
+      <li><a href="./document.html">📄 文档资料</a></li>
+      <li><a href="./lab.html">💻 实训中心</a></li>
+      <li><a href="./exam.html">📝 在线考试</a></li>
+      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
+      <li><a href="./profile.html">📊 学习画像</a></li>
+      <li><a href="./certificates.html">🏅 我的证书</a></li>
+      <li><a href="./notifications.html">🔔 消息通知</a></li>
+      <li><a href="./settings.html">⚙️ 个人设置</a></li>
+    </ul>
+    <div class="menu-group">其他</div>
+    <ul class="menu">
+      <li><a href="../index.html">↩️ 返回原型首页</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">课程中心</div>
+      <div class="actions">
+        <button class="btn ghost">🔔</button>
+        <div class="avatar">小明</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="catalog-hero">
+        <h1>探索 126 门精品课程</h1>
+        <p>从云原生到数据科学，从编程基础到网络安全，找到最适合你的学习路径</p>
+        <div class="hero-search">
+          <input placeholder="搜索课程、教师或关键字...">
+          <button>🔍 搜索</button>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="filter-chips">
+          <span class="chip active">全部分类</span>
+          <span class="chip">云计算</span>
+          <span class="chip">编程开发</span>
+          <span class="chip">数据分析</span>
+          <span class="chip">网络安全</span>
+          <span class="chip">数据库</span>
+          <span class="chip">人工智能</span>
+          <span class="chip">前端开发</span>
+        </div>
+        <div class="view-toggle">
+          <button class="active">▦ 卡片</button>
+          <button>☰ 列表</button>
+        </div>
+      </div>
+
+      <div class="catalog-toolbar">
+        <div class="filter-chips">
+          <span class="chip active">不限难度</span>
+          <span class="chip">🟢 入门</span>
+          <span class="chip">🟡 进阶</span>
+          <span class="chip">🔴 高级</span>
+        </div>
+        <div class="flex-gap">
+          <select class="select" style="width: 150px;">
+            <option>推荐排序</option>
+            <option>最近上线</option>
+            <option>最多学员</option>
+            <option>评分最高</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 热门推荐 -->
+      <div class="section-title">
+        <h2><span class="emoji">🔥</span>热门推荐</h2>
+        <a href="#" style="font-size: 13px;">查看全部 →</a>
+      </div>
+      <div class="course-grid">
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
+          <div class="cover">
+            🐳
+            <span class="level-badge">🟡 进阶</span>
+            <span class="joined-badge">已加入</span>
+          </div>
+          <div class="body">
+            <h4>云原生与容器技术</h4>
+            <div class="teacher">王教授 · 云计算</div>
+            <div class="lab-badges">
+              <span class="lab-badge lb-topo">🕸 拓扑实训</span>
+              <span class="lab-badge lb-term">⌨ 终端</span>
+              <span class="lab-badge lb-web">🌐 浏览器</span>
+            </div>
+            <div class="desc">系统学习 Docker、Kubernetes 容器化技术，掌握现代云原生应用的构建、部署与运维</div>
+            <div class="meta-row">
+              <span>526 人学习</span>
+              <span class="stars">★★★★★ 4.9</span>
+            </div>
+            <div class="actions">
+              <button class="btn primary sm" style="width:100%;" onclick="event.stopPropagation(); location.href='./video.html'">继续学习</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
+          <div class="cover g">
+            🐍
+            <span class="level-badge">🟢 入门</span>
+            <span class="joined-badge">已加入</span>
+          </div>
+          <div class="body">
+            <h4>Python 数据分析实战</h4>
+            <div class="teacher">李老师 · 数据分析</div>
+            <div class="lab-badges">
+              <span class="lab-badge lb-single">🖥 单机实训</span>
+              <span class="lab-badge lb-term">⌨ Jupyter 终端</span>
+            </div>
+            <div class="desc">从零基础到熟练运用 pandas、NumPy、Matplotlib 进行真实业务场景下的数据处理与可视化</div>
+            <div class="meta-row">
+              <span>412 人学习</span>
+              <span class="stars">★★★★☆ 4.7</span>
+            </div>
+            <div class="actions">
+              <button class="btn primary sm" style="width:100%;">继续学习</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
+          <div class="cover">
+            ☕
+            <span class="level-badge">🔴 高级</span>
+          </div>
+          <div class="body">
+            <h4>Java 微服务架构</h4>
+            <div class="teacher">陈教授 · 编程开发</div>
+            <div class="desc">Spring Cloud、Dubbo、服务治理、分布式事务，构建企业级微服务系统的完整知识体系</div>
+            <div class="meta-row">
+              <span>635 人学习</span>
+              <span class="stars">★★★★★ 4.8</span>
+            </div>
+            <div class="actions">
+              <button class="btn sm" style="width:100%;">+ 加入学习</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
+          <div class="cover o">
+            🤖
+            <span class="level-badge">🟡 进阶</span>
+          </div>
+          <div class="body">
+            <h4>机器学习入门</h4>
+            <div class="teacher">吴教授 · 人工智能</div>
+            <div class="desc">从线性回归到神经网络，手把手搭建第一个机器学习模型，理解核心算法原理</div>
+            <div class="meta-row">
+              <span>820 人学习</span>
+              <span class="stars">★★★★★ 4.9</span>
+            </div>
+            <div class="actions">
+              <button class="btn sm" style="width:100%;">+ 加入学习</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最新上线 -->
+      <div class="section-title">
+        <h2><span class="emoji">✨</span>最新上线</h2>
+        <a href="#" style="font-size: 13px;">查看全部 →</a>
+      </div>
+      <div class="course-grid">
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
+          <div class="cover b">
+            ⚛️
+            <span class="level-badge">🟡 进阶</span>
+          </div>
+          <div class="body">
+            <h4>React 前端工程实践</h4>
+            <div class="teacher">周老师 · 前端开发</div>
+            <div class="desc">React 18 + TypeScript + Vite，从组件设计到状态管理，搭建现代化前端应用</div>
+            <div class="meta-row">
+              <span>3 天前上线</span>
+              <span class="stars">★★★★★ 新</span>
+            </div>
+            <div class="actions">
+              <button class="btn sm" style="width:100%;">+ 加入学习</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
+          <div class="cover g">
+            🗄️
+            <span class="level-badge">🟡 进阶</span>
+          </div>
+          <div class="body">
+            <h4>MySQL 数据库优化</h4>
+            <div class="teacher">刘老师 · 数据库</div>
+            <div class="desc">索引优化、执行计划分析、慢查询定位，让数据库查询性能提升 10 倍</div>
+            <div class="meta-row">
+              <span>1 周前上线</span>
+              <span class="stars">★★★★☆ 4.6</span>
+            </div>
+            <div class="actions">
+              <button class="btn sm" style="width:100%;">+ 加入学习</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
+          <div class="cover o">
+            🔐
+            <span class="level-badge">🟢 入门</span>
+            <span class="joined-badge">已加入</span>
+          </div>
+          <div class="body">
+            <h4>网络安全基础</h4>
+            <div class="teacher">张教授 · 网络安全</div>
+            <div class="lab-badges">
+              <span class="lab-badge lb-topo">🕸 拓扑实训</span>
+              <span class="lab-badge lb-vnc">🖼 Kali 桌面</span>
+              <span class="lab-badge lb-web">🌐 靶机</span>
+            </div>
+            <div class="desc">渗透测试、漏洞原理、防御思路，从攻防视角理解现代 Web 安全</div>
+            <div class="meta-row">
+              <span>285 人学习</span>
+              <span class="stars">★★★★☆ 4.5</span>
+            </div>
+            <div class="actions">
+              <button class="btn primary sm" style="width:100%;">继续学习</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
+          <div class="cover r">
+            🎨
+            <span class="level-badge">🟢 入门</span>
+          </div>
+          <div class="body">
+            <h4>UI/UX 设计思维</h4>
+            <div class="teacher">黄老师 · 设计</div>
+            <div class="desc">从用户研究到原型设计，培养产品级设计思维，附配套 Figma 实操</div>
+            <div class="meta-row">
+              <span>2 周前上线</span>
+              <span class="stars">★★★★★ 4.8</span>
+            </div>
+            <div class="actions">
+              <button class="btn sm" style="width:100%;">+ 加入学习</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 全部课程 -->
+      <div class="section-title">
+        <h2><span class="emoji">📚</span>全部课程 <span style="font-size: 13px; color: var(--text-3); font-weight: 400;">126 门</span></h2>
+      </div>
+      <div class="course-grid">
+        <div class="catalog-card">
+          <div class="cover d">🐧<span class="level-badge">🟢 入门</span></div>
+          <div class="body">
+            <h4>Linux 系统运维</h4>
+            <div class="teacher">赵老师 · 云计算</div>
+            <div class="desc">Shell 脚本、进程管理、网络配置、日志分析，构建扎实的 Linux 基本功</div>
+            <div class="meta-row">
+              <span>198 人学习</span>
+              <span class="stars">★★★★☆ 4.4</span>
+            </div>
+            <div class="actions">
+              <button class="btn sm" style="width:100%;">+ 加入学习</button>
+            </div>
+          </div>
+        </div>
+        <div class="catalog-card">
+          <div class="cover b">📊<span class="level-badge">🟡 进阶</span></div>
+          <div class="body">
+            <h4>数据可视化实战</h4>
+            <div class="teacher">钱老师 · 数据分析</div>
+            <div class="desc">ECharts、D3.js、Tableau，掌握主流可视化工具，讲好数据故事</div>
+            <div class="meta-row">
+              <span>176 人学习</span>
+              <span class="stars">★★★★☆ 4.6</span>
+            </div>
+            <div class="actions">
+              <button class="btn sm" style="width:100%;">+ 加入学习</button>
+            </div>
+          </div>
+        </div>
+        <div class="catalog-card">
+          <div class="cover o">🔒<span class="level-badge">🔴 高级</span></div>
+          <div class="body">
+            <h4>Web 渗透测试进阶</h4>
+            <div class="teacher">张教授 · 网络安全</div>
+            <div class="desc">SQL 注入、XSS、CSRF、SSRF 等高危漏洞实战，CTF 靶场练手</div>
+            <div class="meta-row">
+              <span>94 人学习</span>
+              <span class="stars">★★★★★ 4.9</span>
+            </div>
+            <div class="actions">
+              <button class="btn sm" style="width:100%;">+ 加入学习</button>
+            </div>
+          </div>
+        </div>
+        <div class="catalog-card">
+          <div class="cover g">🌐<span class="level-badge">🟡 进阶</span></div>
+          <div class="body">
+            <h4>Go 语言后端开发</h4>
+            <div class="teacher">孙老师 · 编程开发</div>
+            <div class="desc">从 Goroutine 到高性能 HTTP 服务，用 Go 构建企业级后端应用</div>
+            <div class="meta-row">
+              <span>312 人学习</span>
+              <span class="stars">★★★★★ 4.8</span>
+            </div>
+            <div class="actions">
+              <button class="btn sm" style="width:100%;">+ 加入学习</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 28px;">
+        <button class="btn lg">加载更多 ↓</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

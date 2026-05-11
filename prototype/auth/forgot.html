@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>找回密码 · 在线教学视频平台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #06B6D4 0%, #4F46E5 100%);
+    display: grid; place-items: center;
+    padding: 20px;
+  }
+  .forgot-wrap {
+    background: #fff; border-radius: 20px;
+    padding: 48px; width: 100%; max-width: 460px;
+    box-shadow: 0 25px 60px rgba(15,23,42,0.2);
+  }
+
+  .back-link {
+    color: var(--text-3); font-size: 13px; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-bottom: 16px;
+  }
+  .back-link:hover { color: var(--primary); }
+
+  .logo {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, #06B6D4, #4F46E5);
+    border-radius: 12px; display: grid; place-items: center;
+    color: #fff; font-weight: 700; font-size: 15px;
+    margin-bottom: 18px;
+  }
+
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  .sub { color: var(--text-3); font-size: 13.5px; margin: 0 0 24px; line-height: 1.6; }
+
+  /* 步骤 */
+  .steps {
+    display: flex; gap: 4px; align-items: center; margin-bottom: 22px;
+  }
+  .step-dot {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+    position: relative;
+  }
+  .step-dot .n {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--bg); color: var(--text-3);
+    display: grid; place-items: center;
+    font-size: 12px; font-weight: 600;
+    border: 2px solid var(--border);
+  }
+  .step-dot .lbl { font-size: 11.5px; color: var(--text-3); }
+  .step-dot.on .n { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .step-dot.on .lbl { color: var(--primary); font-weight: 500; }
+  .step-dot.done .n { background: var(--success); border-color: var(--success); color: #fff; }
+  .step-dot.done .n::before { content: "✓"; }
+  .step-line {
+    position: absolute; top: 14px; left: 60%; right: -40%;
+    height: 2px; background: var(--border);
+  }
+  .step-dot.done + .step-dot .step-line { background: var(--success); }
+
+  .form-group { margin-bottom: 14px; }
+  .form-group label {
+    display: block; font-size: 13px; color: var(--text-2);
+    margin-bottom: 6px;
+  }
+
+  .input-with-btn { display: flex; gap: 8px; }
+  .input-with-btn .input { flex: 1; }
+  .input-with-btn button {
+    padding: 9px 14px; white-space: nowrap;
+    background: var(--primary-light); color: var(--primary);
+    border: 1px solid var(--primary-light);
+    border-radius: 6px; font-family: inherit; font-size: 12.5px;
+    cursor: pointer;
+  }
+
+  .method-picker {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 18px;
+  }
+  .method {
+    border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 14px; cursor: pointer; text-align: center;
+    transition: all 0.15s;
+  }
+  .method:hover { border-color: var(--primary); }
+  .method.on { border-color: var(--primary); background: var(--primary-light); }
+  .method .ic { font-size: 24px; margin-bottom: 4px; }
+  .method .n { font-weight: 500; font-size: 13px; color: var(--text-1); }
+  .method .d { font-size: 11.5px; color: var(--text-3); margin-top: 2px; }
+
+  .submit-btn {
+    width: 100%; padding: 13px;
+    background: linear-gradient(135deg, #06B6D4, #4F46E5);
+    color: #fff; border: 0; border-radius: 8px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 6px 14px rgba(79,70,229,0.3);
+  }
+
+  .info-hint {
+    background: #EFF6FF; border-left: 3px solid #3B82F6;
+    padding: 10px 12px; border-radius: 0 6px 6px 0;
+    font-size: 12.5px; color: #1E40AF; margin-top: 14px;
+  }
+
+  .footer-note {
+    text-align: center; margin-top: 20px;
+    font-size: 13px; color: var(--text-3);
+  }
+</style>
+</head>
+<body>
+  <div class="forgot-wrap">
+    <a href="../student/login.html" class="back-link">← 返回登录</a>
+
+    <div class="logo">EDU</div>
+    <h1>🔑 找回密码</h1>
+    <p class="sub">选择一种方式验证身份，完成后重置新密码</p>
+
+    <div class="steps">
+      <div class="step-dot done">
+        <div class="n">1</div>
+        <div class="lbl">选择方式</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-dot on">
+        <div class="n">2</div>
+        <div class="lbl">验证身份</div>
+        <div class="step-line"></div>
+      </div>
+      <div class="step-dot">
+        <div class="n">3</div>
+        <div class="lbl">设置新密码</div>
+      </div>
+    </div>
+
+    <div class="method-picker">
+      <div class="method on">
+        <div class="ic">📱</div>
+        <div class="n">短信验证</div>
+        <div class="d">发送到 138****8801</div>
+      </div>
+      <div class="method">
+        <div class="ic">📧</div>
+        <div class="n">邮箱验证</div>
+        <div class="d">发送到 c**@edu.local</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>手机号 / 学号</label>
+      <input class="input" value="138 8888 8801" readonly>
+    </div>
+
+    <div class="form-group">
+      <label>短信验证码</label>
+      <div class="input-with-btn">
+        <input class="input" placeholder="请输入 6 位验证码" value="284915" maxlength="6">
+        <button disabled style="background: var(--bg); color: var(--text-3); cursor: not-allowed;">57s</button>
+      </div>
+    </div>
+
+    <button class="submit-btn">下一步 · 设置新密码</button>
+
+    <div class="info-hint">
+      💡 如果你忘记了注册手机号与邮箱，请联系班主任或 <a href="#" style="color: #1E40AF; font-weight: 500;">平台客服</a> 协助找回。
+    </div>
+
+    <div class="footer-note">
+      想起来了？<a href="../student/login.html">返回登录</a>
+    </div>
+  </div>
+</body>
+</html>
