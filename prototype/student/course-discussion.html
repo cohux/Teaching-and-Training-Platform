@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>课程讨论 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .cd-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .cd-tabs a {
+    padding: 10px 14px; font-size: 13.5px; color: var(--text-2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .cd-tabs a.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  .disc-toolbar {
+    display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .disc-toolbar .tabs { display: flex; gap: 4px; }
+  .disc-toolbar .tabs button {
+    background: transparent; border: 1px solid var(--border); padding: 5px 12px;
+    border-radius: 16px; cursor: pointer; font-size: 12px; color: var(--text-2); font-family: inherit;
+  }
+  .disc-toolbar .tabs button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .compose-box {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 16px; margin-bottom: 16px;
+    display: flex; gap: 12px; align-items: start;
+  }
+  .compose-box .av {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366F1, #A855F7);
+    color: #fff; display: grid; place-items: center; font-size: 12px; flex-shrink: 0;
+  }
+  .compose-box .input-area { flex: 1; }
+  .compose-box textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px 12px; font-family: inherit; font-size: 13px;
+    resize: vertical; min-height: 60px;
+  }
+  .compose-box .actions { display: flex; justify-content: space-between; margin-top: 8px; }
+  .compose-box .actions .left { display: flex; gap: 8px; }
+  .compose-box .actions .left button {
+    background: transparent; border: 0; cursor: pointer; font-size: 14px; color: var(--text-3);
+  }
+
+  .post-item {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; margin-bottom: 10px; display: grid; grid-template-columns: 40px 1fr; gap: 12px;
+    transition: all 0.15s;
+  }
+  .post-item:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+  .post-item.pinned { border-left: 3px solid var(--warning); background: #FFFBEB; }
+  .post-item.teacher-reply { border-left: 3px solid var(--primary); background: #F5F3FF; }
+  .post-item.solved { border-left: 3px solid var(--success); }
+
+  .post-av {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, #6366F1, #A855F7);
+    color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 500;
+  }
+  .post-av.t { background: linear-gradient(135deg, #4F46E5, #7C3AED); border: 2px solid #F59E0B; }
+  .post-av.a2 { background: linear-gradient(135deg, #10B981, #06B6D4); }
+  .post-av.a3 { background: linear-gradient(135deg, #F59E0B, #EF4444); }
+
+  .post-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; flex-wrap: wrap; }
+  .post-head .author { font-weight: 600; font-size: 13px; }
+  .post-head .role { background: var(--primary); color: #fff; padding: 1px 7px; border-radius: 10px; font-size: 10.5px; }
+  .post-head .time { font-size: 11.5px; color: var(--text-3); margin-left: auto; }
+  .post-head .chapter-tag { background: var(--bg); color: var(--text-2); padding: 1px 8px; border-radius: 10px; font-size: 10.5px; }
+
+  .post-title { font-size: 14.5px; font-weight: 600; margin: 4px 0 6px; display: flex; align-items: center; gap: 8px; }
+  .post-title .badge { font-size: 10.5px; padding: 1px 7px; border-radius: 10px; font-weight: 500; }
+  .post-title .badge.solved { background: #D1FAE5; color: #065F46; }
+  .post-title .badge.hot { background: linear-gradient(90deg, #F59E0B, #EF4444); color: #fff; }
+  .post-title .badge.pinned { background: #FEF3C7; color: #92400E; }
+
+  .post-excerpt { font-size: 13px; color: var(--text-2); line-height: 1.7; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .post-foot { display: flex; gap: 14px; font-size: 12px; color: var(--text-3); }
+  .post-foot .m { display: inline-flex; gap: 3px; align-items: center; }
+</style>
+</head>
+<body>
+<div class="portal">
+  <header class="portal-nav">
+    <div class="portal-nav-inner">
+      <a href="./dashboard.html" class="portal-brand">
+        <div class="portal-logo">E</div>
+        <span>EDU Platform</span>
+      </a>
+      <nav class="portal-links">
+        <a href="./dashboard.html">首页</a>
+        <a href="./my-courses.html">我的学习</a>
+        <a href="./course-catalog.html" class="on">课程中心</a>
+        <a href="./my-labs.html">实训</a>
+        <a href="./my-exams.html">考试</a>
+        <a href="./discussion.html">讨论</a>
+        <a href="./ai-assistant.html">AI 助手</a>
+      </nav>
+      <div class="portal-actions">
+        <a href="./notifications.html" class="portal-icon-btn" title="消息">🔔</a>
+        <a href="./profile.html" class="portal-avatar">明</a>
+      </div>
+    </div>
+  </header>
+  <main class="portal-main">
+<div class="portal-content">
+      <div class="cd-tabs">
+        <a href="./course-syllabus.html">📋 章节目录</a>
+        <a href="./course-notes.html">📓 我的笔记</a>
+        <a href="./course-discussion.html" class="active">💬 讨论</a>
+        <a href="./course-resources.html">📦 学习资源</a>
+        <a href="./course-progress.html">📈 学习进度</a>
+      </div>
+
+      <!-- 发帖框 -->
+      <div class="compose-box">
+        <div class="av">明</div>
+        <div class="input-area">
+          <textarea placeholder="有问题？分享心得？在这里发起讨论..."></textarea>
+          <div class="actions">
+            <div class="left">
+              <button title="插入代码">💻</button>
+              <button title="插入图片">📷</button>
+              <button title="关联章节">📎</button>
+              <button title="@老师">@</button>
+            </div>
+            <button class="btn primary sm">发布讨论</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="disc-toolbar">
+        <div class="tabs">
+          <button class="on">全部 (86)</button>
+          <button>未解决 (12)</button>
+          <button>已解决 (68)</button>
+          <button>老师回复 (24)</button>
+          <button>我发布的 (5)</button>
+        </div>
+        <select class="select" style="width: 120px; margin-left: auto;">
+          <option>最新回复</option>
+          <option>最新发布</option>
+          <option>最多点赞</option>
+        </select>
+      </div>
+
+      <!-- 置顶 -->
+      <div class="post-item pinned">
+        <div class="post-av t">王</div>
+        <div>
+          <div class="post-head">
+            <span class="author">王教授</span>
+            <span class="role">授课教师</span>
+            <span class="chapter-tag">📢 公告</span>
+            <span class="time">2 天前</span>
+          </div>
+          <div class="post-title">
+            第 4 章「Kubernetes 实战」内容已更新
+            <span class="badge pinned">📌 置顶</span>
+          </div>
+          <div class="post-excerpt">同学们好！第 4 章新增了 3 个课时：Helm 基础、ArgoCD 持续部署、Prometheus 监控告警。对应实训拓扑也同步更新。建议已完成前 3 章的同学尽快跟进...</div>
+          <div class="post-foot">
+            <span class="m">👁 1,246</span>
+            <span class="m" style="color: var(--success);">👍 86</span>
+            <span class="m" style="color: var(--primary);">💬 24</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已解决 + 老师回复 -->
+      <div class="post-item teacher-reply">
+        <div class="post-av a3">陈</div>
+        <div>
+          <div class="post-head">
+            <span class="author">陈小明</span>
+            <span class="chapter-tag">第 3 章 · Dockerfile</span>
+            <span class="time">2 小时前</span>
+          </div>
+          <div class="post-title">
+            为什么我的 Dockerfile 每次都重新安装 pip 依赖？
+            <span class="badge solved">✓ 已解决</span>
+            <span class="badge hot">🔥 热门</span>
+          </div>
+          <div class="post-excerpt">我写的 Dockerfile 结构是：FROM python:3.11 开头，接着 COPY . .，然后 RUN pip install -r requirements.txt。但每次 build 都要重新安装所有依赖...</div>
+          <div class="post-foot">
+            <span class="m">👁 482</span>
+            <span class="m" style="color: var(--success);">👍 42</span>
+            <span class="m" style="color: var(--primary);">💬 18 · 王教授已回答</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 未解决 -->
+      <div class="post-item">
+        <div class="post-av a2">王</div>
+        <div>
+          <div class="post-head">
+            <span class="author">王小强</span>
+            <span class="chapter-tag">第 3 章 · 网络</span>
+            <span class="time">3 小时前</span>
+          </div>
+          <div class="post-title">Docker 容器内无法访问宿主机数据库是为什么？</div>
+          <div class="post-excerpt">在实训环境中启动 MySQL 容器后，我的 Flask 容器无法连接，连接字符串写的是 mysql://root:pwd@localhost:3306/db...</div>
+          <div class="post-foot">
+            <span class="m">👁 68</span>
+            <span class="m" style="color: var(--success);">👍 6</span>
+            <span class="m" style="color: var(--primary);">💬 4</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 已解决 -->
+      <div class="post-item solved">
+        <div class="post-av">李</div>
+        <div>
+          <div class="post-head">
+            <span class="author">李小华</span>
+            <span class="chapter-tag">经验分享</span>
+            <span class="time">5 小时前</span>
+          </div>
+          <div class="post-title">
+            【避坑指南】我踩过的 10 个 Docker 大坑及解决方案
+            <span class="badge solved">⭐ 精华</span>
+          </div>
+          <div class="post-excerpt">学完王老师的云原生课程后，在实际项目中又踩了一些坑，整理出来分享给大家：1. 使用 alpine 镜像时 glibc 兼容问题 2. docker-compose 的网络配置...</div>
+          <div class="post-foot">
+            <span class="m">👁 1,124</span>
+            <span class="m" style="color: var(--success);">👍 128</span>
+            <span class="m" style="color: var(--primary);">💬 35</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="post-item solved">
+        <div class="post-av a3">赵</div>
+        <div>
+          <div class="post-head">
+            <span class="author">赵小丽</span>
+            <span class="chapter-tag">Jupyter 实验</span>
+            <span class="time">昨天</span>
+          </div>
+          <div class="post-title">
+            摄像头权限提示允许但 Notebook 里读取不到画面
+            <span class="badge solved">✓ 已解决</span>
+          </div>
+          <div class="post-excerpt">Chrome 已经允许了摄像头权限，但在 Jupyter cell 里运行 cv2.VideoCapture(0) 返回 None。尝试过刷新页面和重启容器都不行...</div>
+          <div class="post-foot">
+            <span class="m">👁 156</span>
+            <span class="m" style="color: var(--success);">👍 18</span>
+            <span class="m" style="color: var(--primary);">💬 6 · 助教已回答</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="post-item">
+        <div class="post-av a2">刘</div>
+        <div>
+          <div class="post-head">
+            <span class="author">刘小龙</span>
+            <span class="chapter-tag">第 2 章</span>
+            <span class="time">3 天前</span>
+          </div>
+          <div class="post-title">
+            docker run 和 docker exec 的区别？
+            <span class="badge solved">✓ 已解决</span>
+          </div>
+          <div class="post-excerpt">看视频时有点混淆，想问一下 docker run 和 docker exec 什么时候用哪个？</div>
+          <div class="post-foot">
+            <span class="m">👁 234</span>
+            <span class="m" style="color: var(--success);">👍 12</span>
+            <span class="m" style="color: var(--primary);">💬 8</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 20px;">
+        <button class="btn lg">加载更多 ↓</button>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/tabs.js"></script>
+</body>
+</html>

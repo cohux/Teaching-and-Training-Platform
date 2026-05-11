@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>讨论区管理 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .cda-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .cda-tabs a { padding: 10px 14px; font-size: 13.5px; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .cda-tabs a.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  .disc-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .disc-table th, .disc-table td { padding: 11px 14px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .disc-table th { background: var(--bg); font-weight: 500; color: var(--text-2); font-size: 12px; }
+  .disc-table tr:last-child td { border-bottom: 0; }
+  .disc-table tr:hover td { background: #FAFAFF; }
+  .disc-table .title-cell { max-width: 300px; }
+  .disc-table .title-cell h5 { margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .disc-table .title-cell .preview { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+</style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html" class="active">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./lab-env.html">⚙️ 环境管理</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./course-list.html" style="color: var(--text-3);">课程管理</a>
+        <span style="color: var(--text-3);"> / </span>
+        <a href="./course-design.html" style="color: var(--text-3);">云原生与容器技术</a>
+        <span style="color: var(--text-3);"> / </span>
+        讨论区管理
+      </div>
+      <div class="actions">
+        <button class="btn primary">📢 发布公告</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="cda-tabs">
+        <a href="./course-design.html">🧩 课程结构</a>
+        <a href="./resource-library.html">📦 资源库</a>
+        <a href="./course-students.html">👥 学员</a>
+        <a href="./course-discussion-admin.html" class="active">💬 讨论区</a>
+        <a href="./course-settings.html">⚙️ 设置</a>
+      </div>
+
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card"><div class="label">总帖子</div><div class="value">312</div></div>
+        <div class="stat-card"><div class="label">待回复</div><div class="value" style="color: var(--warning);">12</div></div>
+        <div class="stat-card"><div class="label">本周新增</div><div class="value" style="color: var(--primary);">28</div></div>
+        <div class="stat-card"><div class="label">解决率</div><div class="value" style="color: var(--success);">89%</div></div>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-bottom: 14px; align-items: center; flex-wrap: wrap;">
+        <select class="select" style="width: 120px;"><option>全部状态</option><option>待回复</option><option>已解决</option><option>已置顶</option></select>
+        <select class="select" style="width: 120px;"><option>全部章节</option><option>第 1 章</option><option>第 2 章</option><option>第 3 章</option><option>第 4 章</option></select>
+        <input placeholder="搜索帖子..." style="padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px; width: 200px; font-size: 13px;">
+        <div style="margin-left: auto; display: flex; gap: 6px;">
+          <button class="btn sm">📌 批量置顶</button>
+          <button class="btn sm" style="color: var(--danger);">🗑 批量删除</button>
+        </div>
+      </div>
+
+      <table class="disc-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox"></th>
+            <th>帖子</th>
+            <th>发布者</th>
+            <th>章节</th>
+            <th>回复</th>
+            <th>浏览</th>
+            <th>状态</th>
+            <th>时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td class="title-cell"><h5>📢 第 4 章「Kubernetes 实战」内容已更新</h5><div class="preview">同学们好！第 4 章新增了 3 个课时...</div></td>
+            <td><span style="color: var(--primary); font-weight: 500;">王教授</span></td>
+            <td>公告</td>
+            <td>24</td>
+            <td>1,246</td>
+            <td><span class="tag warning">📌 置顶</span></td>
+            <td>2 天前</td>
+            <td><button class="btn sm ghost">回复</button> <button class="btn sm ghost">⋯</button></td>
+          </tr>
+          <tr style="background: #FFFBEB;">
+            <td><input type="checkbox"></td>
+            <td class="title-cell"><h5>❓ 为什么 Dockerfile 每次都重新安装 pip 依赖？</h5><div class="preview">FROM python:3.11 开头，接着 COPY . .</div></td>
+            <td>陈小明</td>
+            <td>第 3 章</td>
+            <td>18</td>
+            <td>482</td>
+            <td><span class="tag success">✓ 已解决</span></td>
+            <td>2 小时前</td>
+            <td><button class="btn sm ghost">回复</button> <button class="btn sm ghost">⋯</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td class="title-cell"><h5>❓ Docker 容器内无法访问宿主机数据库</h5><div class="preview">连接字符串写的是 localhost:3306...</div></td>
+            <td>王小强</td>
+            <td>第 3 章</td>
+            <td>4</td>
+            <td>68</td>
+            <td><span class="tag warning">⏳ 待回复</span></td>
+            <td>3 小时前</td>
+            <td><button class="btn sm primary">回复</button> <button class="btn sm ghost">⋯</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td class="title-cell"><h5>💡 我踩过的 10 个 Docker 大坑及解决方案</h5><div class="preview">alpine 镜像 glibc 兼容问题...</div></td>
+            <td>李小华</td>
+            <td>经验</td>
+            <td>35</td>
+            <td>1,124</td>
+            <td><span class="tag info">⭐ 精华</span></td>
+            <td>5 小时前</td>
+            <td><button class="btn sm ghost">回复</button> <button class="btn sm ghost">⋯</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td class="title-cell"><h5>🐛 摄像头权限提示允许但 Notebook 读取不到</h5><div class="preview">cv2.VideoCapture(0) 返回 None...</div></td>
+            <td>赵小丽</td>
+            <td>Jupyter</td>
+            <td>6</td>
+            <td>156</td>
+            <td><span class="tag success">✓ 已解决</span></td>
+            <td>昨天</td>
+            <td><button class="btn sm ghost">回复</button> <button class="btn sm ghost">⋯</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td class="title-cell"><h5>❓ docker run 和 docker exec 的区别？</h5><div class="preview">看视频时有点混淆...</div></td>
+            <td>刘小龙</td>
+            <td>第 2 章</td>
+            <td>8</td>
+            <td>234</td>
+            <td><span class="tag success">✓ 已解决</span></td>
+            <td>3 天前</td>
+            <td><button class="btn sm ghost">回复</button> <button class="btn sm ghost">⋯</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
+</body>
+</html>

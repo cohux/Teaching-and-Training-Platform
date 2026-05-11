@@ -114,33 +114,33 @@
     </div>
     <div class="flex-gap">
       <button class="btn" onclick="history.back()">取消</button>
-      <button class="btn primary">保存课时</button>
+      <button class="btn primary" onclick="showToast('课时已保存','success');setTimeout(function(){location.href='./course-design.html'},800)">保存课时</button>
     </div>
   </div>
 
   <!-- 类型选择 -->
-  <div class="type-picker">
-    <div class="t-card">
+  <div class="type-picker" id="typePicker">
+    <div class="t-card" onclick="switchType('video')">
       <div class="ic">🎬</div>
       <div class="n">视频课时</div>
       <div class="d">上传或关联视频</div>
     </div>
-    <div class="t-card">
+    <div class="t-card" onclick="switchType('doc')">
       <div class="ic">📄</div>
       <div class="n">文档课时</div>
       <div class="d">PDF / Markdown</div>
     </div>
-    <div class="t-card on">
+    <div class="t-card on" onclick="switchType('lab')">
       <div class="ic">💻</div>
       <div class="n">实训课时</div>
       <div class="d">单机 / 拓扑 / Jupyter</div>
     </div>
-    <div class="t-card">
+    <div class="t-card" onclick="switchType('quiz')">
       <div class="ic">📝</div>
       <div class="n">测验课时</div>
       <div class="d">从试卷或随机抽取</div>
     </div>
-    <div class="t-card">
+    <div class="t-card" onclick="switchType('link')">
       <div class="ic">🔗</div>
       <div class="n">外链课时</div>
       <div class="d">跳转到外部链接</div>
@@ -149,11 +149,12 @@
 
   <!-- 表单 -->
   <div class="body">
+    <!-- 通用字段 -->
     <div class="form-grid">
       <div>
         <div class="form-item">
           <label>课时标题 *</label>
-          <input class="input" value="Lab · 使用 Dockerfile 构建 Python 应用镜像">
+          <input class="input" id="lessonTitle" value="Lab · 使用 Dockerfile 构建 Python 应用镜像">
         </div>
         <div class="form-item">
           <label>课时简介</label>
@@ -186,6 +187,7 @@
     </div>
 
     <!-- 资源绑定（实训专属） -->
+    <div id="section-lab" class="type-section">
     <div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border);">
       <div class="form-item">
         <label>资源类型 *</label>
@@ -210,7 +212,7 @@
             <h5>Web 渗透攻防靶场</h5>
             <div class="meta">3 节点 · Kali 攻击机 + 防火墙 + DVWA 靶机 · 8C 12G</div>
           </div>
-          <button class="btn sm">更换</button>
+          <button class="btn sm" onclick="showToast("请从列表中选择新资源","info")">更换</button>
         </div>
       </div>
 
@@ -265,6 +267,228 @@
         <div class="switch on"></div>
       </div>
     </div>
+    </div><!-- /section-lab -->
+
+    <!-- 视频课时专属 -->
+    <div id="section-video" class="type-section" style="display: none;">
+    <div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border);">
+      <div class="form-item">
+        <label>视频来源 *</label>
+        <div style="display: flex; gap: 10px;">
+          <label style="flex: 1; padding: 12px 14px; border: 1.5px solid var(--primary); background: var(--primary-light); border-radius: 8px; cursor: pointer; color: var(--primary); font-weight: 500;">
+            <input type="radio" name="video-src" checked style="margin-right: 6px;"> 📤 本地上传
+          </label>
+          <label style="flex: 1; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;">
+            <input type="radio" name="video-src" style="margin-right: 6px;"> 📦 资源库选择
+          </label>
+          <label style="flex: 1; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;">
+            <input type="radio" name="video-src" style="margin-right: 6px;"> 🔗 外部链接
+          </label>
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label>上传视频文件</label>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 10px; padding: 32px; text-align: center; cursor: pointer; background: var(--bg);">
+          <div style="font-size: 36px; margin-bottom: 8px;">📹</div>
+          <div style="font-size: 14px; color: var(--text-2);">拖拽视频文件到此处，或 <a href="#">点击选择</a></div>
+          <div style="font-size: 12px; color: var(--text-3); margin-top: 6px;">支持 MP4 / MOV / AVI · 最大 2GB · 自动转码多码率</div>
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label>已上传视频</label>
+        <div class="resource-picker">
+          <div class="r-ico" style="background: #FEE2E2; color: #DC2626;">🎬</div>
+          <div class="r-info">
+            <h5>3.2_镜像分层机制.mp4</h5>
+            <div class="meta">19:23 · 1080p · 256MB · 已转码完成</div>
+          </div>
+          <button class="btn sm" onclick="showToast("请从列表中选择新资源","info")">更换</button>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div class="t">📝 允许视频中记笔记</div>
+          <div class="d">学生可在播放时标记时间点并记录笔记</div>
+        </div>
+        <div class="switch on"></div>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div class="t">🔒 禁止快进</div>
+          <div class="d">首次观看时不允许拖动进度条</div>
+        </div>
+        <div class="switch"></div>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div class="t">📊 完成条件</div>
+          <div class="d">观看 ≥ 80% 视为完成</div>
+        </div>
+        <div class="switch on"></div>
+      </div>
+    </div>
+    </div><!-- /section-video -->
+
+    <!-- 文档课时专属 -->
+    <div id="section-doc" class="type-section" style="display: none;">
+    <div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border);">
+      <div class="form-item">
+        <label>文档类型 *</label>
+        <div style="display: flex; gap: 10px;">
+          <label style="flex: 1; padding: 12px 14px; border: 1.5px solid var(--primary); background: var(--primary-light); border-radius: 8px; cursor: pointer; color: var(--primary); font-weight: 500;">
+            <input type="radio" name="doc-type" checked style="margin-right: 6px;"> 📄 PDF 文档
+          </label>
+          <label style="flex: 1; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;">
+            <input type="radio" name="doc-type" style="margin-right: 6px;"> 📝 Markdown
+          </label>
+          <label style="flex: 1; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;">
+            <input type="radio" name="doc-type" style="margin-right: 6px;"> 📊 PPT 课件
+          </label>
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label>上传文档</label>
+        <div style="border: 2px dashed var(--border-strong); border-radius: 10px; padding: 32px; text-align: center; cursor: pointer; background: var(--bg);">
+          <div style="font-size: 36px; margin-bottom: 8px;">📄</div>
+          <div style="font-size: 14px; color: var(--text-2);">拖拽文件到此处，或 <a href="#">点击选择</a></div>
+          <div style="font-size: 12px; color: var(--text-3); margin-top: 6px;">支持 PDF / DOCX / PPTX / MD · 最大 100MB</div>
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label>已关联文档</label>
+        <div class="resource-picker">
+          <div class="r-ico" style="background: #DBEAFE; color: #2563EB;">📄</div>
+          <div class="r-info">
+            <h5>Dockerfile 参考手册.pdf</h5>
+            <div class="meta">12 页 · 1.8MB · 上传于 2024-03-08</div>
+          </div>
+          <button class="btn sm" onclick="showToast("请从列表中选择新资源","info")">更换</button>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div class="t">📥 允许下载</div>
+          <div class="d">学生可以下载文档到本地</div>
+        </div>
+        <div class="switch on"></div>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div class="t">✅ 阅读确认</div>
+          <div class="d">学生需点击"已阅读"按钮标记完成</div>
+        </div>
+        <div class="switch on"></div>
+      </div>
+    </div>
+    </div><!-- /section-doc -->
+
+    <!-- 测验课时专属 -->
+    <div id="section-quiz" class="type-section" style="display: none;">
+    <div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border);">
+      <div class="form-item">
+        <label>测验来源 *</label>
+        <div style="display: flex; gap: 10px;">
+          <label style="flex: 1; padding: 12px 14px; border: 1.5px solid var(--primary); background: var(--primary-light); border-radius: 8px; cursor: pointer; color: var(--primary); font-weight: 500;">
+            <input type="radio" name="quiz-src" checked style="margin-right: 6px;"> 📋 关联试卷
+          </label>
+          <label style="flex: 1; padding: 12px 14px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;">
+            <input type="radio" name="quiz-src" style="margin-right: 6px;"> 🎲 随机抽题
+          </label>
+        </div>
+      </div>
+
+      <div class="form-item">
+        <label>关联试卷</label>
+        <div class="resource-picker">
+          <div class="r-ico" style="background: #FEF3C7; color: #D97706;">📝</div>
+          <div class="r-info">
+            <h5>Docker 核心概念 · 章节测验</h5>
+            <div class="meta">15 题 · 单选 8 + 多选 4 + 判断 3 · 总分 50</div>
+          </div>
+          <a href="./paper-edit.html" class="btn sm">编辑</a>
+          <button class="btn sm" onclick="showToast("请从列表中选择新资源","info")">更换</button>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+        <div class="form-item">
+          <label>答题时长</label>
+          <div class="flex-gap">
+            <input class="input" type="number" value="30" style="flex: 1;">
+            <span class="muted text-sm">分钟</span>
+          </div>
+        </div>
+        <div class="form-item">
+          <label>及格线</label>
+          <div class="flex-gap">
+            <input class="input" type="number" value="60" style="flex: 1;">
+            <span class="muted text-sm">分</span>
+          </div>
+        </div>
+        <div class="form-item">
+          <label>允许重考次数</label>
+          <select class="select">
+            <option>不限</option>
+            <option selected>3 次</option>
+            <option>1 次</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="switch-row">
+        <div>
+          <div class="t">🔀 题目随机排序</div>
+          <div class="d">每次答题题目顺序不同</div>
+        </div>
+        <div class="switch on"></div>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div class="t">📊 交卷后显示答案</div>
+          <div class="d">学生提交后立即查看正确答案和解析</div>
+        </div>
+        <div class="switch on"></div>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div class="t">🔒 必须通过才能继续</div>
+          <div class="d">未达及格线不能进入下一课时</div>
+        </div>
+        <div class="switch"></div>
+      </div>
+    </div>
+    </div><!-- /section-quiz -->
+
+    <!-- 外链课时专属 -->
+    <div id="section-link" class="type-section" style="display: none;">
+    <div style="margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border);">
+      <div class="form-item">
+        <label>外部链接 URL *</label>
+        <input class="input" placeholder="https://..." value="https://docs.docker.com/get-started/">
+      </div>
+      <div class="form-item">
+        <label>打开方式</label>
+        <select class="select">
+          <option selected>新窗口打开</option>
+          <option>内嵌 iframe</option>
+        </select>
+      </div>
+      <div class="switch-row">
+        <div>
+          <div class="t">✅ 需要确认已阅读</div>
+          <div class="d">学生需点击"已完成阅读"标记完成</div>
+        </div>
+        <div class="switch on"></div>
+      </div>
+    </div>
+    </div><!-- /section-link -->
+
   </div>
 
   <div class="foot">
@@ -277,5 +501,31 @@
   </div>
 </div>
 
+<script>
+function switchType(type) {
+  // 切换卡片高亮
+  var cards = document.querySelectorAll('#typePicker .t-card');
+  cards.forEach(function(c) { c.classList.remove('on'); });
+  event.currentTarget.classList.add('on');
+
+  // 切换表单区域
+  var sections = document.querySelectorAll('.type-section');
+  sections.forEach(function(s) { s.style.display = 'none'; });
+  var target = document.getElementById('section-' + type);
+  if (target) target.style.display = '';
+
+  // 更新标题占位
+  var titles = {
+    video: '3.2 Docker 镜像分层机制详解',
+    doc: 'Dockerfile 参考手册',
+    lab: 'Lab · 使用 Dockerfile 构建 Python 应用镜像',
+    quiz: '第 3 章 · 章节测验',
+    link: '外部参考 · Docker 官方文档'
+  };
+  var titleInput = document.getElementById('lessonTitle');
+  if (titleInput) titleInput.value = titles[type] || '';
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

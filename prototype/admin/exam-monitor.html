@@ -213,10 +213,10 @@
     </h1>
     <div class="countdown-big">⏱ 01:23:42</div>
     <div class="head-actions">
-      <button class="btn-ghost-dark">📊 导出数据</button>
-      <button class="btn-ghost-dark">📢 发送广播</button>
-      <button class="btn-ghost-dark">⏸ 暂停考试</button>
-      <button class="btn-ghost-dark danger">⏹ 提前结束</button>
+      <button class="btn-ghost-dark" onclick="alert('数据已导出')">📊 导出数据</button>
+      <button class="btn-ghost-dark" onclick="alert('广播已发送：请同学们注意剩余时间')">📢 发送广播</button>
+      <button class="btn-ghost-dark" onclick="alert('考试已暂停')">⏸ 暂停考试</button>
+      <button class="btn-ghost-dark danger" onclick="if(confirm('确认提前结束考试？'))alert('考试已结束')">⏹ 提前结束</button>
       <a href="./exam-list.html" class="btn-ghost-dark">返回列表</a>
     </div>
   </div>
@@ -482,5 +482,6 @@
   </div>
 </div>
 
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

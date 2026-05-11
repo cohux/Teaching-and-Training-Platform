@@ -140,32 +140,49 @@
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+    <aside class="sidebar">
     <div class="brand">
       <div class="logo">E</div>
       <div class="name">EDU Platform<small>管理后台</small></div>
     </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
     <ul class="menu">
       <li><a href="./dashboard.html">📈 数据总览</a></li>
       <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
       <li><a href="./course-list.html">📚 课程管理</a></li>
       <li><a href="./course-design.html" class="active">🧩 课程设计</a></li>
       <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./question-bank.html">🗂 题库管理</a></li>
       <li><a href="./paper-list.html">📋 试卷管理</a></li>
       <li><a href="./exam-list.html">🎯 考试管理</a></li>
-      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./lab-env.html">⚙️ 环境管理</a></li>
       <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
       <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
-      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
       <li><a href="./grading.html">✏️ 实验批阅</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
       <li><a href="./cert-review.html">🏅 证书审核</a></li>
     </ul>
-    <div class="menu-group">系统</div>
-    <ul class="menu">
-      <li><a href="./user-list.html">👥 用户管理</a></li>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
-      <li><a href="../index.html">↩️ 返回原型首页</a></li>
     </ul>
   </aside>
 
@@ -206,10 +223,10 @@
         <div>
           <div class="design-tabs">
             <button class="active">课程结构</button>
-            <button>资源库</button>
-            <button>学员</button>
-            <button>讨论区</button>
-            <button>设置</button>
+            <button onclick="location.href='./resource-library.html'">资源库</button>
+            <button onclick="location.href='./course-students.html'">学员</button>
+            <button onclick="location.href='./course-discussion-admin.html'">讨论区</button>
+            <button onclick="location.href='./course-settings.html'">设置</button>
           </div>
 
           <!-- 第 1 章 -->
@@ -220,8 +237,7 @@
               <div class="title">容器化基础</div>
               <div class="count">3 课时 · 约 45 分钟</div>
               <div class="actions">
-                <button class="btn sm ghost">✎</button>
-                <button class="btn sm ghost">⋯</button>
+                <button class="btn sm ghost" onclick="document.getElementById("chapterEditModal").style.display="flex"">✎</button> <button class="btn sm ghost">⋯</button>
               </div>
             </div>
             <div class="lesson-row">
@@ -230,8 +246,7 @@
               <div class="lesson-type-ico video">🎬</div>
               <div class="name">什么是容器</div>
               <span class="duration">12:30</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
             <div class="lesson-row">
               <span class="drag">⋮⋮</span>
@@ -239,8 +254,7 @@
               <div class="lesson-type-ico video">🎬</div>
               <div class="name">容器 vs 虚拟机</div>
               <span class="duration">15:10</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
             <div class="lesson-row">
               <span class="drag">⋮⋮</span>
@@ -248,10 +262,9 @@
               <div class="lesson-type-ico doc">📄</div>
               <div class="name">Docker 架构概览（课件）</div>
               <span class="duration">3 页</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
-            <div class="add-lesson-btn">+ 添加课时</div>
+            <a class="add-lesson-btn" href="./lesson-editor.html">+ 添加课时</a>
           </div>
 
           <!-- 第 2 章 -->
@@ -262,8 +275,7 @@
               <div class="title">快速上手</div>
               <div class="count">2 课时 · 约 30 分钟</div>
               <div class="actions">
-                <button class="btn sm ghost">✎</button>
-                <button class="btn sm ghost">⋯</button>
+                <button class="btn sm ghost" onclick="document.getElementById("chapterEditModal").style.display="flex"">✎</button> <button class="btn sm ghost">⋯</button>
               </div>
             </div>
             <div class="lesson-row">
@@ -272,8 +284,7 @@
               <div class="lesson-type-ico video">🎬</div>
               <div class="name">安装 Docker</div>
               <span class="duration">08:22</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
             <div class="lesson-row">
               <span class="drag">⋮⋮</span>
@@ -287,10 +298,9 @@
                 </span>
               </div>
               <span class="duration">60 分</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
-            <div class="add-lesson-btn">+ 添加课时</div>
+            <a class="add-lesson-btn" href="./lesson-editor.html">+ 添加课时</a>
           </div>
 
           <!-- 第 3 章 -->
@@ -301,8 +311,7 @@
               <div class="title">Docker 核心概念</div>
               <div class="count">6 课时 · 约 2 小时</div>
               <div class="actions">
-                <button class="btn sm ghost">✎</button>
-                <button class="btn sm ghost">⋯</button>
+                <button class="btn sm ghost" onclick="document.getElementById("chapterEditModal").style.display="flex"">✎</button> <button class="btn sm ghost">⋯</button>
               </div>
             </div>
             <div class="lesson-row">
@@ -311,8 +320,7 @@
               <div class="lesson-type-ico video">🎬</div>
               <div class="name">镜像与容器</div>
               <span class="duration">16:40</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
             <div class="lesson-row">
               <span class="drag">⋮⋮</span>
@@ -320,8 +328,7 @@
               <div class="lesson-type-ico video">🎬</div>
               <div class="name">镜像分层机制</div>
               <span class="duration">19:23</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
             <div class="lesson-row">
               <span class="drag">⋮⋮</span>
@@ -329,8 +336,7 @@
               <div class="lesson-type-ico doc">📄</div>
               <div class="name">Dockerfile 参考手册</div>
               <span class="duration">12 页</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
             <div class="lesson-row">
               <span class="drag">⋮⋮</span>
@@ -344,8 +350,7 @@
                 </span>
               </div>
               <span class="duration">120 分</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
             <div class="lesson-row">
               <span class="drag">⋮⋮</span>
@@ -361,8 +366,7 @@
                 </span>
               </div>
               <span class="duration">90 分</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
             <div class="lesson-row">
               <span class="drag">⋮⋮</span>
@@ -370,10 +374,9 @@
               <div class="lesson-type-ico exam">📝</div>
               <div class="name">章节测验</div>
               <span class="duration">15 题 · 30 分</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
-            <div class="add-lesson-btn">+ 添加课时</div>
+            <a class="add-lesson-btn" href="./lesson-editor.html">+ 添加课时</a>
           </div>
 
           <!-- 第 4 章 -->
@@ -384,8 +387,7 @@
               <div class="title">编排与部署</div>
               <div class="count">3 课时 · 约 1 小时</div>
               <div class="actions">
-                <button class="btn sm ghost">✎</button>
-                <button class="btn sm ghost">⋯</button>
+                <button class="btn sm ghost" onclick="document.getElementById("chapterEditModal").style.display="flex"">✎</button> <button class="btn sm ghost">⋯</button>
               </div>
             </div>
             <div class="lesson-row">
@@ -394,13 +396,12 @@
               <div class="lesson-type-ico video">🎬</div>
               <div class="name">Docker Compose</div>
               <span class="duration">20:10</span>
-              <button class="btn sm ghost">✎</button>
-              <button class="btn sm ghost">🗑</button>
+              <a href="./lesson-editor.html" class="btn sm ghost">✎</a> <button class="btn sm ghost" onclick="if(confirm("确认删除？"))this.closest(".lesson-row").style.display="none"">🗑</button>
             </div>
-            <div class="add-lesson-btn">+ 添加课时</div>
+            <a class="add-lesson-btn" href="./lesson-editor.html">+ 添加课时</a>
           </div>
 
-          <div class="add-chapter">+ 添加新章节</div>
+          <a class="add-chapter" href="./lesson-editor.html?type=chapter">+ 添加新章节</a>
         </div>
 
         <aside class="outline-panel">
@@ -438,12 +439,12 @@
           <div class="card" style="margin-top: 12px;">
             <h3>快捷添加</h3>
             <div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px;">
-              <button class="btn" style="justify-content: start;">🎬 上传视频</button>
-              <button class="btn" style="justify-content: start;">📄 上传文档</button>
-              <button class="btn" style="justify-content: start;">🖥 实训 · 单环境模板</button>
-              <button class="btn" style="justify-content: start; border-color: #4F46E5; color: #4F46E5;">🕸 实训 · 实验拓扑</button>
-              <button class="btn" style="justify-content: start;">📝 创建考试</button>
-              <button class="btn" style="justify-content: start;">📦 从资源库添加</button>
+              <a href="./video-upload.html" class="btn" style="justify-content: start;">🎬 上传视频</a>
+              <a href="./lesson-editor.html?type=doc" class="btn" style="justify-content: start;">📄 上传文档</a>
+              <a href="./lesson-editor.html?type=lab" class="btn" style="justify-content: start;">🖥 实训 · 单环境模板</a>
+              <a href="./lesson-editor.html?type=topo" class="btn" style="justify-content: start; border-color: #4F46E5; color: #4F46E5;">🕸 实训 · 实验拓扑</a>
+              <a href="./exam-create.html" class="btn" style="justify-content: start;">📝 创建考试</a>
+              <a href="./resource-library.html" class="btn" style="justify-content: start;">📦 从资源库添加</a>
             </div>
             <div style="margin-top: 10px; padding: 10px; background: var(--primary-light); border-radius: 6px; font-size: 12px; color: var(--text-2); line-height: 1.7;">
               💡 添加实训课时时，可以关联已有的
@@ -468,5 +469,78 @@
     </div>
   </div>
 </div>
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+
+<!-- 编辑章节弹窗 -->
+<div id="chapterEditModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center;">
+  <div style="background: #fff; border-radius: 16px; padding: 28px 32px; width: 520px; max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,0.2);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 style="margin: 0; font-size: 18px;">✎ 编辑章节</h2>
+      <button style="background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--text-3);" onclick="document.getElementById('chapterEditModal').style.display='none'">✕</button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+      <div>
+        <label style="display: block; font-size: 13px; color: var(--text-2); margin-bottom: 4px;">章节名称 *</label>
+        <input class="input" value="容器化基础" style="width: 100%;">
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div>
+          <label style="display: block; font-size: 13px; color: var(--text-2); margin-bottom: 4px;">章节编号</label>
+          <input class="input" value="1" type="number" style="width: 100%;">
+        </div>
+        <div>
+          <label style="display: block; font-size: 13px; color: var(--text-2); margin-bottom: 4px;">预计时长</label>
+          <input class="input" value="45 分钟" style="width: 100%;">
+        </div>
+      </div>
+      <div>
+        <label style="display: block; font-size: 13px; color: var(--text-2); margin-bottom: 4px;">章节描述（可选）</label>
+        <textarea class="textarea" style="width: 100%; min-height: 70px;" placeholder="简要描述本章节的学习目标和内容概要...">本章介绍容器化的基本概念，包括容器与虚拟机的区别、Docker 架构概览等基础知识。</textarea>
+      </div>
+      <div>
+        <label style="display: block; font-size: 13px; color: var(--text-2); margin-bottom: 4px;">解锁条件</label>
+        <select class="select" style="width: 100%;">
+          <option selected>按顺序解锁（完成上一章后开放）</option>
+          <option>立即开放</option>
+          <option>指定日期开放</option>
+          <option>完成指定课时后开放</option>
+        </select>
+      </div>
+      <div>
+        <label style="display: block; font-size: 13px; color: var(--text-2); margin-bottom: 4px;">章节封面图标</label>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--primary-light); display: grid; place-items: center; cursor: pointer; border: 2px solid var(--primary);">🐳</span>
+          <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; cursor: pointer; border: 2px solid var(--border);">📦</span>
+          <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; cursor: pointer; border: 2px solid var(--border);">🔧</span>
+          <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; cursor: pointer; border: 2px solid var(--border);">☸️</span>
+          <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; cursor: pointer; border: 2px solid var(--border);">🐍</span>
+          <span style="width: 36px; height: 36px; border-radius: 8px; background: var(--bg); display: grid; place-items: center; cursor: pointer; border: 2px solid var(--border);">🔐</span>
+        </div>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+      <button class="btn" style="color: var(--danger);" onclick="if(confirm('确认删除此章节？所有课时将被移除'))document.getElementById('chapterEditModal').style.display='none'">🗑 删除章节</button>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn" onclick="document.getElementById('chapterEditModal').style.display='none'">取消</button>
+        <button class="btn primary" onclick="showToast('章节已保存','success');document.getElementById('chapterEditModal').style.display='none'">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

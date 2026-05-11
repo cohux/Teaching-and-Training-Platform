@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>我的课程 · 学生端</title>
+<title>工作台 · 学生端</title>
 <link rel="stylesheet" href="../assets/css/common.css">
 <style>
   .course-card {
@@ -41,42 +41,30 @@
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="logo">E</div>
-      <div class="name">EDU Platform<small>学生端</small></div>
-    </div>
-    <ul class="menu">
-      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
-      <li><a href="./dashboard.html" class="active">🏠 我的课程</a></li>
-      <li><a href="./video.html">🎬 视频学习</a></li>
-      <li><a href="./document.html">📄 文档资料</a></li>
-      <li><a href="./lab.html">💻 实训中心</a></li>
-      <li><a href="./exam.html">📝 在线考试</a></li>
-      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
-      <li><a href="./profile.html">📊 学习画像</a></li>
-      <li><a href="./certificates.html">🏅 我的证书</a></li>
-      <li><a href="./notifications.html">🔔 消息通知</a></li>
-      <li><a href="./settings.html">⚙️ 个人设置</a></li>
-    </ul>
-    <div class="menu-group">其他</div>
-    <ul class="menu">
-      <li><a href="#">⚙️ 个人设置</a></li>
-      <li><a href="../index.html">↩️ 返回原型首页</a></li>
-    </ul>
-  </aside>
-
-  <div class="main">
-    <div class="topbar">
-      <div class="page-title">我的课程</div>
-      <div class="actions">
-        <button class="btn ghost">🔔</button>
-        <div class="avatar">小明</div>
+<div class="portal">
+  <header class="portal-nav">
+    <div class="portal-nav-inner">
+      <a href="./dashboard.html" class="portal-brand">
+        <div class="portal-logo">E</div>
+        <span>EDU Platform</span>
+      </a>
+      <nav class="portal-links">
+        <a href="./dashboard.html" class="on">首页</a>
+        <a href="./my-courses.html">我的学习</a>
+        <a href="./course-catalog.html">课程中心</a>
+        <a href="./my-labs.html">实训</a>
+        <a href="./my-exams.html">考试</a>
+        <a href="./discussion.html">讨论</a>
+        <a href="./ai-assistant.html">AI 助手</a>
+      </nav>
+      <div class="portal-actions">
+        <a href="./notifications.html" class="portal-icon-btn" title="消息">🔔</a>
+        <a href="./profile.html" class="portal-avatar">明</a>
       </div>
     </div>
-
-    <div class="content">
+  </header>
+  <main class="portal-main">
+<div class="portal-content">
       <div class="page-hero">
         <h1>Hi，小明 👋</h1>
         <p>今日已学习 1 小时 23 分钟，继续加油</p>
@@ -89,7 +77,7 @@
         </div>
         <div class="stat-card">
           <div class="label">本周学习时长</div>
-          <div class="value">8.5<span style="font-size: 14px; color: var(--text-3);"> 小时</span></div>
+          <div class="value">8<span style="font-size: 14px; color: var(--text-3);"> 小时</span></div>
           <div class="trend">↑ 较上周 +12%</div>
         </div>
         <div class="stat-card">
@@ -102,13 +90,64 @@
         </div>
       </div>
 
+      <!-- 学习热力日历 -->
+      <div class="card mb-20">
+        <div class="flex-between mb-12">
+          <h3 style="margin: 0;">📅 学习热力图 · 最近 12 周</h3>
+          <span class="muted text-sm">累计学习 86 天 · 当前连续 12 天</span>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: start;">
+          <div style="display: flex; flex-direction: column; gap: 2px; font-size: 10px; color: var(--text-3); padding-top: 2px;">
+            <span style="height: 10px; line-height: 10px;">一</span>
+            <span style="height: 10px; line-height: 10px;">三</span>
+            <span style="height: 10px; line-height: 10px;">五</span>
+            <span style="height: 10px; line-height: 10px;">日</span>
+          </div>
+          <div class="heatmap" id="heatmap" style="flex: 1;"></div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 6px; margin-top: 8px; justify-content: flex-end; font-size: 11px; color: var(--text-3);">
+          <span>少</span>
+          <span class="day" style="width: 10px; height: 10px; border-radius: 2px; background: var(--border); display: inline-block;"></span>
+          <span class="day l1" style="width: 10px; height: 10px; border-radius: 2px; background: #C7D2FE; display: inline-block;"></span>
+          <span class="day l2" style="width: 10px; height: 10px; border-radius: 2px; background: #A5B4FC; display: inline-block;"></span>
+          <span class="day l3" style="width: 10px; height: 10px; border-radius: 2px; background: #818CF8; display: inline-block;"></span>
+          <span class="day l4" style="width: 10px; height: 10px; border-radius: 2px; background: #6366F1; display: inline-block;"></span>
+          <span class="day l5" style="width: 10px; height: 10px; border-radius: 2px; background: #4F46E5; display: inline-block;"></span>
+          <span>多</span>
+        </div>
+      </div>
+<script>
+// 生成热力日历数据
+(function() {
+  var heatmap = document.getElementById('heatmap');
+  if (!heatmap) return;
+  var levels = ['', 'l1', 'l2', 'l3', 'l4', 'l5'];
+  // 12 周 × 7 天 = 84 格
+  for (var w = 0; w < 12; w++) {
+    for (var d = 0; d < 7; d++) {
+      var div = document.createElement('div');
+      div.className = 'day';
+      // 越近的日期越可能有数据
+      var prob = 0.3 + (w / 12) * 0.5;
+      if (Math.random() < prob) {
+        var level = Math.ceil(Math.random() * 5);
+        // 最近几天强制高亮
+        if (w >= 10) level = Math.max(level, 3);
+        div.classList.add(levels[level]);
+      }
+      heatmap.appendChild(div);
+    }
+  }
+})();
+</script>
+
       <div class="flex-between mb-16">
         <h3 style="margin: 0; font-size: 15px;">继续学习</h3>
-        <a href="#" style="font-size: 13px;">查看全部 →</a>
+        <a href="./my-courses.html" style="font-size: 13px;">查看我的课程 →</a>
       </div>
 
       <div class="grid cols-3 mb-20">
-        <div class="course-card" onclick="location.href='./video.html'">
+        <a class="course-card" href="./course-syllabus.html?course=docker" style="color: inherit;">
           <div class="course-cover">
             🐳
             <div class="progress-chip">65%</div>
@@ -119,8 +158,8 @@
             <div class="progress-bar"><div style="width: 65%"></div></div>
             <div class="progress-text"><span>已学 21/32 课时</span><span>预计还需 4h</span></div>
           </div>
-        </div>
-        <div class="course-card" onclick="location.href='./video.html'">
+        </a>
+        <a class="course-card" href="./course-syllabus.html?course=python" style="color: inherit;">
           <div class="course-cover green">
             🐍
             <div class="progress-chip">42%</div>
@@ -131,8 +170,8 @@
             <div class="progress-bar"><div style="width: 42%"></div></div>
             <div class="progress-text"><span>已学 12/28 课时</span><span>预计还需 7h</span></div>
           </div>
-        </div>
-        <div class="course-card" onclick="location.href='./video.html'">
+        </a>
+        <a class="course-card" href="./course-syllabus.html?course=security" style="color: inherit;">
           <div class="course-cover orange">
             🔐
             <div class="progress-chip">18%</div>
@@ -143,49 +182,92 @@
             <div class="progress-bar"><div style="width: 18%"></div></div>
             <div class="progress-text"><span>已学 4/24 课时</span><span>预计还需 12h</span></div>
           </div>
+        </a>
+      </div>
+
+      <div class="grid cols-2 mb-20" style="gap: 16px;">
+        <div class="card">
+          <div class="flex-between mb-12">
+            <h3 style="margin:0; font-size: 15px;">📋 近期待办</h3>
+            <a href="./my-exams.html" style="font-size: 12.5px;">更多 →</a>
+          </div>
+          <div style="font-size: 13.5px; line-height: 2; color: var(--text-2);">
+            <div class="flex-between">
+              <span><a href="./exam-prepare.html">📝 云原生期中考试</a></span>
+              <span class="tag warning">明天 14:00</span>
+            </div>
+            <div class="flex-between">
+              <span><a href="./lab-report.html">📄 Lab 3.4 实验报告待提交</a></span>
+              <span class="tag">剩 2 天</span>
+            </div>
+            <div class="flex-between">
+              <span><a href="./chapter-quiz.html">🎯 第 3 章测验</a></span>
+              <span class="tag info">未完成</span>
+            </div>
+            <div class="flex-between">
+              <span><a href="./course-discussion.html?course=docker">💬 Python 作业提问回复</a></span>
+              <span class="muted text-sm">3 条</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between mb-12">
+            <h3 style="margin:0; font-size: 15px;">⚡ 快捷入口</h3>
+          </div>
+          <div class="grid cols-2" style="gap: 10px;">
+            <a href="./my-labs.html" class="btn" style="justify-content: start;">💻 我的实训</a>
+            <a href="./my-exams.html" class="btn" style="justify-content: start;">📝 我的考试</a>
+            <a href="./my-notes.html" class="btn" style="justify-content: start;">📓 我的笔记</a>
+            <a href="./certificates.html" class="btn" style="justify-content: start;">🏅 我的证书</a>
+            <a href="./ai-assistant.html" class="btn" style="justify-content: start;">🤖 AI 助手</a>
+            <a href="./profile.html" class="btn" style="justify-content: start;">📊 学习画像</a>
+          </div>
         </div>
       </div>
 
       <div class="flex-between mb-16">
         <h3 style="margin: 0; font-size: 15px;">推荐课程</h3>
+        <a href="./course-catalog.html" style="font-size: 13px;">课程中心 →</a>
       </div>
 
       <div class="grid cols-4">
-        <div class="course-card">
+        <a class="course-card" href="./course-detail.html?course=react" style="color: inherit;">
           <div class="course-cover blue">⚛️</div>
           <div class="course-meta">
             <h4>React 前端工程实践</h4>
             <div class="teacher">周老师 · 40 课时</div>
             <span class="tag primary">新课</span>
           </div>
-        </div>
-        <div class="course-card">
+        </a>
+        <a class="course-card" href="./course-detail.html?course=java" style="color: inherit;">
           <div class="course-cover">☕</div>
           <div class="course-meta">
             <h4>Java 微服务架构</h4>
             <div class="teacher">陈教授 · 48 课时</div>
             <span class="tag success">热门</span>
           </div>
-        </div>
-        <div class="course-card">
+        </a>
+        <a class="course-card" href="./course-detail.html?course=ml" style="color: inherit;">
           <div class="course-cover orange">🤖</div>
           <div class="course-meta">
             <h4>机器学习入门</h4>
             <div class="teacher">吴教授 · 36 课时</div>
             <span class="tag info">推荐</span>
           </div>
-        </div>
-        <div class="course-card">
+        </a>
+        <a class="course-card" href="./course-detail.html?course=mysql" style="color: inherit;">
           <div class="course-cover green">🗄️</div>
           <div class="course-meta">
             <h4>MySQL 数据库优化</h4>
             <div class="teacher">刘老师 · 20 课时</div>
             <span class="tag">进阶</span>
           </div>
-        </div>
+        </a>
       </div>
     </div>
-  </div>
+  </main>
 </div>
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

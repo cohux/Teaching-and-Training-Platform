@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>课程设置 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .cset-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .cset-tabs a { padding: 10px 14px; font-size: 13.5px; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .cset-tabs a.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  .form-section { margin-bottom: 28px; }
+  .form-section h3 { font-size: 15px; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .form-row { display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: start; margin-bottom: 14px; }
+  .form-row label { font-size: 13px; color: var(--text-2); padding-top: 8px; }
+  .form-row input, .form-row select, .form-row textarea {
+    width: 100%; padding: 8px 12px; border: 1px solid var(--border-strong);
+    border-radius: 6px; font-family: inherit; font-size: 13px;
+  }
+  .form-row textarea { min-height: 80px; resize: vertical; }
+  .form-row .hint { font-size: 11.5px; color: var(--text-3); margin-top: 4px; }
+  .toggle-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .toggle-row:last-child { border-bottom: 0; }
+  .toggle-row .info h4 { margin: 0; font-size: 13.5px; }
+  .toggle-row .info p { margin: 2px 0 0; font-size: 12px; color: var(--text-3); }
+  .toggle {
+    width: 40px; height: 22px; border-radius: 11px;
+    background: var(--border-strong); position: relative; cursor: pointer;
+  }
+  .toggle.on { background: var(--primary); }
+  .toggle::after {
+    content: ""; position: absolute; top: 2px; left: 2px;
+    width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    transition: transform 0.2s;
+  }
+  .toggle.on::after { transform: translateX(18px); }
+</style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html" class="active">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./lab-env.html">⚙️ 环境管理</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./course-list.html" style="color: var(--text-3);">课程管理</a>
+        <span style="color: var(--text-3);"> / </span>
+        <a href="./course-design.html" style="color: var(--text-3);">云原生与容器技术</a>
+        <span style="color: var(--text-3);"> / </span>
+        课程设置
+      </div>
+      <div class="actions">
+        <button class="btn primary">💾 保存设置</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="cset-tabs">
+        <a href="./course-design.html">🧩 课程结构</a>
+        <a href="./resource-library.html">📦 资源库</a>
+        <a href="./course-students.html">👥 学员</a>
+        <a href="./course-discussion-admin.html">💬 讨论区</a>
+        <a href="./course-settings.html" class="active">⚙️ 设置</a>
+      </div>
+
+      <div style="max-width: 720px;">
+        <div class="form-section">
+          <h3>基本信息</h3>
+          <div class="form-row">
+            <label>课程名称</label>
+            <div><input value="云原生与容器技术"></div>
+          </div>
+          <div class="form-row">
+            <label>课程编号</label>
+            <div><input value="CS-2024-001"><div class="hint">唯一标识，创建后不可修改</div></div>
+          </div>
+          <div class="form-row">
+            <label>授课教师</label>
+            <div><input value="王教授"></div>
+          </div>
+          <div class="form-row">
+            <label>课程分类</label>
+            <div><select><option selected>云计算</option><option>人工智能</option><option>网络安全</option><option>前端开发</option><option>后端开发</option><option>数据库</option></select></div>
+          </div>
+          <div class="form-row">
+            <label>难度等级</label>
+            <div><select><option>入门</option><option selected>进阶</option><option>高级</option></select></div>
+          </div>
+          <div class="form-row">
+            <label>课程简介</label>
+            <div><textarea>本课程从容器化的基本概念出发，系统讲解 Docker 的核心机制以及 Kubernetes 的架构设计。通过循序渐进的实训项目，完成从单容器应用到多服务集群的全流程部署。</textarea></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>学习规则</h3>
+          <div class="form-row">
+            <label>学习有效期</label>
+            <div>
+              <select style="width: 200px;"><option>永久有效</option><option selected>固定天数</option><option>指定日期</option></select>
+              <input type="number" value="180" style="width: 100px; margin-left: 10px;"> 天
+            </div>
+          </div>
+          <div class="form-row">
+            <label>章节解锁规则</label>
+            <div><select><option selected>按顺序解锁</option><option>全部开放</option><option>按时间解锁</option></select><div class="hint">按顺序解锁：学生必须完成前一章才能进入下一章</div></div>
+          </div>
+          <div class="form-row">
+            <label>完课条件</label>
+            <div><select><option selected>完成所有课时 + 通过考试</option><option>完成所有课时</option><option>达到指定进度</option></select></div>
+          </div>
+          <div class="form-row">
+            <label>考试及格线</label>
+            <div><input type="number" value="60" style="width: 100px;"> 分</div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>功能开关</h3>
+          <div class="toggle-row">
+            <div class="info"><h4>讨论区</h4><p>允许学生在课程内发帖讨论</p></div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="info"><h4>AI 助手</h4><p>学生可在课程内使用 AI 问答</p></div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="info"><h4>学员互评</h4><p>允许学生对课程进行评价</p></div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="info"><h4>笔记功能</h4><p>学生可在视频播放时记录笔记</p></div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="info"><h4>完课证书</h4><p>完成课程后自动颁发证书</p></div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="info"><h4>防作弊模式</h4><p>考试时启用人脸识别 + 切屏检测</p></div>
+            <div class="toggle on"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="info"><h4>实训自动评测</h4><p>学生提交代码后自动运行测试用例</p></div>
+            <div class="toggle on"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <h3>危险操作</h3>
+          <div style="display: flex; gap: 12px;">
+            <button class="btn" style="color: var(--warning); border-color: var(--warning);">🔒 归档课程</button>
+            <button class="btn" style="color: var(--danger); border-color: var(--danger);">🗑 删除课程</button>
+          </div>
+          <div class="hint" style="margin-top: 8px;">归档后学生仍可查看历史记录，删除后不可恢复。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
+</body>
+</html>

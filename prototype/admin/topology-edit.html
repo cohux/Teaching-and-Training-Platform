@@ -71,7 +71,7 @@
       linear-gradient(#E2E8F0 1px, transparent 1px),
       linear-gradient(90deg, #E2E8F0 1px, transparent 1px);
     background-size: 20px 20px;
-    overflow: hidden;
+    overflow: auto;
     min-height: 500px;
   }
 
@@ -195,32 +195,49 @@
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+    <aside class="sidebar">
     <div class="brand">
       <div class="logo">E</div>
       <div class="name">EDU Platform<small>管理后台</small></div>
     </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
     <ul class="menu">
       <li><a href="./dashboard.html">📈 数据总览</a></li>
       <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./course-list.html">📚 课程管理</a></li>
       <li><a href="./course-design.html">🧩 课程设计</a></li>
       <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./question-bank.html">🗂 题库管理</a></li>
       <li><a href="./paper-list.html">📋 试卷管理</a></li>
       <li><a href="./exam-list.html">🎯 考试管理</a></li>
-      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./lab-env.html">⚙️ 环境管理</a></li>
       <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
       <li><a href="./topology-list.html" class="active">🕸 实验拓扑</a></li>
-      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
       <li><a href="./grading.html">✏️ 实验批阅</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
       <li><a href="./cert-review.html">🏅 证书审核</a></li>
     </ul>
-    <div class="menu-group">系统</div>
-    <ul class="menu">
-      <li><a href="./user-list.html">👥 用户管理</a></li>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
-      <li><a href="../index.html">↩️ 返回原型首页</a></li>
     </ul>
   </aside>
 
@@ -348,21 +365,21 @@
             <!-- 连线层 -->
             <svg class="connections">
               <!-- 攻击机 -> 防火墙 -->
-              <path d="M 220 170 Q 280 170 340 170" class="conn-line red"/>
-              <text x="280" y="158" class="conn-label" text-anchor="middle">攻击流量 · TCP</text>
+              <path d="M 180 170 Q 230 170 280 170" class="conn-line red"/>
+              <text x="230" y="158" class="conn-label" text-anchor="middle">攻击流量 · TCP</text>
               <!-- 防火墙 -> 靶机 -->
-              <path d="M 470 170 Q 530 170 590 170" class="conn-line"/>
-              <text x="530" y="158" class="conn-label" text-anchor="middle">80/443</text>
+              <path d="M 400 170 Q 450 170 500 170" class="conn-line"/>
+              <text x="450" y="158" class="conn-label" text-anchor="middle">80/443</text>
               <!-- 靶机 -> DB -->
-              <path d="M 660 200 Q 660 280 660 340" class="conn-line dashed"/>
-              <text x="680" y="280" class="conn-label">3306</text>
+              <path d="M 560 200 Q 560 270 560 320" class="conn-line dashed"/>
+              <text x="575" y="270" class="conn-label">3306</text>
               <!-- 管理口 -->
-              <path d="M 150 200 Q 150 300 400 340" class="conn-line dashed" stroke="#10B981"/>
-              <text x="210" y="320" class="conn-label" fill="#059669">管理 SSH</text>
+              <path d="M 120 200 Q 120 290 320 320" class="conn-line dashed" stroke="#10B981"/>
+              <text x="180" y="300" class="conn-label" fill="#059669">管理 SSH</text>
             </svg>
 
             <!-- 节点：Kali 攻击机 -->
-            <div class="topo-node" style="left: 90px; top: 120px;">
+            <div class="topo-node" style="left: 60px; top: 120px;">
               <div class="node-box" style="border-color: #1E293B; background: #F8FAFC;">
                 <div class="big-ico">💀</div>
                 <div class="n-name">Kali 攻击机</div>
@@ -374,7 +391,7 @@
             </div>
 
             <!-- 节点：防火墙 选中 -->
-            <div class="topo-node selected" style="left: 340px; top: 120px;">
+            <div class="topo-node selected" style="left: 280px; top: 120px;">
               <div class="node-box" style="border-color: #F59E0B;">
                 <div class="big-ico">🛡</div>
                 <div class="n-name">防火墙网关</div>
@@ -386,7 +403,7 @@
             </div>
 
             <!-- 节点：DVWA 靶机 -->
-            <div class="topo-node" style="left: 590px; top: 120px;">
+            <div class="topo-node" style="left: 480px; top: 120px;">
               <div class="node-box" style="border-color: #DC2626;">
                 <div class="big-ico">🎯</div>
                 <div class="n-name">DVWA 靶机</div>
@@ -398,7 +415,7 @@
             </div>
 
             <!-- 节点：数据库 -->
-            <div class="topo-node" style="left: 600px; top: 340px;">
+            <div class="topo-node" style="left: 480px; top: 320px;">
               <div class="node-box" style="border-color: #D97706;">
                 <div class="big-ico">🗄</div>
                 <div class="n-name">MySQL 数据库</div>
@@ -409,7 +426,7 @@
             </div>
 
             <!-- 节点：教师控制机 -->
-            <div class="topo-node" style="left: 340px; top: 340px;">
+            <div class="topo-node" style="left: 260px; top: 320px;">
               <div class="node-box" style="border-color: #059669;">
                 <div class="big-ico">🔧</div>
                 <div class="n-name">教师观察机</div>
@@ -422,13 +439,13 @@
             <!-- 缩略图 -->
             <div class="minimap">
               <svg viewBox="0 0 160 80">
-                <rect x="10" y="28" width="26" height="14" rx="2" fill="#1E293B"/>
-                <rect x="50" y="28" width="26" height="14" rx="2" fill="#F59E0B"/>
-                <rect x="90" y="28" width="26" height="14" rx="2" fill="#DC2626"/>
-                <rect x="90" y="56" width="26" height="14" rx="2" fill="#D97706"/>
-                <rect x="50" y="56" width="26" height="14" rx="2" fill="#059669"/>
-                <line x1="36" y1="35" x2="50" y2="35" stroke="#EF4444" stroke-width="1"/>
-                <line x1="76" y1="35" x2="90" y2="35" stroke="#6366F1" stroke-width="1"/>
+                <rect x="8" y="28" width="26" height="14" rx="2" fill="#1E293B"/>
+                <rect x="42" y="28" width="26" height="14" rx="2" fill="#F59E0B"/>
+                <rect x="76" y="28" width="26" height="14" rx="2" fill="#DC2626"/>
+                <rect x="76" y="56" width="26" height="14" rx="2" fill="#D97706"/>
+                <rect x="42" y="56" width="26" height="14" rx="2" fill="#059669"/>
+                <line x1="34" y1="35" x2="42" y2="35" stroke="#EF4444" stroke-width="1"/>
+                <line x1="68" y1="35" x2="76" y2="35" stroke="#6366F1" stroke-width="1"/>
                 <line x1="103" y1="42" x2="103" y2="56" stroke="#6366F1" stroke-width="1" stroke-dasharray="2 2"/>
                 <rect class="viewport" x="5" y="20" width="120" height="55" rx="3"/>
               </svg>
@@ -575,5 +592,20 @@ sysctl -w net.ipv4.ip_forward=1</textarea>
     </div>
   </div>
 </div>
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

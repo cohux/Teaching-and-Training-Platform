@@ -245,189 +245,30 @@
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="logo">E</div>
-      <div class="name">EDU Platform<small>学生端</small></div>
-    </div>
-    <ul class="menu">
-      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
-      <li><a href="./dashboard.html">🏠 我的课程</a></li>
-      <li><a href="./video.html">🎬 视频学习</a></li>
-      <li><a href="./document.html">📄 文档资料</a></li>
-      <li><a href="./lab.html" class="active">💻 实训中心</a></li>
-      <li><a href="./exam.html">📝 在线考试</a></li>
-      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
-      <li><a href="./profile.html">📊 学习画像</a></li>
-      <li><a href="./certificates.html">🏅 我的证书</a></li>
-      <li><a href="./notifications.html">🔔 消息通知</a></li>
-      <li><a href="./settings.html">⚙️ 个人设置</a></li>
-    </ul>
-    <div class="menu-group">其他</div>
-    <ul class="menu">
-      <li><a href="../index.html">↩️ 返回原型首页</a></li>
-    </ul>
-  </aside>
-
-  <div class="main">
-    <div class="topbar">
-      <div class="page-title">
-        实训任务 · 使用 Dockerfile 构建 Python 应用镜像
-        <span class="lab-tag" style="display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500; margin-left: 8px; background: #E0E7FF; color: #4F46E5;">🕸 拓扑 · 3 节点</span>
-      </div>
-      <div class="actions">
-        <div class="tag warning">⏱ 剩余 01:42:18</div>
-        <a href="./my-labs.html" class="btn sm" style="text-decoration: none;">📊 我的实训记录</a>
-        <a href="./jupyter-lab.html" class="btn sm" style="text-decoration: none; background: #FEF3C7; color: #92400E; border-color: #FCD34D;">📓 切到 Jupyter 实验</a>
-        <button class="btn sm">💾 保存进度</button>
-        <button class="btn sm primary" onclick="location.href='./lab-report.html'">提交实训 → 写报告</button>
-        <div class="avatar">小明</div>
+<div class="portal">
+  <header class="portal-nav">
+    <div class="portal-nav-inner">
+      <a href="./dashboard.html" class="portal-brand">
+        <div class="portal-logo">E</div>
+        <span>EDU Platform</span>
+      </a>
+      <nav class="portal-links">
+        <a href="./dashboard.html">首页</a>
+        <a href="./my-courses.html">我的学习</a>
+        <a href="./course-catalog.html">课程中心</a>
+        <a href="./my-labs.html" class="on">实训</a>
+        <a href="./my-exams.html">考试</a>
+        <a href="./discussion.html">讨论</a>
+        <a href="./ai-assistant.html">AI 助手</a>
+      </nav>
+      <div class="portal-actions">
+        <a href="./notifications.html" class="portal-icon-btn" title="消息">🔔</a>
+        <a href="./profile.html" class="portal-avatar">明</a>
       </div>
     </div>
-
-    <div class="content" style="padding-top: 16px;">
-      <!-- 拓扑节点切换条 -->
-      <div class="topo-bar">
-        <div class="tb-label">🕸 节点切换</div>
-        <div class="nodes">
-          <div class="node-chip on">
-            <span class="dot"></span>
-            <span>🖥 build-host</span>
-            <span class="conn-ic">⌨ 终端</span>
-          </div>
-          <div class="node-chip">
-            <span class="dot"></span>
-            <span>💻 dev-desktop</span>
-            <span class="conn-ic">🖼 VNC</span>
-          </div>
-          <div class="node-chip">
-            <span class="dot"></span>
-            <span>🌐 preview (:5000)</span>
-            <span class="conn-ic">🌐 浏览器</span>
-          </div>
-          <div class="node-chip">
-            <span class="dot starting"></span>
-            <span>🗄 registry</span>
-            <span class="conn-ic">🗄 后端</span>
-          </div>
-        </div>
-        <button class="btn sm">🕸 拓扑图</button>
-      </div>
-
-      <div class="lab-layout">
-        <aside class="task-panel">
-          <div class="task-header">
-            <div class="title">Lab 3 · Docker 镜像构建</div>
-            <div class="subtitle">云原生与容器技术 · 第 3 章</div>
-          </div>
-          <div class="task-body">
-            <h4>任务描述</h4>
-            <p>使用 <code>Dockerfile</code> 为一个简单的 Python Flask 应用构建镜像，并成功运行容器。通过本实训，你将掌握镜像构建流程、层缓存以及容器端口映射。</p>
-
-            <h4>完成步骤</h4>
-            <ol class="steps">
-              <li data-step="1" class="done">克隆示例代码仓库</li>
-              <li data-step="2" class="done">编写 Dockerfile</li>
-              <li data-step="3" class="current">执行 docker build 构建镜像</li>
-              <li data-step="4">使用 docker images 验证</li>
-              <li data-step="5">运行容器并访问 http://localhost:5000</li>
-              <li data-step="6">提交运行截图</li>
-            </ol>
-
-            <h4>验收标准</h4>
-            <p>1. 镜像 tag 为 <code>my-flask-app:v1</code><br>
-               2. 镜像大小小于 200MB<br>
-               3. 容器启动后能访问 Hello World 页面</p>
-
-            <h4>温馨提示</h4>
-            <p>遇到问题可以呼出 <a href="./ai-assistant.html">AI 助手</a> 询问，或查看配套<a href="./document.html">文档</a>。</p>
-          </div>
-          <div class="env-status">
-            <div class="running">环境运行中</div>
-            <div class="muted">CPU 12% · 内存 340MB</div>
-          </div>
-        </aside>
-
-        <div class="terminal-panel">
-          <div class="terminal-tabs">
-            <div class="tab active">⬢ Terminal 1</div>
-            <div class="tab">📁 文件浏览</div>
-            <div class="tab">🌐 预览（:5000）</div>
-            <div class="tab" style="margin-left: auto;">➕</div>
-          </div>
-          <div class="terminal-toolbar">
-            <div class="info">
-              <span class="conn-mode-indicator term">⌨ Web 终端</span>
-              <span>🖥 build-host · ubuntu-22.04</span>
-              <span>💻 2 核 / 4 GB</span>
-              <span>🔗 10.0.1.10</span>
-            </div>
-            <div class="actions">
-              <button class="btn sm ghost">🔄 重启</button>
-              <button class="btn sm ghost">⏫ 全屏</button>
-            </div>
-          </div>
-          <div class="terminal"><span class="term-prompt">student@sandbox</span>:<span class="term-path">~/flask-demo</span>$ ls
-<span class="term-out">Dockerfile  app.py  requirements.txt</span>
-
-<span class="term-prompt">student@sandbox</span>:<span class="term-path">~/flask-demo</span>$ cat Dockerfile
-<span class="term-out">FROM python:3.11-slim
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-COPY . .
-EXPOSE 5000
-CMD ["python", "app.py"]</span>
-
-<span class="term-prompt">student@sandbox</span>:<span class="term-path">~/flask-demo</span>$ docker build -t my-flask-app:v1 .
-<span class="term-out">[+] Building 38.4s (10/10) FINISHED
- => [internal] load build definition from Dockerfile        0.0s
- => [internal] load .dockerignore                           0.0s
- => [internal] load metadata for python:3.11-slim           1.5s
- => [1/5] FROM docker.io/library/python:3.11-slim          12.8s
- => [2/5] WORKDIR /app                                      0.3s
- => [3/5] COPY requirements.txt .                           0.1s
- => [4/5] RUN pip install --no-cache-dir -r requirements.txt  21.2s
- => [5/5] COPY . .                                          0.1s
- => exporting to image                                      0.8s</span>
-<span class="term-ok"> => => writing image sha256:7d2c41... done
- => => naming to docker.io/library/my-flask-app:v1          0.0s</span>
-
-<span class="term-prompt">student@sandbox</span>:<span class="term-path">~/flask-demo</span>$ docker images | grep my-flask-app
-<span class="term-out">my-flask-app   v1    7d2c41a8b32f   6 seconds ago   142MB</span>
-
-<span class="term-prompt">student@sandbox</span>:<span class="term-path">~/flask-demo</span>$ <span class="cursor"></span></div>
-        </div>
-      </div>
-
-      <!-- 其他节点视图预览（原型中并列展示，真实实现里是点击节点切换） -->
-      <div style="margin-top: 20px;">
-        <h3 style="font-size: 14px; margin: 0 0 10px; color: var(--text-2);">其他节点视图（点击上方节点切换）</h3>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
-          <!-- VNC 视图 -->
-          <div class="terminal-panel" style="overflow: hidden;">
-            <div class="terminal-toolbar">
-              <div class="info">
-                <span class="conn-mode-indicator vnc">🖼 VNC 桌面</span>
-                <span>💻 dev-desktop · Kali 2024</span>
-                <span>🔗 10.0.1.20</span>
-              </div>
-              <div class="actions">
-                <button class="btn sm ghost">📋 剪贴板</button>
-                <button class="btn sm ghost">⏫ 全屏</button>
-              </div>
-            </div>
-            <div class="vnc-desktop" style="height: 360px;">
-              <div class="vnc-window term">
-                <div class="titlebar">
-                  <span class="ctrl" style="background:#EF4444"></span>
-                  <span class="ctrl" style="background:#F59E0B"></span>
-                  <span class="ctrl" style="background:#10B981"></span>
-                  <span class="title">student@dev-desktop: ~</span>
-                </div>
-                <div class="content">
+  </header>
+  <main class="portal-main">
+<div class="portal-content">
 <span style="color:#34D399">student@dev</span>:<span style="color:#60A5FA">~</span>$ nmap -sV 10.0.2.20<br>
 Starting Nmap scan...<br>
 <span style="color:#94A3B8">PORT    STATE  SERVICE  VERSION</span><br>
@@ -507,7 +348,8 @@ Starting Nmap scan...<br>
         </div>
       </div>
     </div>
-  </div>
+  </main>
 </div>
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

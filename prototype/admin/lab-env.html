@@ -75,31 +75,49 @@
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+    <aside class="sidebar">
     <div class="brand">
       <div class="logo">E</div>
       <div class="name">EDU Platform<small>管理后台</small></div>
     </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
     <ul class="menu">
       <li><a href="./dashboard.html">📈 数据总览</a></li>
       <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./course-list.html">📚 课程管理</a></li>
       <li><a href="./course-design.html">🧩 课程设计</a></li>
       <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
       <li><a href="./exam-list.html">🎯 考试管理</a></li>
-      <li><a href="./lab-env.html" class="active">⚙️ 实训环境</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./lab-env.html" class="active">⚙️ 环境管理</a></li>
       <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
       <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
-      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
       <li><a href="./grading.html">✏️ 实验批阅</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
       <li><a href="./cert-review.html">🏅 证书审核</a></li>
     </ul>
-    <div class="menu-group">系统</div>
-    <ul class="menu">
-      <li><a href="./user-list.html">👥 用户管理</a></li>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
-      <li><a href="../index.html">↩️ 返回原型首页</a></li>
     </ul>
   </aside>
 
@@ -138,13 +156,14 @@
         </div>
       </div>
 
-      <div class="tabs-pill">
-        <button>环境模板</button>
-        <button class="active">实例列表</button>
-        <button>节点资源</button>
-        <button>告警记录</button>
+      <div class="tabs-pill" id="labEnvTabs">
+        <button onclick="switchLabTab(0)">环境模板</button>
+        <button class="active" onclick="switchLabTab(1)">实例列表</button>
+        <button onclick="switchLabTab(2)">节点资源</button>
+        <button onclick="switchLabTab(3)">告警记录</button>
       </div>
 
+      <div class="lab-tab-panel" id="labPanel0">
       <div class="mb-20">
         <h3 style="margin: 0 0 12px; font-size: 15px;">环境模板（节选）</h3>
         <div class="grid cols-4">
@@ -229,7 +248,9 @@
           </div>
         </div>
       </div>
+      </div><!-- /labPanel0 环境模板 -->
 
+      <div class="lab-tab-panel" id="labPanel1">
       <div class="card" style="padding: 0;">
         <div class="flex-between" style="padding: 14px 16px; border-bottom: 1px solid var(--border);">
           <h3 style="margin: 0; font-size: 15px;">实例列表 · 87 个运行中</h3>
@@ -447,8 +468,166 @@
           </tbody>
         </table>
       </div>
+      </div><!-- /labPanel1 实例列表 -->
+
+      <!-- 节点资源面板 -->
+      <div class="lab-tab-panel" id="labPanel2" style="display: none;">
+        <div class="grid cols-3 mb-20">
+          <div class="card">
+            <h3>🖥 计算节点 · worker-01</h3>
+            <div style="font-size: 13px; color: var(--text-2); line-height: 2;">
+              <div class="flex-between"><span>CPU</span><span style="font-weight: 500;">32C / 已用 24C (75%)</span></div>
+              <div style="height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0 8px;"><div style="width: 75%; height: 100%; background: var(--primary); border-radius: 2px;"></div></div>
+              <div class="flex-between"><span>内存</span><span style="font-weight: 500;">128GB / 已用 96GB (75%)</span></div>
+              <div style="height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0 8px;"><div style="width: 75%; height: 100%; background: var(--warning); border-radius: 2px;"></div></div>
+              <div class="flex-between"><span>磁盘</span><span style="font-weight: 500;">2TB / 已用 1.2TB (60%)</span></div>
+              <div style="height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0 8px;"><div style="width: 60%; height: 100%; background: var(--success); border-radius: 2px;"></div></div>
+              <div class="flex-between"><span>Pod 数</span><span>28 / 110</span></div>
+              <div class="flex-between"><span>状态</span><span style="color: var(--success);">● Ready</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>🖥 计算节点 · worker-02</h3>
+            <div style="font-size: 13px; color: var(--text-2); line-height: 2;">
+              <div class="flex-between"><span>CPU</span><span style="font-weight: 500;">32C / 已用 18C (56%)</span></div>
+              <div style="height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0 8px;"><div style="width: 56%; height: 100%; background: var(--primary); border-radius: 2px;"></div></div>
+              <div class="flex-between"><span>内存</span><span style="font-weight: 500;">128GB / 已用 72GB (56%)</span></div>
+              <div style="height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0 8px;"><div style="width: 56%; height: 100%; background: var(--success); border-radius: 2px;"></div></div>
+              <div class="flex-between"><span>磁盘</span><span style="font-weight: 500;">2TB / 已用 800GB (40%)</span></div>
+              <div style="height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0 8px;"><div style="width: 40%; height: 100%; background: var(--success); border-radius: 2px;"></div></div>
+              <div class="flex-between"><span>Pod 数</span><span>22 / 110</span></div>
+              <div class="flex-between"><span>状态</span><span style="color: var(--success);">● Ready</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>⚡ GPU 节点 · gpu-01</h3>
+            <div style="font-size: 13px; color: var(--text-2); line-height: 2;">
+              <div class="flex-between"><span>GPU</span><span style="font-weight: 500;">A100 × 2 / 已用 1.5 (75%)</span></div>
+              <div style="height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0 8px;"><div style="width: 75%; height: 100%; background: var(--warning); border-radius: 2px;"></div></div>
+              <div class="flex-between"><span>CPU</span><span style="font-weight: 500;">64C / 已用 32C (50%)</span></div>
+              <div style="height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0 8px;"><div style="width: 50%; height: 100%; background: var(--primary); border-radius: 2px;"></div></div>
+              <div class="flex-between"><span>显存</span><span style="font-weight: 500;">160GB / 已用 120GB (75%)</span></div>
+              <div style="height: 4px; background: var(--border); border-radius: 2px; margin: 4px 0 8px;"><div style="width: 75%; height: 100%; background: var(--warning); border-radius: 2px;"></div></div>
+              <div class="flex-between"><span>AI 实例</span><span>6 个运行中</span></div>
+              <div class="flex-between"><span>状态</span><span style="color: var(--success);">● Ready</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>集群总览</h3>
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; text-align: center; font-size: 13px;">
+            <div><div style="font-size: 22px; font-weight: 700; color: var(--primary);">3</div><div style="color: var(--text-3);">节点总数</div></div>
+            <div><div style="font-size: 22px; font-weight: 700; color: var(--success);">3</div><div style="color: var(--text-3);">Ready</div></div>
+            <div><div style="font-size: 22px; font-weight: 700;">128C</div><div style="color: var(--text-3);">总 CPU</div></div>
+            <div><div style="font-size: 22px; font-weight: 700;">416 GB</div><div style="color: var(--text-3);">总内存</div></div>
+            <div><div style="font-size: 22px; font-weight: 700;">6 TB</div><div style="color: var(--text-3);">总存储</div></div>
+          </div>
+        </div>
+      </div><!-- /labPanel2 节点资源 -->
+
+      <!-- 告警记录面板 -->
+      <div class="lab-tab-panel" id="labPanel3" style="display: none;">
+        <div class="card" style="padding: 0;">
+          <div class="flex-between" style="padding: 14px 16px; border-bottom: 1px solid var(--border);">
+            <h3 style="margin: 0; font-size: 15px;">告警记录</h3>
+            <div class="flex-gap">
+              <select class="select" style="width: 120px;"><option>全部级别</option><option>🔴 严重</option><option>🟡 警告</option><option>🔵 信息</option></select>
+              <select class="select" style="width: 120px;"><option>最近 24h</option><option>最近 7 天</option><option>最近 30 天</option></select>
+            </div>
+          </div>
+          <div style="padding: 0;">
+            <div style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); align-items: start;">
+              <span style="font-size: 16px;">🔴</span>
+              <div style="flex: 1;">
+                <div style="font-weight: 500; font-size: 13.5px;">worker-01 内存使用率超过 90%</div>
+                <div style="font-size: 12px; color: var(--text-3); margin-top: 2px;">Pod 密度过高，建议扩容或迁移部分实例</div>
+              </div>
+              <span style="font-size: 12px; color: var(--text-3);">10 分钟前</span>
+              <button class="btn sm ghost">处理</button>
+            </div>
+            <div style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); align-items: start;">
+              <span style="font-size: 16px;">🟡</span>
+              <div style="flex: 1;">
+                <div style="font-weight: 500; font-size: 13.5px;">gpu-01 GPU 温度达到 82°C</div>
+                <div style="font-size: 12px; color: var(--text-3); margin-top: 2px;">接近阈值 85°C，建议检查散热</div>
+              </div>
+              <span style="font-size: 12px; color: var(--text-3);">25 分钟前</span>
+              <button class="btn sm ghost">处理</button>
+            </div>
+            <div style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); align-items: start;">
+              <span style="font-size: 16px;">🟡</span>
+              <div style="flex: 1;">
+                <div style="font-weight: 500; font-size: 13.5px;">实例 lab-3f8a 超时未释放（已运行 4h）</div>
+                <div style="font-size: 12px; color: var(--text-3); margin-top: 2px;">学生 陈小明 · 云原生实训 · 超过默认 2h 限制</div>
+              </div>
+              <span style="font-size: 12px; color: var(--text-3);">1 小时前</span>
+              <button class="btn sm ghost">强制回收</button>
+            </div>
+            <div style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); align-items: start;">
+              <span style="font-size: 16px;">🔵</span>
+              <div style="flex: 1;">
+                <div style="font-weight: 500; font-size: 13.5px;">镜像 python-datascience-v2 构建完成</div>
+                <div style="font-size: 12px; color: var(--text-3); margin-top: 2px;">耗时 2m 48s · 大小 1.75GB · 已推送到 Harbor</div>
+              </div>
+              <span style="font-size: 12px; color: var(--text-3);">2 小时前</span>
+              <button class="btn sm ghost">查看</button>
+            </div>
+            <div style="display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); align-items: start;">
+              <span style="font-size: 16px;">🔵</span>
+              <div style="flex: 1;">
+                <div style="font-weight: 500; font-size: 13.5px;">worker-02 节点加入集群</div>
+                <div style="font-size: 12px; color: var(--text-3); margin-top: 2px;">新节点 Ready，可调度 Pod</div>
+              </div>
+              <span style="font-size: 12px; color: var(--text-3);">昨天 16:30</span>
+              <button class="btn sm ghost">查看</button>
+            </div>
+            <div style="display: flex; gap: 12px; padding: 12px 16px; align-items: start;">
+              <span style="font-size: 16px;">🔴</span>
+              <div style="flex: 1;">
+                <div style="font-weight: 500; font-size: 13.5px;">Longhorn 存储卷 pvc-a1b2 降级</div>
+                <div style="font-size: 12px; color: var(--text-3); margin-top: 2px;">副本数从 3 降至 2，正在自动恢复</div>
+              </div>
+              <span style="font-size: 12px; color: var(--text-3);">昨天 14:10</span>
+              <button class="btn sm ghost">详情</button>
+            </div>
+          </div>
+        </div>
+      </div><!-- /labPanel3 告警记录 -->
+
     </div>
   </div>
 </div>
+<script>
+function switchLabTab(idx) {
+  // 切换按钮样式
+  var btns = document.querySelectorAll('#labEnvTabs button');
+  btns.forEach(function(b) { b.classList.remove('active'); });
+  btns[idx].classList.add('active');
+  // 切换面板
+  for (var i = 0; i < 4; i++) {
+    var panel = document.getElementById('labPanel' + i);
+    if (panel) panel.style.display = (i === idx) ? '' : 'none';
+  }
+}
+// 初始化：只显示 panel1（实例列表）
+document.addEventListener('DOMContentLoaded', function() {
+  switchLabTab(1);
+});
+</script>
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

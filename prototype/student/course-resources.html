@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>学习资源 · 学生端</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .cr-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .cr-tabs a {
+    padding: 10px 14px; font-size: 13.5px; color: var(--text-2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .cr-tabs a.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  .res-filter {
+    display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .res-filter .tabs { display: flex; gap: 4px; background: #fff; padding: 4px; border-radius: 10px; border: 1px solid var(--border); }
+  .res-filter .tabs button {
+    background: transparent; border: 0; padding: 5px 12px; border-radius: 6px;
+    cursor: pointer; font-size: 12px; color: var(--text-2); font-family: inherit;
+  }
+  .res-filter .tabs button.on { background: var(--primary); color: #fff; font-weight: 500; }
+
+  .res-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+  .res-card {
+    background: #fff; border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; display: flex; gap: 14px; align-items: start;
+    transition: all 0.15s; cursor: pointer;
+  }
+  .res-card:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+  .res-ico {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: grid; place-items: center; font-size: 20px; flex-shrink: 0;
+  }
+  .res-ico.pdf { background: #FEE2E2; }
+  .res-ico.ppt { background: #FEF3C7; }
+  .res-ico.code { background: #D1FAE5; }
+  .res-ico.video { background: #DBEAFE; }
+  .res-ico.link { background: #E0E7FF; }
+  .res-ico.zip { background: #F1F5F9; }
+  .res-body { flex: 1; min-width: 0; }
+  .res-body h4 { margin: 0 0 4px; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .res-body .desc { font-size: 12px; color: var(--text-3); margin-bottom: 6px; }
+  .res-body .meta { font-size: 11.5px; color: var(--text-3); display: flex; gap: 10px; }
+  .res-badge {
+    font-size: 10.5px; padding: 1px 7px; border-radius: 10px; font-weight: 500;
+  }
+  .res-badge.chapter { background: var(--primary-light); color: var(--primary); }
+  .res-badge.new { background: #D1FAE5; color: #065F46; }
+</style>
+</head>
+<body>
+<div class="portal">
+  <header class="portal-nav">
+    <div class="portal-nav-inner">
+      <a href="./dashboard.html" class="portal-brand">
+        <div class="portal-logo">E</div>
+        <span>EDU Platform</span>
+      </a>
+      <nav class="portal-links">
+        <a href="./dashboard.html">首页</a>
+        <a href="./my-courses.html">我的学习</a>
+        <a href="./course-catalog.html" class="on">课程中心</a>
+        <a href="./my-labs.html">实训</a>
+        <a href="./my-exams.html">考试</a>
+        <a href="./discussion.html">讨论</a>
+        <a href="./ai-assistant.html">AI 助手</a>
+      </nav>
+      <div class="portal-actions">
+        <a href="./notifications.html" class="portal-icon-btn" title="消息">🔔</a>
+        <a href="./profile.html" class="portal-avatar">明</a>
+      </div>
+    </div>
+  </header>
+  <main class="portal-main">
+<div class="portal-content">
+      <div class="cr-tabs">
+        <a href="./course-syllabus.html">📋 章节目录</a>
+        <a href="./course-notes.html">📓 我的笔记</a>
+        <a href="./course-discussion.html">💬 讨论</a>
+        <a href="./course-resources.html" class="active">📦 学习资源</a>
+        <a href="./course-progress.html">📈 学习进度</a>
+      </div>
+
+      <div class="res-filter">
+        <div class="tabs">
+          <button class="on">全部 (24)</button>
+          <button>📄 文档 (10)</button>
+          <button>🎬 视频 (6)</button>
+          <button>💻 代码 (5)</button>
+          <button>🔗 链接 (3)</button>
+        </div>
+        <select class="select" style="width: 120px; margin-left: auto;">
+          <option>按章节排序</option>
+          <option>最新上传</option>
+          <option>下载最多</option>
+        </select>
+      </div>
+
+      <h3 style="font-size: 14px; margin: 0 0 12px; color: var(--text-2);">第 1 章 · 容器化基础</h3>
+      <div class="res-grid" style="margin-bottom: 24px;">
+        <div class="res-card" onclick="location.href='./document.html'">
+          <div class="res-ico pdf">📄</div>
+          <div class="res-body">
+            <h4>Docker 架构概览 课件.pdf</h4>
+            <div class="desc">课程配套 PPT 课件，含架构图和对比表</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 1 章</span>
+              <span>2.4 MB</span>
+              <span>326 次下载</span>
+            </div>
+          </div>
+        </div>
+        <div class="res-card">
+          <div class="res-ico link">🔗</div>
+          <div class="res-body">
+            <h4>Docker 官方文档</h4>
+            <div class="desc">docs.docker.com — 官方参考手册</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 1 章</span>
+              <span>外部链接</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size: 14px; margin: 0 0 12px; color: var(--text-2);">第 2 章 · 快速上手</h3>
+      <div class="res-grid" style="margin-bottom: 24px;">
+        <div class="res-card">
+          <div class="res-ico video">🎬</div>
+          <div class="res-body">
+            <h4>Docker Desktop 安装演示（补充）</h4>
+            <div class="desc">Windows / macOS / Linux 三平台安装步骤</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 2 章</span>
+              <span>08:30</span>
+              <span class="res-badge new">NEW</span>
+            </div>
+          </div>
+        </div>
+        <div class="res-card">
+          <div class="res-ico code">💻</div>
+          <div class="res-body">
+            <h4>lab-02-first-container.zip</h4>
+            <div class="desc">实训 2.2 配套代码和 docker-compose.yml</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 2 章</span>
+              <span>156 KB</span>
+              <span>218 次下载</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size: 14px; margin: 0 0 12px; color: var(--text-2);">第 3 章 · Docker 核心概念</h3>
+      <div class="res-grid" style="margin-bottom: 24px;">
+        <div class="res-card" onclick="location.href='./document.html'">
+          <div class="res-ico pdf">📄</div>
+          <div class="res-body">
+            <h4>Dockerfile 参考手册.pdf</h4>
+            <div class="desc">12 页完整指令参考 + 最佳实践</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 3 章</span>
+              <span>1.8 MB</span>
+              <span>412 次下载</span>
+            </div>
+          </div>
+        </div>
+        <div class="res-card">
+          <div class="res-ico code">💻</div>
+          <div class="res-body">
+            <h4>lab-34-dockerfile-build.zip</h4>
+            <div class="desc">三节点拓扑实训配套代码</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 3 章</span>
+              <span>2.1 MB</span>
+              <span>186 次下载</span>
+            </div>
+          </div>
+        </div>
+        <div class="res-card">
+          <div class="res-ico ppt">📊</div>
+          <div class="res-body">
+            <h4>镜像分层机制 动画演示.pptx</h4>
+            <div class="desc">含 UnionFS 分层动画和 CoW 示意图</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 3 章</span>
+              <span>5.6 MB</span>
+              <span>298 次下载</span>
+            </div>
+          </div>
+        </div>
+        <div class="res-card">
+          <div class="res-ico link">🔗</div>
+          <div class="res-body">
+            <h4>Dockerfile Best Practices</h4>
+            <div class="desc">Docker 官方最佳实践指南</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 3 章</span>
+              <span>外部链接</span>
+            </div>
+          </div>
+        </div>
+        <div class="res-card">
+          <div class="res-ico video">🎬</div>
+          <div class="res-body">
+            <h4>多阶段构建实战演示（补充）</h4>
+            <div class="desc">Go + React 项目的多阶段构建完整流程</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 3 章</span>
+              <span>12:45</span>
+              <span class="res-badge new">NEW</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="font-size: 14px; margin: 0 0 12px; color: var(--text-2);">第 4 章 · 编排与部署</h3>
+      <div class="res-grid">
+        <div class="res-card" onclick="location.href='./document.html'">
+          <div class="res-ico pdf">📄</div>
+          <div class="res-body">
+            <h4>Docker Compose 速查表.pdf</h4>
+            <div class="desc">常用配置项和命令一页纸速查</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 4 章</span>
+              <span>680 KB</span>
+              <span>156 次下载</span>
+            </div>
+          </div>
+        </div>
+        <div class="res-card">
+          <div class="res-ico code">💻</div>
+          <div class="res-body">
+            <h4>compose-examples.zip</h4>
+            <div class="desc">6 个 docker-compose 示例项目</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 4 章</span>
+              <span>3.2 MB</span>
+              <span>142 次下载</span>
+            </div>
+          </div>
+        </div>
+        <div class="res-card">
+          <div class="res-ico link">🔗</div>
+          <div class="res-body">
+            <h4>Kubernetes 官方教程</h4>
+            <div class="desc">kubernetes.io/docs/tutorials — 入门教程</div>
+            <div class="meta">
+              <span class="res-badge chapter">第 4 章</span>
+              <span>外部链接</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="../assets/js/tabs.js"></script>
+</body>
+</html>

@@ -80,43 +80,30 @@
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="logo">E</div>
-      <div class="name">EDU Platform<small>学生端</small></div>
-    </div>
-    <ul class="menu">
-      <li><a href="./course-catalog.html">🧭 课程中心</a></li>
-      <li><a href="./dashboard.html">🏠 我的课程</a></li>
-      <li><a href="./video.html">🎬 视频学习</a></li>
-      <li><a href="./document.html" class="active">📄 文档资料</a></li>
-      <li><a href="./lab.html">💻 实训中心</a></li>
-      <li><a href="./exam.html">📝 在线考试</a></li>
-      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
-      <li><a href="./profile.html">📊 学习画像</a></li>
-      <li><a href="./certificates.html">🏅 我的证书</a></li>
-      <li><a href="./notifications.html">🔔 消息通知</a></li>
-      <li><a href="./settings.html">⚙️ 个人设置</a></li>
-    </ul>
-    <div class="menu-group">其他</div>
-    <ul class="menu">
-      <li><a href="../index.html">↩️ 返回原型首页</a></li>
-    </ul>
-  </aside>
-
-  <div class="main">
-    <div class="topbar">
-      <div class="page-title">Docker 镜像分层机制 · 课件 PDF</div>
-      <div class="actions">
-        <button class="btn sm">⬇ 下载 PDF</button>
-        <button class="btn sm">⭐ 收藏</button>
-        <div class="avatar">小明</div>
+<div class="portal">
+  <header class="portal-nav">
+    <div class="portal-nav-inner">
+      <a href="./dashboard.html" class="portal-brand">
+        <div class="portal-logo">E</div>
+        <span>EDU Platform</span>
+      </a>
+      <nav class="portal-links">
+        <a href="./dashboard.html">首页</a>
+        <a href="./my-courses.html" class="on">我的学习</a>
+        <a href="./course-catalog.html">课程中心</a>
+        <a href="./my-labs.html">实训</a>
+        <a href="./my-exams.html">考试</a>
+        <a href="./discussion.html">讨论</a>
+        <a href="./ai-assistant.html">AI 助手</a>
+      </nav>
+      <div class="portal-actions">
+        <a href="./notifications.html" class="portal-icon-btn" title="消息">🔔</a>
+        <a href="./profile.html" class="portal-avatar">明</a>
       </div>
     </div>
-    <div class="reading-progress"><div></div></div>
-
-    <div class="content">
+  </header>
+  <main class="portal-main">
+<div class="portal-content">
       <div class="doc-toolbar">
         <div class="flex-gap">
           <span class="tag primary">PDF</span>
@@ -221,7 +208,8 @@ COPY . /app</code></pre>
         </aside>
       </div>
     </div>
-  </div>
+  </main>
 </div>
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

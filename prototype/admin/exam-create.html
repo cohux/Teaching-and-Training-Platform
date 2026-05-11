@@ -104,32 +104,49 @@
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+    <aside class="sidebar">
     <div class="brand">
       <div class="logo">E</div>
       <div class="name">EDU Platform<small>管理后台</small></div>
     </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
     <ul class="menu">
       <li><a href="./dashboard.html">📈 数据总览</a></li>
       <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./course-list.html">📚 课程管理</a></li>
       <li><a href="./course-design.html">🧩 课程设计</a></li>
       <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
       <li><a href="./question-bank.html">🗂 题库管理</a></li>
       <li><a href="./paper-list.html">📋 试卷管理</a></li>
       <li><a href="./exam-list.html" class="active">🎯 考试管理</a></li>
-      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./lab-env.html">⚙️ 环境管理</a></li>
       <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
       <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
-      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
       <li><a href="./grading.html">✏️ 实验批阅</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
       <li><a href="./cert-review.html">🏅 证书审核</a></li>
     </ul>
-    <div class="menu-group">系统</div>
-    <ul class="menu">
-      <li><a href="./user-list.html">👥 用户管理</a></li>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
-      <li><a href="../index.html">↩️ 返回原型首页</a></li>
     </ul>
   </aside>
 
@@ -141,8 +158,8 @@
         创建考试
       </div>
       <div class="actions">
-        <button class="btn">保存为草稿</button>
-        <button class="btn primary">发布考试</button>
+        <button class="btn" onclick="alert('已保存为草稿')">保存为草稿</button>
+        <button class="btn primary" onclick="alert('考试已发布');location.href='./exam-list.html'">发布考试</button>
         <div class="avatar">Ad</div>
       </div>
     </div>
@@ -382,5 +399,20 @@
     </div>
   </div>
 </div>
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

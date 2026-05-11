@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>资源库 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .rl-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .rl-tabs a { padding: 10px 14px; font-size: 13.5px; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .rl-tabs a.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  .rl-toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+  .rl-toolbar .filter { display: flex; gap: 4px; }
+  .rl-toolbar .filter button {
+    background: transparent; border: 1px solid var(--border); padding: 5px 12px;
+    border-radius: 16px; cursor: pointer; font-size: 12px; color: var(--text-2); font-family: inherit;
+  }
+  .rl-toolbar .filter button.on { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .res-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .res-table th, .res-table td { padding: 12px 14px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .res-table th { background: var(--bg); font-weight: 500; color: var(--text-2); font-size: 12px; }
+  .res-table tr:last-child td { border-bottom: 0; }
+  .res-table tr:hover td { background: #FAFAFF; }
+  .res-name { display: flex; gap: 10px; align-items: center; }
+  .res-name .ico { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center; font-size: 14px; flex-shrink: 0; }
+  .res-name .ico.pdf { background: #FEE2E2; }
+  .res-name .ico.video { background: #DBEAFE; }
+  .res-name .ico.code { background: #D1FAE5; }
+  .res-name .ico.ppt { background: #FEF3C7; }
+  .res-name .ico.link { background: #E0E7FF; }
+  .res-name .title { font-weight: 500; }
+  .res-name .desc { font-size: 11.5px; color: var(--text-3); }
+</style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html" class="active">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./lab-env.html">⚙️ 环境管理</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./course-list.html" style="color: var(--text-3);">课程管理</a>
+        <span style="color: var(--text-3);"> / </span>
+        <a href="./course-design.html" style="color: var(--text-3);">云原生与容器技术</a>
+        <span style="color: var(--text-3);"> / </span>
+        资源库
+      </div>
+      <div class="actions">
+        <button class="btn primary">+ 上传资源</button>
+        <button class="btn">📁 批量导入</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="rl-tabs">
+        <a href="./course-design.html">🧩 课程结构</a>
+        <a href="./resource-library.html" class="active">📦 资源库</a>
+        <a href="./course-students.html">👥 学员</a>
+        <a href="./course-discussion-admin.html">💬 讨论区</a>
+        <a href="./course-settings.html">⚙️ 设置</a>
+      </div>
+
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card"><div class="label">总资源数</div><div class="value">24</div></div>
+        <div class="stat-card"><div class="label">视频</div><div class="value">6</div></div>
+        <div class="stat-card"><div class="label">文档</div><div class="value">10</div></div>
+        <div class="stat-card"><div class="label">代码包</div><div class="value">5</div></div>
+      </div>
+
+      <div class="rl-toolbar">
+        <div class="filter">
+          <button class="on">全部</button>
+          <button>📄 文档</button>
+          <button>🎬 视频</button>
+          <button>💻 代码</button>
+          <button>🔗 链接</button>
+        </div>
+        <input placeholder="搜索资源..." style="margin-left: auto; padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px; width: 200px; font-size: 13px;">
+      </div>
+
+      <table class="res-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox"></th>
+            <th>资源名称</th>
+            <th>类型</th>
+            <th>关联章节</th>
+            <th>大小</th>
+            <th>下载次数</th>
+            <th>上传时间</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="res-name"><div class="ico pdf">📄</div><div><div class="title">Docker 架构概览 课件.pdf</div><div class="desc">课程配套 PPT 课件</div></div></div></td>
+            <td><span class="tag">PDF</span></td>
+            <td>第 1 章</td>
+            <td>2.4 MB</td>
+            <td>326</td>
+            <td>2024-03-02</td>
+            <td><button class="btn sm ghost">✎</button> <button class="btn sm ghost">🗑</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="res-name"><div class="ico video">🎬</div><div><div class="title">Docker Desktop 安装演示</div><div class="desc">补充视频 · 08:30</div></div></div></td>
+            <td><span class="tag info">视频</span></td>
+            <td>第 2 章</td>
+            <td>128 MB</td>
+            <td>218</td>
+            <td>2024-03-05</td>
+            <td><button class="btn sm ghost">✎</button> <button class="btn sm ghost">🗑</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="res-name"><div class="ico code">💻</div><div><div class="title">lab-02-first-container.zip</div><div class="desc">实训 2.2 配套代码</div></div></div></td>
+            <td><span class="tag success">代码</span></td>
+            <td>第 2 章</td>
+            <td>156 KB</td>
+            <td>218</td>
+            <td>2024-03-05</td>
+            <td><button class="btn sm ghost">✎</button> <button class="btn sm ghost">🗑</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="res-name"><div class="ico pdf">📄</div><div><div class="title">Dockerfile 参考手册.pdf</div><div class="desc">12 页完整指令参考</div></div></div></td>
+            <td><span class="tag">PDF</span></td>
+            <td>第 3 章</td>
+            <td>1.8 MB</td>
+            <td>412</td>
+            <td>2024-03-08</td>
+            <td><button class="btn sm ghost">✎</button> <button class="btn sm ghost">🗑</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="res-name"><div class="ico ppt">📊</div><div><div class="title">镜像分层机制 动画演示.pptx</div><div class="desc">含 UnionFS 分层动画</div></div></div></td>
+            <td><span class="tag warning">PPT</span></td>
+            <td>第 3 章</td>
+            <td>5.6 MB</td>
+            <td>298</td>
+            <td>2024-03-10</td>
+            <td><button class="btn sm ghost">✎</button> <button class="btn sm ghost">🗑</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="res-name"><div class="ico code">💻</div><div><div class="title">lab-34-dockerfile-build.zip</div><div class="desc">三节点拓扑实训配套代码</div></div></div></td>
+            <td><span class="tag success">代码</span></td>
+            <td>第 3 章</td>
+            <td>2.1 MB</td>
+            <td>186</td>
+            <td>2024-03-12</td>
+            <td><button class="btn sm ghost">✎</button> <button class="btn sm ghost">🗑</button></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="res-name"><div class="ico link">🔗</div><div><div class="title">Docker 官方文档</div><div class="desc">docs.docker.com</div></div></div></td>
+            <td><span class="tag">链接</span></td>
+            <td>第 1 章</td>
+            <td>—</td>
+            <td>—</td>
+            <td>2024-03-02</td>
+            <td><button class="btn sm ghost">✎</button> <button class="btn sm ghost">🗑</button></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12.5px; color: var(--text-3);">
+        <span>共 24 个资源</span>
+        <div class="flex-gap">
+          <button class="btn sm">← 上一页</button>
+          <span>1 / 4</span>
+          <button class="btn sm">下一页 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
+</body>
+</html>

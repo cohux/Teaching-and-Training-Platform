@@ -152,18 +152,72 @@
     font-size: 13px; cursor: pointer; background: var(--bg); color: var(--text-2);
   }
   .type-pill.on { background: var(--primary); color: #fff; font-weight: 500; }
+
+  /* 环境类型选择卡片 */
+  .env-type-card {
+    border: 2px solid var(--border); border-radius: 12px;
+    padding: 20px; cursor: pointer; transition: all 0.2s;
+    display: flex; gap: 16px; align-items: start;
+  }
+  .env-type-card:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+  .env-type-card.on { border-color: var(--primary); background: var(--primary-light); }
+  .env-type-ico { font-size: 36px; flex-shrink: 0; }
+  .env-type-info h4 { margin: 0 0 4px; font-size: 14.5px; }
+  .env-type-info p { margin: 0 0 8px; font-size: 12.5px; color: var(--text-2); line-height: 1.6; }
+  .env-type-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .env-type-tags span {
+    background: rgba(79,70,229,0.1); color: var(--primary);
+    padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500;
+  }
+  .env-type-card.on .env-type-tags span { background: rgba(79,70,229,0.2); }
 </style>
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
-    <div class="brand"><div class="logo">E</div><div class="name">EDU Platform<small>管理后台</small></div></div>
+    <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
     <ul class="menu">
-      <li><a href="./lab-env.html" class="active">⚙️ 实训环境</a></li>
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./lab-env.html" class="active">⚙️ 环境管理</a></li>
       <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
       <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
     </ul>
-    <ul class="menu"><li><a href="../index.html">↩️ 返回原型首页</a></li></ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+    </ul>
   </aside>
 
   <div class="main">
@@ -185,6 +239,41 @@
     <div class="content">
       <div class="layout">
         <div>
+          <!-- 环境类型 -->
+          <div class="section">
+            <h3>🔧 环境类型</h3>
+            <div class="desc">选择实训环境的底层技术方案</div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;" id="envTypeSelector">
+              <div class="env-type-card on" onclick="switchEnvType('container')">
+                <div class="env-type-ico">🐳</div>
+                <div class="env-type-info">
+                  <h4>容器环境（Docker）</h4>
+                  <p>基于 Docker 镜像，启动快（&lt;30s），适合 Web 开发、数据分析、编程类实训</p>
+                  <div class="env-type-tags">
+                    <span>秒级启动</span>
+                    <span>轻量</span>
+                    <span>Dockerfile</span>
+                  </div>
+                </div>
+              </div>
+              <div class="env-type-card" onclick="switchEnvType('vm')">
+                <div class="env-type-ico">🖥️</div>
+                <div class="env-type-info">
+                  <h4>虚拟机环境（ISO / KubeVirt）</h4>
+                  <p>基于 ISO 镜像创建完整虚拟机，可安装任意操作系统和软件，保存为实验模板</p>
+                  <div class="env-type-tags">
+                    <span>完整 OS</span>
+                    <span>VNC 桌面</span>
+                    <span>快照保存</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== 容器模式内容 ===== -->
+          <div id="containerSection">
           <!-- 基础信息 -->
           <div class="section">
             <h3>📋 基础信息</h3>
@@ -429,18 +518,272 @@ echo "✓ 环境已就绪"</div>
               </label>
             </div>
           </div>
+          </div><!-- /containerSection -->
+
+          <!-- ===== 虚拟机模式内容（默认隐藏） ===== -->
+          <div id="vmSection" style="display: none;">
+          <!-- VM 基础信息 -->
+          <div class="section">
+            <h3>📋 虚拟机基础信息</h3>
+            <div class="desc">配置虚拟机模板的基本参数</div>
+
+            <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px;">
+              <div class="form-item">
+                <label>模板名称 *</label>
+                <input class="input" value="centos7-network-security">
+              </div>
+              <div class="form-item">
+                <label>分类</label>
+                <select class="select">
+                  <option>网络安全</option>
+                  <option>操作系统</option>
+                  <option>云计算</option>
+                  <option>数据库</option>
+                  <option>通用 Linux</option>
+                  <option>Windows</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-item">
+              <label>模板描述</label>
+              <textarea class="textarea" style="min-height: 70px;">CentOS 7 网络安全实训环境，预装 Wireshark、Nmap、Metasploit 等渗透测试工具，适合网络安全攻防实训。</textarea>
+            </div>
+          </div>
+
+          <!-- ISO 镜像选择 -->
+          <div class="section">
+            <h3>💿 ISO 镜像</h3>
+            <div class="desc">选择操作系统 ISO 镜像，或上传自定义 ISO</div>
+
+            <div class="base-picker" style="grid-template-columns: repeat(3, 1fr);">
+              <div class="base-card on">
+                <div class="on-mark">✓</div>
+                <div class="ic">🐧</div>
+                <div class="n">CentOS 7.9</div>
+                <div class="sz">4.4 GB · 最小安装</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">🐧</div>
+                <div class="n">Ubuntu 22.04 LTS</div>
+                <div class="sz">3.6 GB · Desktop</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">🐧</div>
+                <div class="n">Kali Linux 2024</div>
+                <div class="sz">3.8 GB · 渗透测试</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">🪟</div>
+                <div class="n">Windows Server 2022</div>
+                <div class="sz">5.2 GB · 评估版</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">🪟</div>
+                <div class="n">Windows 10 LTSC</div>
+                <div class="sz">4.8 GB · 评估版</div>
+              </div>
+              <div class="base-card">
+                <div class="ic">＋</div>
+                <div class="n">上传自定义 ISO</div>
+                <div class="sz">支持 .iso / .qcow2</div>
+              </div>
+            </div>
+
+            <div style="margin-top: 14px; padding: 14px; background: var(--bg); border-radius: 8px; border: 1px dashed var(--border-strong); text-align: center; cursor: pointer;">
+              <div style="font-size: 28px; margin-bottom: 6px;">📤</div>
+              <div style="font-size: 13px; color: var(--text-2);">拖拽 ISO/qcow2 文件到此处上传，或 <a href="#">点击选择文件</a></div>
+              <div style="font-size: 11.5px; color: var(--text-3); margin-top: 4px;">支持格式：.iso, .qcow2, .vmdk, .vdi · 最大 20GB</div>
+            </div>
+          </div>
+
+          <!-- VM 资源配额 -->
+          <div class="section">
+            <h3>🎛 虚拟机资源配额</h3>
+            <div class="desc">每个学生启动此虚拟机时分配的硬件资源</div>
+
+            <div class="quota-grid">
+              <div class="quota-card">
+                <label>vCPU</label>
+                <div class="ic">🖥</div>
+                <div class="input-row">
+                  <input value="4" type="number">
+                  <span class="unit">核</span>
+                </div>
+              </div>
+              <div class="quota-card">
+                <label>内存</label>
+                <div class="ic">💾</div>
+                <div class="input-row">
+                  <input value="8" type="number">
+                  <span class="unit">GB</span>
+                </div>
+              </div>
+              <div class="quota-card">
+                <label>系统盘</label>
+                <div class="ic">📦</div>
+                <div class="input-row">
+                  <input value="50" type="number">
+                  <span class="unit">GB</span>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+              <div class="form-item">
+                <label>网卡数量</label>
+                <select class="select">
+                  <option>1 块（默认）</option>
+                  <option selected>2 块（内网 + 实验网）</option>
+                  <option>3 块（多网段实验）</option>
+                  <option>4 块</option>
+                </select>
+              </div>
+              <div class="form-item">
+                <label>显示协议</label>
+                <select class="select">
+                  <option selected>VNC（推荐）</option>
+                  <option>SPICE（高性能桌面）</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-top: 14px;">
+              <label style="display: flex; gap: 8px; font-size: 13px; color: var(--text-2);">
+                <input type="checkbox"> 启用 GPU 直通（需要 IOMMU 支持）
+              </label>
+              <label style="display: flex; gap: 8px; font-size: 13px; color: var(--text-2); margin-top: 6px;">
+                <input type="checkbox" checked> 启用 UEFI 引导
+              </label>
+              <label style="display: flex; gap: 8px; font-size: 13px; color: var(--text-2); margin-top: 6px;">
+                <input type="checkbox" checked> 启用 virtio 驱动（提升 I/O 性能）
+              </label>
+            </div>
+          </div>
+
+          <!-- 安装与快照 -->
+          <div class="section">
+            <h3>📸 安装与快照</h3>
+            <div class="desc">通过 VNC 进入虚拟机安装系统和软件，完成后保存快照作为实验模板</div>
+
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;">
+              <div style="padding: 14px; background: #D1FAE5; border-radius: 10px; text-align: center;">
+                <div style="font-size: 20px;">①</div>
+                <div style="font-size: 12px; font-weight: 500; color: #065F46; margin-top: 4px;">创建空白 VM</div>
+              </div>
+              <div style="padding: 14px; background: #DBEAFE; border-radius: 10px; text-align: center;">
+                <div style="font-size: 20px;">②</div>
+                <div style="font-size: 12px; font-weight: 500; color: #1E40AF; margin-top: 4px;">VNC 安装系统</div>
+              </div>
+              <div style="padding: 14px; background: #FEF3C7; border-radius: 10px; text-align: center;">
+                <div style="font-size: 20px;">③</div>
+                <div style="font-size: 12px; font-weight: 500; color: #92400E; margin-top: 4px;">安装实验软件</div>
+              </div>
+              <div style="padding: 14px; background: #E0E7FF; border-radius: 10px; text-align: center;">
+                <div style="font-size: 20px;">④</div>
+                <div style="font-size: 12px; font-weight: 500; color: #4338CA; margin-top: 4px;">保存为模板</div>
+              </div>
+            </div>
+
+            <div style="background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                <h4 style="margin: 0; font-size: 14px;">快照列表</h4>
+                <button class="btn sm primary" onclick="alert('正在启动 VNC 安装界面...')">🖥 进入 VNC 安装</button>
+              </div>
+              <table style="width: 100%; font-size: 13px; border-collapse: collapse;">
+                <thead>
+                  <tr style="border-bottom: 1px solid var(--border); color: var(--text-3); font-size: 12px;">
+                    <th style="padding: 8px 0; text-align: left;">快照名称</th>
+                    <th style="padding: 8px 0; text-align: left;">描述</th>
+                    <th style="padding: 8px 0; text-align: left;">大小</th>
+                    <th style="padding: 8px 0; text-align: left;">创建时间</th>
+                    <th style="padding: 8px 0; text-align: left;">状态</th>
+                    <th style="padding: 8px 0; text-align: right;">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom: 1px solid var(--border);">
+                    <td style="padding: 10px 0; font-weight: 500;">base-install</td>
+                    <td style="padding: 10px 0; color: var(--text-2);">CentOS 7 最小安装完成</td>
+                    <td style="padding: 10px 0;">2.1 GB</td>
+                    <td style="padding: 10px 0;">2024-03-10 14:30</td>
+                    <td style="padding: 10px 0;"><span class="tag success">可用</span></td>
+                    <td style="padding: 10px 0; text-align: right;">
+                      <button class="btn sm ghost">恢复</button>
+                      <button class="btn sm ghost">🗑</button>
+                    </td>
+                  </tr>
+                  <tr style="border-bottom: 1px solid var(--border);">
+                    <td style="padding: 10px 0; font-weight: 500;">tools-installed</td>
+                    <td style="padding: 10px 0; color: var(--text-2);">安装 Wireshark + Nmap + Metasploit</td>
+                    <td style="padding: 10px 0;">4.8 GB</td>
+                    <td style="padding: 10px 0;">2024-03-10 15:45</td>
+                    <td style="padding: 10px 0;"><span class="tag success">可用</span></td>
+                    <td style="padding: 10px 0; text-align: right;">
+                      <button class="btn sm ghost">恢复</button>
+                      <button class="btn sm ghost">🗑</button>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 10px 0; font-weight: 500; color: var(--primary);">final-template ⭐</td>
+                    <td style="padding: 10px 0; color: var(--text-2);">最终模板 · 含实验指导书和预置靶机</td>
+                    <td style="padding: 10px 0;">5.6 GB</td>
+                    <td style="padding: 10px 0;">2024-03-10 16:20</td>
+                    <td style="padding: 10px 0;"><span class="tag primary">当前模板</span></td>
+                    <td style="padding: 10px 0; text-align: right;">
+                      <button class="btn sm ghost">恢复</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              <button class="btn" style="width: 100%; margin-top: 12px;" onclick="alert('正在创建快照...')">📸 创建新快照</button>
+            </div>
+          </div>
+
+          <!-- VM 连接方式 -->
+          <div class="section">
+            <h3>🔗 支持的连接方式</h3>
+            <div class="desc">学生连接到虚拟机实例时可用的方式</div>
+
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+              <label style="padding: 12px; border: 1.5px solid var(--primary); background: var(--primary-light); border-radius: 8px; cursor: pointer; text-align: center; color: var(--primary); font-weight: 500;">
+                <input type="checkbox" checked style="display: none;">
+                <div style="font-size: 22px;">🖼</div>
+                <div style="font-size: 12.5px;">VNC 桌面</div>
+              </label>
+              <label style="padding: 12px; border: 1.5px solid var(--primary); background: var(--primary-light); border-radius: 8px; cursor: pointer; text-align: center; color: var(--primary); font-weight: 500;">
+                <input type="checkbox" checked style="display: none;">
+                <div style="font-size: 22px;">⌨</div>
+                <div style="font-size: 12.5px;">SSH 终端</div>
+              </label>
+              <label style="padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; text-align: center;">
+                <input type="checkbox" style="display: none;">
+                <div style="font-size: 22px;">🌐</div>
+                <div style="font-size: 12.5px;">Web 服务</div>
+              </label>
+              <label style="padding: 12px; border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer; text-align: center;">
+                <input type="checkbox" style="display: none;">
+                <div style="font-size: 22px;">📁</div>
+                <div style="font-size: 12.5px;">文件传输</div>
+              </label>
+            </div>
+          </div>
+          </div><!-- /vmSection -->
         </div>
 
         <!-- 右侧摘要 -->
         <aside class="summary">
           <h3>📊 模板摘要</h3>
-          <div class="stat-row"><span>基础镜像</span><span class="v">python:3.11-slim</span></div>
-          <div class="stat-row"><span>预装软件</span><span class="v">9 项</span></div>
-          <div class="stat-row"><span>资源配额</span><span class="v">4C / 8GB / 20GB</span></div>
-          <div class="stat-row"><span>GPU 支持</span><span class="v">否</span></div>
-          <div class="stat-row"><span>连接方式</span><span class="v">3 种</span></div>
-          <div class="stat-row"><span>预估镜像大小</span><span class="v">~ 1.8 GB</span></div>
-          <div class="stat-row"><span>预估构建时间</span><span class="v">~ 3 分钟</span></div>
+          <div id="summaryContainer">
+            <div class="stat-row"><span>环境类型</span><span class="v" id="summaryType">🐳 容器</span></div>
+            <div class="stat-row"><span>基础镜像</span><span class="v">python:3.11-slim</span></div>
+            <div class="stat-row"><span>预装软件</span><span class="v">9 项</span></div>
+            <div class="stat-row"><span>资源配额</span><span class="v">4C / 8GB / 20GB</span></div>
+            <div class="stat-row"><span>GPU 支持</span><span class="v">否</span></div>
+            <div class="stat-row"><span>连接方式</span><span class="v">3 种</span></div>
+            <div class="stat-row"><span>预估镜像大小</span><span class="v">~ 1.8 GB</span></div>
+            <div class="stat-row"><span>预估构建时间</span><span class="v">~ 3 分钟</span></div>
+          </div>
 
           <div class="cost-estimate">
             <h4>💰 资源成本估算</h4>
@@ -475,5 +818,38 @@ echo "✓ 环境已就绪"</div>
     </div>
   </div>
 </div>
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
+<script>
+function switchEnvType(type) {
+  var cards = document.querySelectorAll('.env-type-card');
+  cards.forEach(function(c) { c.classList.remove('on'); });
+  event.currentTarget.classList.add('on');
+
+  var containerSection = document.getElementById('containerSection');
+  var vmSection = document.getElementById('vmSection');
+
+  if (type === 'container') {
+    containerSection.style.display = '';
+    vmSection.style.display = 'none';
+  } else {
+    containerSection.style.display = 'none';
+    vmSection.style.display = '';
+  }
+}
+</script>
 </body>
 </html>

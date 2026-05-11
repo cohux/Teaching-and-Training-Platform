@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>课程学员 · 管理后台</title>
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  .cs-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .cs-tabs a { padding: 10px 14px; font-size: 13.5px; color: var(--text-2); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .cs-tabs a.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 500; }
+
+  .stu-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .stu-table th, .stu-table td { padding: 11px 14px; text-align: left; font-size: 13px; border-bottom: 1px solid var(--border); }
+  .stu-table th { background: var(--bg); font-weight: 500; color: var(--text-2); font-size: 12px; }
+  .stu-table tr:last-child td { border-bottom: 0; }
+  .stu-table tr:hover td { background: #FAFAFF; }
+  .stu-name { display: flex; gap: 10px; align-items: center; }
+  .stu-av { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 500; flex-shrink: 0; }
+  .prog-mini { width: 80px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; display: inline-block; vertical-align: middle; margin-right: 6px; }
+  .prog-mini > div { height: 100%; background: var(--primary); }
+  .status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .status-dot.online { background: var(--success); }
+  .status-dot.offline { background: var(--text-3); }
+  .status-dot.warning { background: var(--warning); }
+</style>
+</head>
+<body>
+<div class="app">
+    <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">E</div>
+      <div class="name">EDU Platform<small>管理后台</small></div>
+    </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./dashboard.html">📈 数据总览</a></li>
+      <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
+    <ul class="menu">
+      <li><a href="./course-list.html">📚 课程管理</a></li>
+      <li><a href="./course-design.html" class="active">🧩 课程设计</a></li>
+      <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./question-bank.html">🗂 题库管理</a></li>
+      <li><a href="./paper-list.html">📋 试卷管理</a></li>
+      <li><a href="./exam-list.html">🎯 考试管理</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./lab-env.html">⚙️ 环境管理</a></li>
+      <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
+      <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
+      <li><a href="./grading.html">✏️ 实验批阅</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./cert-review.html">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
+    </ul>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <a href="./course-list.html" style="color: var(--text-3);">课程管理</a>
+        <span style="color: var(--text-3);"> / </span>
+        <a href="./course-design.html" style="color: var(--text-3);">云原生与容器技术</a>
+        <span style="color: var(--text-3);"> / </span>
+        学员管理
+      </div>
+      <div class="actions">
+        <button class="btn primary">+ 添加学员</button>
+        <button class="btn">📤 导出名单</button>
+        <div class="avatar">Ad</div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="cs-tabs">
+        <a href="./course-design.html">🧩 课程结构</a>
+        <a href="./resource-library.html">📦 资源库</a>
+        <a href="./course-students.html" class="active">👥 学员</a>
+        <a href="./course-discussion-admin.html">💬 讨论区</a>
+        <a href="./course-settings.html">⚙️ 设置</a>
+      </div>
+
+      <div class="grid cols-4 mb-20">
+        <div class="stat-card"><div class="label">总学员</div><div class="value">526</div></div>
+        <div class="stat-card"><div class="label">本周活跃</div><div class="value" style="color: var(--success);">312</div></div>
+        <div class="stat-card"><div class="label">平均进度</div><div class="value">48%</div></div>
+        <div class="stat-card"><div class="label">完课率</div><div class="value">22%</div></div>
+      </div>
+
+      <div style="display: flex; gap: 10px; margin-bottom: 14px; align-items: center;">
+        <input placeholder="搜索学员姓名 / 学号..." style="padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; width: 240px; font-size: 13px;">
+        <select class="select" style="width: 120px;"><option>全部班级</option><option>计科 2201</option><option>计科 2202</option><option>软工 2201</option></select>
+        <select class="select" style="width: 120px;"><option>全部状态</option><option>在线</option><option>离线</option><option>预警</option></select>
+        <span style="margin-left: auto; font-size: 12.5px; color: var(--text-3);">共 526 人</span>
+      </div>
+
+      <table class="stu-table">
+        <thead>
+          <tr>
+            <th><input type="checkbox"></th>
+            <th>学员</th>
+            <th>班级</th>
+            <th>学习进度</th>
+            <th>最近活跃</th>
+            <th>实训完成</th>
+            <th>考试成绩</th>
+            <th>状态</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="stu-name"><div class="stu-av" style="background: linear-gradient(135deg, #6366F1, #A855F7);">陈</div><div><div style="font-weight: 500;">陈小明</div><div style="font-size: 11px; color: var(--text-3);">2022010001</div></div></div></td>
+            <td>计科 2201</td>
+            <td><div class="prog-mini"><div style="width: 92%"></div></div>92%</td>
+            <td>2 小时前</td>
+            <td>5/5</td>
+            <td><span style="color: var(--success); font-weight: 500;">96</span></td>
+            <td><span class="status-dot online"></span>在线</td>
+            <td><a href="./user-detail.html" class="btn sm ghost">详情</a></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="stu-name"><div class="stu-av" style="background: linear-gradient(135deg, #10B981, #06B6D4);">李</div><div><div style="font-weight: 500;">李小华</div><div style="font-size: 11px; color: var(--text-3);">2022010002</div></div></div></td>
+            <td>计科 2201</td>
+            <td><div class="prog-mini"><div style="width: 78%"></div></div>78%</td>
+            <td>5 小时前</td>
+            <td>4/5</td>
+            <td><span style="font-weight: 500;">88</span></td>
+            <td><span class="status-dot online"></span>在线</td>
+            <td><a href="./user-detail.html" class="btn sm ghost">详情</a></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="stu-name"><div class="stu-av" style="background: linear-gradient(135deg, #F59E0B, #EF4444);">王</div><div><div style="font-weight: 500;">王小强</div><div style="font-size: 11px; color: var(--text-3);">2022010003</div></div></div></td>
+            <td>计科 2202</td>
+            <td><div class="prog-mini"><div style="width: 45%"></div></div>45%</td>
+            <td>昨天</td>
+            <td>2/5</td>
+            <td><span style="font-weight: 500;">72</span></td>
+            <td><span class="status-dot offline"></span>离线</td>
+            <td><a href="./user-detail.html" class="btn sm ghost">详情</a></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="stu-name"><div class="stu-av" style="background: linear-gradient(135deg, #EC4899, #8B5CF6);">赵</div><div><div style="font-weight: 500;">赵小丽</div><div style="font-size: 11px; color: var(--text-3);">2022010004</div></div></div></td>
+            <td>软工 2201</td>
+            <td><div class="prog-mini"><div style="width: 65%"></div></div>65%</td>
+            <td>3 小时前</td>
+            <td>3/5</td>
+            <td><span style="font-weight: 500;">82</span></td>
+            <td><span class="status-dot online"></span>在线</td>
+            <td><a href="./user-detail.html" class="btn sm ghost">详情</a></td>
+          </tr>
+          <tr>
+            <td><input type="checkbox"></td>
+            <td><div class="stu-name"><div class="stu-av" style="background: linear-gradient(135deg, #3B82F6, #06B6D4);">孙</div><div><div style="font-weight: 500;">孙小月</div><div style="font-size: 11px; color: var(--text-3);">2022010005</div></div></div></td>
+            <td>计科 2201</td>
+            <td><div class="prog-mini"><div style="width: 12%"></div></div>12%</td>
+            <td>5 天前</td>
+            <td>0/5</td>
+            <td><span style="color: var(--danger); font-weight: 500;">—</span></td>
+            <td><span class="status-dot warning"></span>预警</td>
+            <td><a href="./user-detail.html" class="btn sm ghost">详情</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; font-size: 12.5px; color: var(--text-3);">
+        <span>显示 1-5 / 共 526 人</span>
+        <div class="flex-gap">
+          <button class="btn sm">← 上一页</button>
+          <span>1 / 106</span>
+          <button class="btn sm">下一页 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
+</body>
+</html>

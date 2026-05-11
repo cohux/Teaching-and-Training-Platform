@@ -166,32 +166,49 @@
 </head>
 <body>
 <div class="app">
-  <aside class="sidebar">
+    <aside class="sidebar">
     <div class="brand">
       <div class="logo">E</div>
       <div class="name">EDU Platform<small>管理后台</small></div>
     </div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">工作台 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
     <ul class="menu">
       <li><a href="./dashboard.html">📈 数据总览</a></li>
       <li><a href="./dashboard-big.html">🖥 实验大屏</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">教学管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./course-list.html">📚 课程管理</a></li>
       <li><a href="./course-design.html">🧩 课程设计</a></li>
       <li><a href="./class-list.html">🏫 班级管理</a></li>
+      <li><a href="./video-upload.html">📹 视频管理</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">考试题库 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./question-bank.html">🗂 题库管理</a></li>
       <li><a href="./paper-list.html">📋 试卷管理</a></li>
       <li><a href="./exam-list.html">🎯 考试管理</a></li>
-      <li><a href="./lab-env.html">⚙️ 实训环境</a></li>
+      <li><a href="./ai-question.html">✨ AI 出题</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">实训环境 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./lab-env.html">⚙️ 环境管理</a></li>
       <li><a href="./ai-env.html">🪄 AI 环境工坊</a></li>
       <li><a href="./topology-list.html">🕸 实验拓扑</a></li>
-      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
       <li><a href="./grading.html">✏️ 实验批阅</a></li>
-      <li><a href="./cert-review.html" class="active">🏅 证书审核</a></li>
     </ul>
-    <div class="menu-group">系统</div>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">AI 与科研 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
+      <li><a href="./research-assistant.html">📚 教学科研助手</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">学生管理 <span style="float: right; font-size: 10px; opacity: 0.5;">▼</span></div>
     <ul class="menu">
       <li><a href="./user-list.html">👥 用户管理</a></li>
+      <li><a href="./cert-review.html" class="active">🏅 证书审核</a></li>
+    </ul>
+    <div class="menu-group" onclick="toggleMenu(this)" style="cursor: pointer; user-select: none;">系统 <span style="float: right; font-size: 10px; opacity: 0.5;">▶</span></div>
+    <ul class="menu" style="display: none;">
       <li><a href="./system-settings.html">⚙️ 系统设置</a></li>
-      <li><a href="../index.html">↩️ 返回原型首页</a></li>
     </ul>
   </aside>
 
@@ -199,8 +216,8 @@
     <div class="topbar">
       <div class="page-title">证书与获奖审核</div>
       <div class="actions">
-        <button class="btn">📊 审核统计</button>
-        <button class="btn">⚙️ 审核规则</button>
+        <button class="btn" onclick="document.getElementById('statsModal').style.display='flex'">📊 审核统计</button>
+        <button class="btn" onclick="document.getElementById('rulesModal').style.display='flex'">⚙️ 审核规则</button>
         <div class="avatar">Ad</div>
       </div>
     </div>
@@ -442,5 +459,115 @@
     </div>
   </div>
 </div>
+
+<!-- 审核统计弹窗 -->
+<div id="statsModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center;">
+  <div style="background: #fff; border-radius: 16px; padding: 28px 32px; width: 600px; max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,0.2);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 style="margin: 0; font-size: 18px;">📊 审核统计</h2>
+      <button style="background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--text-3);" onclick="document.getElementById('statsModal').style.display='none'">✕</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;">
+      <div style="text-align: center; padding: 14px; background: var(--bg); border-radius: 10px;">
+        <div style="font-size: 24px; font-weight: 700; color: var(--primary);">628</div>
+        <div style="font-size: 12px; color: var(--text-3);">总审核数</div>
+      </div>
+      <div style="text-align: center; padding: 14px; background: #D1FAE5; border-radius: 10px;">
+        <div style="font-size: 24px; font-weight: 700; color: #065F46;">528</div>
+        <div style="font-size: 12px; color: #065F46;">已通过</div>
+      </div>
+      <div style="text-align: center; padding: 14px; background: #FEE2E2; border-radius: 10px;">
+        <div style="font-size: 24px; font-weight: 700; color: #991B1B;">12</div>
+        <div style="font-size: 12px; color: #991B1B;">已拒绝</div>
+      </div>
+      <div style="text-align: center; padding: 14px; background: #FEF3C7; border-radius: 10px;">
+        <div style="font-size: 24px; font-weight: 700; color: #92400E;">14</div>
+        <div style="font-size: 12px; color: #92400E;">待审核</div>
+      </div>
+    </div>
+    <h4 style="margin: 0 0 10px; font-size: 14px;">按类别统计</h4>
+    <div style="font-size: 13px; line-height: 2.2; color: var(--text-2);">
+      <div style="display: flex; justify-content: space-between;"><span>🎓 职业证书</span><span style="font-weight: 500;">326 份（通过率 88%）</span></div>
+      <div style="display: flex; justify-content: space-between;"><span>🏆 竞赛获奖</span><span style="font-weight: 500;">186 份（通过率 92%）</span></div>
+      <div style="display: flex; justify-content: space-between;"><span>📜 培训认证</span><span style="font-weight: 500;">116 份（通过率 76%）</span></div>
+    </div>
+    <h4 style="margin: 16px 0 10px; font-size: 14px;">本月趋势</h4>
+    <div style="font-size: 13px; line-height: 2.2; color: var(--text-2);">
+      <div style="display: flex; justify-content: space-between;"><span>本月提交</span><span style="font-weight: 500; color: var(--primary);">86 份 ↑ 23%</span></div>
+      <div style="display: flex; justify-content: space-between;"><span>平均审核时长</span><span style="font-weight: 500;">1.2 天</span></div>
+      <div style="display: flex; justify-content: space-between;"><span>超时未审核（>3天）</span><span style="font-weight: 500; color: var(--danger);">2 份</span></div>
+    </div>
+    <div style="text-align: right; margin-top: 16px;">
+      <button class="btn" onclick="document.getElementById('statsModal').style.display='none'">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- 审核规则弹窗 -->
+<div id="rulesModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100; align-items: center; justify-content: center;">
+  <div style="background: #fff; border-radius: 16px; padding: 28px 32px; width: 560px; max-width: 90vw; box-shadow: 0 20px 60px rgba(0,0,0,0.2);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 style="margin: 0; font-size: 18px;">⚙️ 审核规则设置</h2>
+      <button style="background: none; border: 0; font-size: 20px; cursor: pointer; color: var(--text-3);" onclick="document.getElementById('rulesModal').style.display='none'">✕</button>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div>
+          <div style="font-size: 13.5px; font-weight: 500;">自动通过已认证机构证书</div>
+          <div style="font-size: 12px; color: var(--text-3);">Oracle、AWS、华为等官方认证自动通过</div>
+        </div>
+        <div style="width: 40px; height: 22px; border-radius: 11px; background: var(--primary); position: relative; cursor: pointer;"><div style="position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;"></div></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div>
+          <div style="font-size: 13.5px; font-weight: 500;">要求上传证书原件照片</div>
+          <div style="font-size: 12px; color: var(--text-3);">学生必须上传清晰的证书照片或扫描件</div>
+        </div>
+        <div style="width: 40px; height: 22px; border-radius: 11px; background: var(--primary); position: relative; cursor: pointer;"><div style="position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;"></div></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div>
+          <div style="font-size: 13.5px; font-weight: 500;">要求填写证书编号</div>
+          <div style="font-size: 12px; color: var(--text-3);">用于在线验证证书真伪</div>
+        </div>
+        <div style="width: 40px; height: 22px; border-radius: 11px; background: var(--primary); position: relative; cursor: pointer;"><div style="position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;"></div></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border);">
+        <div>
+          <div style="font-size: 13.5px; font-weight: 500;">超时自动提醒</div>
+          <div style="font-size: 12px; color: var(--text-3);">待审核超过 3 天自动通知管理员</div>
+        </div>
+        <div style="width: 40px; height: 22px; border-radius: 11px; background: var(--primary); position: relative; cursor: pointer;"><div style="position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;"></div></div>
+      </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">
+        <div>
+          <div style="font-size: 13.5px; font-weight: 500;">关联学生画像</div>
+          <div style="font-size: 12px; color: var(--text-3);">审核通过后自动更新学生画像的证书模块</div>
+        </div>
+        <div style="width: 40px; height: 22px; border-radius: 11px; background: var(--primary); position: relative; cursor: pointer;"><div style="position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff;"></div></div>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+      <button class="btn" onclick="document.getElementById('rulesModal').style.display='none'">取消</button>
+      <button class="btn primary" onclick="alert('规则已保存');document.getElementById('rulesModal').style.display='none'">保存规则</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleMenu(el) {
+  var menu = el.nextElementSibling;
+  if (!menu) return;
+  var arrow = el.querySelector('span');
+  if (menu.style.display === 'none') {
+    menu.style.display = '';
+    if (arrow) arrow.textContent = '▼';
+  } else {
+    menu.style.display = 'none';
+    if (arrow) arrow.textContent = '▶';
+  }
+}
+</script>
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>

@@ -135,41 +135,30 @@
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="logo">E</div>
-      <div class="name">EDU Platform<small>学生端</small></div>
-    </div>
-    <ul class="menu">
-      <li><a href="./course-catalog.html" class="active">🧭 课程中心</a></li>
-      <li><a href="./dashboard.html">🏠 我的课程</a></li>
-      <li><a href="./video.html">🎬 视频学习</a></li>
-      <li><a href="./document.html">📄 文档资料</a></li>
-      <li><a href="./lab.html">💻 实训中心</a></li>
-      <li><a href="./exam.html">📝 在线考试</a></li>
-      <li><a href="./ai-assistant.html">🤖 AI 助手</a></li>
-      <li><a href="./profile.html">📊 学习画像</a></li>
-      <li><a href="./certificates.html">🏅 我的证书</a></li>
-      <li><a href="./notifications.html">🔔 消息通知</a></li>
-      <li><a href="./settings.html">⚙️ 个人设置</a></li>
-    </ul>
-    <div class="menu-group">其他</div>
-    <ul class="menu">
-      <li><a href="../index.html">↩️ 返回原型首页</a></li>
-    </ul>
-  </aside>
-
-  <div class="main">
-    <div class="topbar">
-      <div class="page-title">课程中心</div>
-      <div class="actions">
-        <button class="btn ghost">🔔</button>
-        <div class="avatar">小明</div>
+<div class="portal">
+  <header class="portal-nav">
+    <div class="portal-nav-inner">
+      <a href="./dashboard.html" class="portal-brand">
+        <div class="portal-logo">E</div>
+        <span>EDU Platform</span>
+      </a>
+      <nav class="portal-links">
+        <a href="./dashboard.html">首页</a>
+        <a href="./my-courses.html">我的学习</a>
+        <a href="./course-catalog.html" class="on">课程中心</a>
+        <a href="./my-labs.html">实训</a>
+        <a href="./my-exams.html">考试</a>
+        <a href="./discussion.html">讨论</a>
+        <a href="./ai-assistant.html">AI 助手</a>
+      </nav>
+      <div class="portal-actions">
+        <a href="./notifications.html" class="portal-icon-btn" title="消息">🔔</a>
+        <a href="./profile.html" class="portal-avatar">明</a>
       </div>
     </div>
-
-    <div class="content">
+  </header>
+  <main class="portal-main">
+<div class="portal-content">
       <div class="catalog-hero">
         <h1>探索 126 门精品课程</h1>
         <p>从云原生到数据科学，从编程基础到网络安全，找到最适合你的学习路径</p>
@@ -401,7 +390,7 @@
         <h2><span class="emoji">📚</span>全部课程 <span style="font-size: 13px; color: var(--text-3); font-weight: 400;">126 门</span></h2>
       </div>
       <div class="course-grid">
-        <div class="catalog-card">
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
           <div class="cover d">🐧<span class="level-badge">🟢 入门</span></div>
           <div class="body">
             <h4>Linux 系统运维</h4>
@@ -416,7 +405,7 @@
             </div>
           </div>
         </div>
-        <div class="catalog-card">
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
           <div class="cover b">📊<span class="level-badge">🟡 进阶</span></div>
           <div class="body">
             <h4>数据可视化实战</h4>
@@ -431,7 +420,7 @@
             </div>
           </div>
         </div>
-        <div class="catalog-card">
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
           <div class="cover o">🔒<span class="level-badge">🔴 高级</span></div>
           <div class="body">
             <h4>Web 渗透测试进阶</h4>
@@ -446,7 +435,7 @@
             </div>
           </div>
         </div>
-        <div class="catalog-card">
+        <div class="catalog-card" onclick="location.href='./course-detail.html'">
           <div class="cover g">🌐<span class="level-badge">🟡 进阶</span></div>
           <div class="body">
             <h4>Go 语言后端开发</h4>
@@ -467,7 +456,8 @@
         <button class="btn lg">加载更多 ↓</button>
       </div>
     </div>
-  </div>
+  </main>
 </div>
+<script src="../assets/js/tabs.js"></script>
 </body>
 </html>
